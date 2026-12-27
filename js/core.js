@@ -1,10 +1,20 @@
 /* Данные, сохранение прогресса и общие функции */
 const POS = { f: 'фраза', n: 'существительное', v: 'глагол', a: 'прилагательное', d: 'наречие', p: 'предлог', c: 'союз', pr: 'местоимение', t: 'частица', r: 'артикль' };
-const SHORT = { hilsen: 'Знакомство', familie: 'Семья', hus: 'Дом', mat: 'Еда', skole: 'Школа', jobb: 'Работа', fritid: 'Отдых', by: 'Город', butikk: 'Покупки', helse: 'Здоровье', natur: 'Природа', verden: 'Мир' };
+const SHORT = { hilsen: 'Знакомство', familie: 'Семья', hus: 'Дом', mat: 'Еда', skole: 'Школа', jobb: 'Работа', fritid: 'Отдых', by: 'Город', butikk: 'Покупки', helse: 'Здоровье', natur: 'Природа', verden: 'Мир',
+  folelser: 'Чувства', okonomi: 'Деньги', ferie: 'Поездка', medier: 'Новости', miljo: 'Климат', arbeidsliv: 'Карьера', samfunn: 'Общество', vitenskap: 'Наука', kunst: 'Искусство', rett: 'Закон', livsstil: 'Медицина', meninger: 'Мнения',
+  akademisk: 'Теория', sprak: 'Язык', naringsliv: 'Бизнес', historie: 'История', sinn: 'Психика', etikk: 'Мораль' };
+/* Уровни программы: у каждого свои темы, правила и вопросы в тесте */
+const STEPS = [
+  { id: 'a', name: 'A1–A2', title: 'Основа', about: 'Познакомиться, купить нужное, спросить дорогу, рассказать о себе и своём дне.' },
+  { id: 'b1', name: 'B1', title: 'Уверенный разговор', about: 'Поддержать беседу, разобраться с письмом от хозяина квартиры, новостями и заявкой на работу.' },
+  { id: 'b2', name: 'B2', title: 'Сложные темы', about: 'Спорить с доводами, читать статьи об обществе и науке, понимать, что сказано между строк.' },
+  { id: 'c1', name: 'C1', title: 'Оттенки', about: 'Деловой и научный язык, образные выражения, точный тон.' }
+];
+const stepById = id => STEPS.find(s => s.id === id);
 const LEVELS = ['', 'простой', 'средний', 'сложный'];
 
 TOPICS.forEach((t, i) => {
-  t.i = i;
+  t.i = i; t.lvl ||= 'a'; t.k = TOPICS.filter(x => (x.lvl || 'a') === t.lvl).indexOf(t); // номер на пристани и номер внутри уровня
   t.short = SHORT[t.id] || t.ru;
   t.words = t.words.trim().split('\n').map(line => {
     const [no, ru, pos, forms, ex, exRu] = line.split('|');
@@ -14,6 +24,7 @@ TOPICS.forEach((t, i) => {
   t.texts.forEach((x, k) => { x.id = t.id + ':' + k; x.tokens = parseText(x.text); });
 });
 const topicById = id => TOPICS.find(t => t.id === id);
+const topicsOf = l => TOPICS.filter(t => t.lvl === l);
 const BASE = TOPICS.flatMap(t => t.words);
 const WORDS = BASE.slice(); // слова тем и собственные слова человека
 const MINE = { id: 'mine', i: 9, ru: 'Мои слова', short: 'Мои слова', words: [], texts: [], own: true };
@@ -22,6 +33,9 @@ function syncMine(list) {
   MINE.words = list.map(x => { const m = x.no.match(/^(en|ei|et|å) (.+)$/); return { id: 'mine:' + x.no, topic: 'mine', no: x.no, ru: x.ru, pos: x.pos, forms: '', ex: x.ex || '', exRu: '', art: m ? m[1] : '', base: m ? m[2] : x.no }; });
   WORDS.length = BASE.length; WORDS.push(...MINE.words);
 }
+/* Близкие по смыслу слова не должны быть вариантами ответа друг для друга */
+const NEAR = {}; CLOSE.forEach(g => g.forEach(w => { (NEAR[w] ||= new Set()); g.forEach(x => NEAR[w].add(x)); }));
+const isClose = (a, b) => !!NEAR[a.base]?.has(b.base);
 const wordById = id => WORDS.find(w => w.id === id);
 /* Формы слова с подписями; у прилагательных с четырьмя формами отдельно женский род */
 function formRows(w) {
@@ -84,7 +98,7 @@ function wordMatches(w, input) {
 
 /* ---------- прогресс ---------- */
 const KEY = 'norsk-progress-v1';
-const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], rules: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false } });
+const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], rules: {}, place: null, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false } });
 const GOALS = [5, 10, 20], DECKS = [10, 20, 0], RATES = [.7, .9, 1.05];
 let S = blank();
 /* Слово, которое добавил человек: лишние пробелы убираем, длину ограничиваем */
@@ -104,6 +118,7 @@ function clean(d) {
   if (Array.isArray(d.tests)) b.tests = d.tests.filter(x => x && topicById(x.t) && isDay(x.d)).map(x => ({ t: x.t, d: x.d, s: num(x.s), n: num(x.n) || 20 }));
   if (d.week && topicById(d.week.topic) && isDay(d.week.start)) b.week = { topic: d.week.topic, start: d.week.start > today ? today : d.week.start, n: num(d.week.n) || 1, passed: !!d.week.passed, today: { d: isDay(obj(d.week.today).d) ? d.week.today.d : '', c: num(obj(d.week.today).c), t: num(obj(d.week.today).t), q: num(obj(d.week.today).q) } };
   Object.entries(obj(d.days)).forEach(([k, v]) => { if (isDay(k) && k <= today) b.days[k] = { c: num(obj(v).c), t: num(obj(v).t), q: num(obj(v).q), ...(GOALS.includes(obj(v).g) && v.g !== 5 ? { g: v.g } : {}) }; });
+  if (d.place && stepById(d.place.lvl) && isDay(d.place.d)) { const r = {}; STEPS.forEach(s => { const x = obj(obj(d.place.r)[s.id]); if (x.n) r[s.id] = { r: num(x.r), n: num(x.n), ok: x.ok === true }; }); b.place = { d: d.place.d > today ? today : d.place.d, lvl: d.place.lvl, full: d.place.full === true, r, weak: Array.isArray(d.place.weak) ? [...new Set(d.place.weak)].filter(id => GRAMMAR.some(g => g.id === id)) : [] }; }
   const rm = obj(d.rem); b.rem = { on: rm.on === true, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.time) ? rm.time : '19:00' };
   const o = obj(d.opt);
   if (['auto', 'light', 'dark'].includes(o.theme)) b.opt.theme = o.theme;
@@ -129,6 +144,8 @@ function mark(w, ok, repeated) {
   if (!ok) S.words[w.id] = { b: 0, d: dayKey(), ...keep };
   else if (!known(w) || due(w)) { const b = repeated ? 1 : Math.min(6, cur.b + 1); S.words[w.id] = { b, d: addDays(dayKey(), GAPS[b]), ...(b < 4 ? keep : {}) }; }
 }
+/* Слово знакомо до занятий: первый раз спросим через неделю */
+function markKnown(w) { if (known(w)) mark(w, true); else S.words[w.id] = { b: 3, d: addDays(dayKey(), GAPS[3]) }; }
 const hard = w => (S.words[w.id]?.m || 0) >= 2; // не вспомнилось дважды и ещё не закрепилось
 const starred = w => S.star.includes(w.id);
 /* Подборки, которые собираются из всех тем */
@@ -226,7 +243,7 @@ const GOT = [
   { id: 'light', name: 'Маяк', how: 'Заниматься 7 дней подряд', text: 'За домиками зажёгся маяк.', need: 7, have: bestStreak },
   { id: 'flags', name: 'Флажки', how: 'Сдать 3 темы', text: 'Пристань украсили флажками.', need: 3, have: passedTopics },
   { id: 'whale', name: 'Кит', how: 'Выучить 250 слов', text: 'У пристани показался кит.', need: 250, have: () => WORDS.filter(known).length },
-  { id: 'aurora', name: 'Северное сияние', how: 'Сдать все 12 тем', text: 'Над пристанью северное сияние.', need: 12, have: passedTopics }
+  { id: 'aurora', name: 'Северное сияние', how: 'Сдать 12 тем', text: 'Над пристанью северное сияние.', need: 12, have: passedTopics }
 ];
 /* Полученное не отбираем, даже если серия прервалась. Возвращает новое */
 function checkGot() { const fresh = GOT.filter(g => !S.got.includes(g.id) && g.have() >= g.need); fresh.forEach(g => S.got.push(g.id)); return fresh; }
@@ -234,10 +251,13 @@ function checkGot() { const fresh = GOT.filter(g => !S.got.includes(g.id) && g.h
 const weekDay = () => S.week ? Math.max(1, daysBetween(S.week.start, dayKey()) + 1) : 0;
 const bestTest = id => S.tests.filter(x => x.t === id).reduce((m, x) => Math.max(m, x.s / x.n), -1);
 const PASS = 0.8;
+/* Уровень, на котором человек сейчас: по теме недели, до неё по тесту уровня */
+const levelNow = () => (S.week && topicById(S.week.topic).lvl) || S.place?.lvl || 'a';
+/* Следующая тема: сначала остаток своего уровня, потом уровни выше */
 function nextTopic() {
-  const from = S.week ? topicById(S.week.topic).i + 1 : 0;
-  for (let k = 0; k < TOPICS.length; k++) { const t = TOPICS[(from + k) % TOPICS.length]; if (bestTest(t.id) < PASS && t.id !== S.week?.topic) return t; }
-  return TOPICS[from % TOPICS.length];
+  const lv = levelNow(), list = topicsOf(lv), cur = S.week && topicById(S.week.topic), from = cur ? cur.k + 1 : 0, own = [...list.slice(from), ...list.slice(0, from)].filter(t => t !== cur);
+  const up = STEPS.slice(STEPS.findIndex(s => s.id === lv) + 1).flatMap(s => topicsOf(s.id));
+  return [...own, ...up].find(t => bestTest(t.id) < PASS) || own[0];
 }
 
 /* ---------- недельный тест: 20 вопросов ---------- */
@@ -247,7 +267,7 @@ function buildTest(topic) {
   take(3, w => w.pos === 'n').forEach(w => q.push({ kind: 'art', w, opts: ['en', 'ei', 'et'] }));
   take(5, () => true).forEach(w => q.push({ kind: 'write', w }));
   take(6, () => true).forEach(w => {
-    const other = shuffle(topic.words.filter(x => x !== w && x.pos === w.pos)), rest = shuffle(topic.words.filter(x => x !== w && x.pos !== w.pos));
+    const other = shuffle(topic.words.filter(x => x !== w && x.pos === w.pos && !isClose(x, w))), rest = shuffle(topic.words.filter(x => x !== w && x.pos !== w.pos));
     q.push({ kind: 'mean', w, opts: shuffle([w, ...other.concat(rest).slice(0, 3)].map(x => x.ru)) });
   });
   const gaps = topic.texts.flatMap((x, xi) => { const ss = sentences(x.tokens); return ss.flatMap((s, i) => s.filter(t => t.gap && !t.ctx).map(g => ({ kind: 'gap', key: [xi, i, s.indexOf(g)], g, s, prev: i ? ss[i - 1] : null, opts: shuffle([g.a, ...g.wrong]) }))); });

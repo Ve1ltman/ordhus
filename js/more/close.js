@@ -1,0 +1,25 @@
+/* Слова, близкие по смыслу. В вопросе с выбором ответа они не стоят рядом, чтобы верный вариант был один */
+const CLOSE = `
+snakke, si, uttale | jobb, yrke, stilling | avtale, kontrakt | sjef, leder, arbeidsgiver | slutte, si opp | møte, samtale, intervju | oppgave, lekse | prøve, eksamen | tur, reise | gate, vei, rute, sti
+gå, komme, reise, kjøre | bygning, hus, bolig, leilighet | hånd, arm | fot, bein | trøtt, utmattet, svak | syk, svak, vond | sunn, frisk | vakker, pen, koselig | hav, innsjø, fjord | vind, storm | kjent, berømt
+folk, innbygger | tradisjon, kultur, vane | morsom, spennende | spise, smake | lære, øve, lese | hvile, slappe av, sove | gammel, voksen | hyggelig, snill, høflig | hilse, møte, presentere | se, høre | film, kino | maleri, bilde, maler
+ansvar, plikt | ferdighet, kunnskap, erfaring, praksis, utdanning | dyktig, erfaren, flink | bedrift, bransje | rettighet, tillatelse | oppnå, fullføre | forbedre, utvikle | selvstendig, uavhengig | utsette, avlyse, avskaffe
+lån, gjeld | beløp, utgift, husleie, bot | inntekt, omsetning, overskudd, avkastning, rente, lønn | reparere, pusse opp | låne, skylde | eie, forvalte | klage, kritisere, kreve | romslig, stor | verdifull, dyr
+sorg, fortvilelse, skam | glede, følelse | tillit, håp, selvtillit | savne, elske | stole på, støtte | krangle, klage | redd, sjenert | opplevelse, inntrykk, severdighet | fare, ulykke | mål, hensikt | utforske, undersøke, forske, sjekke
+artikkel, avis, overskrift, nyhet, melding | mening, påstand, synspunkt, holdning, argument | hendelse, nyhet | nettsted, program, programvare | tydelig, treffende | aktuell, moderne, gjeldende | spre, oppdatere | rykte, løgn
+avfall, forurensning, utslipp | miljø, klima, vær | temperatur, vær | flom, storm, tørke | skadelig, farlig | endring, utvikling, overgang, omveltning | bærekraftig, fornybar | rovdyr, art, dyr | jord, avling
+vedtak, lov, valg, dom | regjering, myndighet, makt | styre, lede, forvalte | innføre, vedta, iverksette | rettferdig, upartisk | omstridt, tvilsom | forslag, tilbud | velferd, likestilling | bistand, medvirkning, samarbeid | samfunn, folk
+vitenskap, forskning, forsøk | oppfinnelse, oppdagelse | resultat, konsekvens, funn, slutning | hypotese, antakelse, forutsetning | egenskap, særtrekk, særpreg | måle, beregne, anslå, vurdere | bevise, begrunne, bekrefte
+betydelig, viktig, avgjørende, vesentlig | avansert, vanskelig | bevis, argument, grunnlag | metode, tilnærming | sammenheng, årsak, forhold | tyde på, bevise, påpeke | utvikle, skape | erstatte, bytte
+roman, novelle, dikt, manus, verk | forestilling, scene, utstilling | skildre, tolke, fremføre | utgi, skape | anmeldelse, kritikk | original, særpreg | begeistre, overraske | forfatter, journalist | skuespiller, publikum
+straff, bot, dom, fengsel | domstol, rettssak, dommer, advokat | forbrytelse, innbrudd, svindel | dømme, straffe | ulovlig, skyldig, uforsvarlig | nekte, forby, innvende | mistanke, tvil | stjele, bryte | personvern, forsikring
+sykdom, allergi, smerte, symptom, diagnose, feber, forkjølelse | behandling, operasjon, medisin, vaksine | alvorlig, farlig | vane, avhengighet | tåle, overleve, lide | svekke, smitte, skade | påkjenning, smerte
+enighet, kompromiss, avtale | uenighet, misforståelse, krangel | årsak, hensikt, betingelse, grunnlag, faktor | fordel, ulempe | hevde, understreke, overbevise, begrunne, påpeke | innvende, motsi, avkrefte | imidlertid, derimot | fordom, holdning
+drøfting, debatt, samtale | drøfte, belyse, vurdere | henvise til, omtale, gjengi, påpeke | forutsette, utlede, omfatte | omfang, avgrensning | begrep, betydning, uttrykk, talemåte, formulering, budskap | problemstilling, oppgave
+nyanse, tonefall, særtrekk | antyde, omtale, tilføye | uttale, formulere | språk, dialekt | overdrive, understreke | muntlig, ordrett | ordforråd, låneord, ord | ironi, tvetydighet | følgelig, tilsynelatende | oppfatte, gjenkjenne
+nedgang, underskudd, konkurs | aksje, investering, eiendom | råvare, vare | etterspørsel, marked | bindende, gjeldende | nedbemanne, effektivisere, omstille seg | tiltak, vedtak | skaffe, finne, søke
+ettertid, samtid, århundre | selvstendighet, åpenhet | arv, opprinnelse | undertrykke, erobre, krenke | nød, sorg | seier, nederlag | okkupasjon, motstand | varig, fast | utbredt, kjent, rådende | forfader, bestefar | prege, påvirke
+trang, behov, tilbøyelighet, lengsel, forventning | bevissthet, erkjennelse | skam, samvittighet | bekymre seg, grue seg, angre | unnskylde, tilgi, rettferdiggjøre | medfølelse, hensyn | beherske, fortrenge | utholdenhet, selvtillit
+målbevisst, egenrådig, selvstendig | likegyldig, forutinntatt | misbruke, krenke | overgrep, korrupsjon, forbrytelse | overvåking, sensur | verdighet, åpenhet, ytringsfrihet | ivareta, forvalte, ta hensyn til, beskytte | makt, tillatelse
+rettsstat, demokrati | mangfold, åpenhet | øke, utvikle | redusere, svekke | trygg, pålitelig | månedlig, årlig | anbefale, foreslå, tilby | planlegge, organisere | forebygge, unngå, beskytte | frykt, fare
+`.trim().split(/[|\n]/).map(g => g.trim().split(/,\s*/));

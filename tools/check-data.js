@@ -3,12 +3,14 @@ const fs = require('fs'), path = require('path');
 global.TOPICS = [];
 const dir = path.join(__dirname, '../js/data');
 for (const f of fs.readdirSync(dir).sort()) (0, eval)(fs.readFileSync(path.join(dir, f), 'utf8'));
+/* Сколько слов, текстов и фраз в теме: на A1–A2 больше, выше меньше */
+const SIZE = { a: [36, 3, 10], b1: [30, 2, 6], b2: [30, 2, 6], c1: [30, 2, 6] };
 let bad = 0, words = 0, texts = 0, gaps = 0;
 const err = (...a) => { bad++; console.log('ОШИБКА', ...a); };
 for (const t of TOPICS) {
-  const seen = new Set();
+  const seen = new Set(); t.lvl = t.lvl || 'a'; if (!SIZE[t.lvl]) err(t.id, 'уровень', t.lvl);
   const list = t.words.trim().split('\n');
-  if (list.length !== 36) err(t.id, 'слов', list.length);
+  if (list.length !== SIZE[t.lvl][0]) err(t.id, 'слов', list.length);
   for (const l of list) {
     const p = l.split('|'); words++;
     if (p.length !== 6) err(t.id, 'полей', p.length, l);
@@ -20,7 +22,7 @@ for (const t of TOPICS) {
     if (seen.has(p[0]) || seen.has(p[1])) err(t.id, 'повтор', l);
     seen.add(p[0]); seen.add(p[1]);
   }
-  if (t.texts.length !== 3) err(t.id, 'текстов', t.texts.length);
+  if (t.texts.length !== SIZE[t.lvl][1]) err(t.id, 'текстов', t.texts.length);
   for (const x of t.texts) {
     texts++;
     const g = x.text.match(/\{[^}]+\}/g) || [];
@@ -42,10 +44,20 @@ const all = TOPICS.flatMap(t => t.words.trim().split('\n').map(l => { const p = 
 all.forEach((a, i) => all.slice(i + 1).forEach(b => { if (a.no === b.no || (a.ru === b.ru && a.pos === b.pos)) console.log('повтор в темах', a.t, b.t, a.no, '=', a.ru, '/', b.no, '=', b.ru); }));
 /* Фразы, справочник, равноправные формы */
 const more = f => fs.readFileSync(path.join(__dirname, '../js/more', f), 'utf8');
-const [PH, GR, VA] = (0, eval)(more('phrases.js') + more('grammar.js') + more('variants.js') + ';[PHRASES, GRAMMAR, VARIANTS]');
+const [PH, GR, VA, PL] = (0, eval)(['phrases.js', 'phrases2.js', 'grammar.js', 'grammar2.js', 'variants.js', 'place.js'].map(more).join('\n') + ';[PHRASES, GRAMMAR, VARIANTS, PLACE]');
 let phrases = 0, quiz = 0;
-for (const t of TOPICS) { const l = PH[t.id] || []; if (l.length !== 10) err('фразы', t.id, l.length); l.forEach(p => { phrases++; if (!p.ru || /[а-яё]/i.test(p.no) || !/[.!?]$/.test(p.no) || !/[.!?]$/.test(p.ru)) err('фраза', p.no, p.ru); }); }
+for (const t of TOPICS) { const l = PH[t.id] || []; if (l.length !== SIZE[t.lvl][2]) err('фразы', t.id, l.length); l.forEach(p => { phrases++; if (!p.ru || /[а-яё]/i.test(p.no) || !/[.!?]$/.test(p.no) || !/[.!?]$/.test(p.ru)) err('фраза', p.no, p.ru); }); }
 for (const g of GR) { if (!g.title || !g.about || !g.body) err('правило', g.id); g.quiz.forEach(q => { quiz++; if (q.length !== 4 || q[2].includes(q[1]) || new Set(q[2]).size !== q[2].length || q[2].length < 2 || !q[3]) err('вопрос', g.id, q[0]); }); }
 for (const k in VA) if (!all.some(w => w.no === k)) err('формы для незнакомого слова', k);
-console.log({ phrases, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
+/* Близкие по смыслу слова */
+const CL = (0, eval)(more('close.js') + ';CLOSE'), bases = new Set(all.map(w => w.no.replace(/^(en|ei|et|å) /, '')));
+CL.flat().forEach(w => { if (!bases.has(w)) err('близкие слова, нет такого', w); });
+/* Вопросы теста уровня */
+let place = 0;
+for (const l in SIZE) {
+  const p = PL[l]; if (!p || p.gap.length % 4 || p.gap.length < 12 || p.read.length < 2) { err('тест уровня', l); continue; }
+  p.gap.forEach(q => { place++; if (q.length !== 5 || !q[0].includes('___') || q[2].length !== 3 || new Set([q[1], ...q[2]]).size !== 4 || !q[3] || !GR.some(g => g.id === q[4])) err('вопрос уровня', l, q[0]); });
+  p.read.forEach(q => { place++; if (q.length !== 4 || q[3].length !== 3 || new Set([q[2], ...q[3]]).size !== 4 || /[а-яё]/i.test(q[0]) || !/[а-яё]/i.test(q[1])) err('чтение', l, q[1]); });
+}
+console.log({ phrases, place, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
 process.exit(bad ? 1 : 0);

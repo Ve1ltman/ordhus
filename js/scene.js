@@ -48,28 +48,38 @@ const MILE = {
 const mile = (id, x, y, k, cls = '') => `<g transform="translate(${x} ${y}) scale(${k})" aria-hidden="true"><g class="${cls}">${MILE[id]}</g></g>`;
 const AURORA = '<svg class="aurora" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150Q180 20 380 90T760 60T1200 20V90Q980 90 800 130T380 150T0 210Z"/><path d="M0 90Q240 0 460 50T900 20T1200 0V40Q960 50 780 80T420 110T0 150Z"/></svg>';
 
+/* На уровнях выше домиков шесть, между ними растёт и стоит разное */
+const SPRUCE = (x, h) => `<g transform="translate(${x} 0)"><path d="M-3 0h6v-12h-6z" fill="#6d5a52"/><path d="M0 ${-h}L${h * .2} ${-h * .62}H${h * .11}L${h * .27} ${-h * .33}H${h * .15}L${h * .33} -9H${-h * .33}L${-h * .15} ${-h * .33}H${-h * .27}L${-h * .11} ${-h * .62}H${-h * .2}Z" fill="#4a7059"/>${SNOW ? `<path d="M0 ${-h}L${h * .13} ${-h * .75}Q0 ${-h * .68} ${-h * .13} ${-h * .75}Z" fill="#fdfefe"/>` : ''}</g>`;
+const BIRCH = (x, h) => `<g transform="translate(${x} 0)"><path d="M-3 0L-1.500 ${-h * .8}H1.500L3 0Z" fill="#f4f1e8"/><path d="M-2 -14h3M-1 -30h3M-2 -44h2" stroke="#4d5b66" stroke-width="2"/><ellipse cy="${-h * .72}" rx="${h * .2}" ry="${h * .32}" fill="${SNOW ? '#dfe5e2' : '#9db36b'}"/></g>`;
+const BETWEEN = {
+  b1: SPRUCE(-22, 92) + SPRUCE(16, 124) + SPRUCE(42, 74),
+  b2: `<path d="M-40 0V-32L-4 -62 32 -32V0Z" fill="#a94f47"/><path d="M-22 0V-28H14V0Z" fill="#4d3b38"/><path d="M-22 0L14 -28M14 0L-22 -28" stroke="#fbf7ee" stroke-width="2"/><path d="M-44 -29L-4 -63 36 -29" fill="none" stroke="${SNOW ? '#fdfefe' : '#4d5b66'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` + SPRUCE(50, 66),
+  c1: '<path d="M-54 0Q-44 -30 -18 -30 0 -46 22 -28 46 -24 54 0Z" fill="#8b979c"/><path d="M-54 0Q-44 -30 -18 -30L-6 0Z" fill="#77848b"/>' + `<g transform="translate(4 -34)">${BIRCH(0, 96)}</g>` + BIRCH(-34, 70)
+};
 function harbour(current) {
   const got = id => S.got.includes(id), H = got('sail') || got('whale') ? 344 : 300, at = []; let mid0 = 600;
-  const Y = 206; let x = 26, houses = '', mirror = '', signs = '', boat = '', lamp = '';
-  TOPICS.forEach(t => {
-    at.push(x); const w = SHAPE[t.i][0], mid = x + w / 2, k = knownIn(t), shape = `<g transform="translate(${x} ${Y})">${houseShape(t.i, litOf(t), bestTest(t.id) >= PASS)}</g>`;
+  const Y = 206; let x = 26, houses = '', mirror = '', signs = '', boat = '', lamp = '', plants = '';
+  const lv = current ? topicById(current).lvl : levelNow(), list = topicsOf(lv), gap = list.length === 12 ? 12.6 : (1200 - 40 - list.reduce((a, t) => a + SHAPE[t.i % 12][0], 0)) / list.length;
+  list.forEach(t => {
+    at.push(x); const w = SHAPE[t.i % 12][0], mid = x + w / 2, k = knownIn(t), shape = `<g transform="translate(${x} ${Y})">${houseShape(t.i, litOf(t), bestTest(t.id) >= PASS)}</g>`;
     houses += `<a href="#/topics/${t.id}" class="house${t.id === current ? ' now' : ''}" aria-label="${esc(t.ru)}, знаю ${k} из ${t.words.length}"><rect x="${x - 6}" y="20" width="${w + 12}" height="216" fill="transparent"/>${shape}</a>`;
     mirror += shape;
     signs += `<text x="${mid}" y="${Y + 19}" text-anchor="middle" class="sign${t.id === current ? ' now' : ''}">${esc(t.short)}</text>`;
     if (t.id === current) boat = `<g transform="translate(${mid} ${Y + 62})" class="boat-at"><g class="boat"><path d="M-34 0Q-28 16-16 16H18Q30 14 36-3Q0 6-34 0Z" fill="#b75c50"/><path d="M-34 0Q0 9 36-3" fill="none" stroke="#fbf7ee" stroke-width="3" stroke-linecap="round"/><path d="M-6 4L-26 22M-6 4L-10-6" stroke="#6d5a52" stroke-width="3" stroke-linecap="round"/></g></g>`;
     if (t.id === current) mid0 = mid;
     if (t.id === current) lamp = lantern(x + w + 6, Y, litDay(dayKey()));
-    x += w + 12.6;
+    if (BETWEEN[lv]) { const g = `<g transform="translate(${x + w + gap / 2 + 8} ${Y})" aria-hidden="true">${BETWEEN[lv]}</g>`; plants += g; mirror += g; }
+    x += w + gap;
   });
   let posts = '';
   for (let p = 20; p < 1210; p += 78) posts += `<rect x="${p}" y="${Y + 26}" width="8" height="26" class="post"/>`;
   /* Паруснику и киту место там, где не стоит лодка недели; на телефоне пристань листают, поэтому они рядом с домиком недели */
   const near = mid0 < 600 ? 1 : -1, sx = mid0 + near * 130 - 40, wx = mid0 + near * 300 - 40;
-  const back = got('light') ? mile('light', at[10] + 4, Y - 200, 1.35, 'beacon') : '';
-  const front = (got('gull') ? mile('gull', at[1] + 16, Y - 156 + 8 - 38, .66) : '') + (got('cat') ? mile('cat', at[current ? topicById(current).i : 2] - 6, Y - 33, .58) : '');
+  const back = got('light') ? mile('light', at[at.length - 2] + 4, Y - 200, 1.35, 'beacon') : '';
+  const front = (got('gull') ? mile('gull', at[1] + 16, Y - 156 + 8 - 38, .66) : '') + (got('cat') ? mile('cat', at[current ? topicById(current).k : 2] - 6, Y - 33, .58) : '');
   const sea = (got('flags') ? Array.from({ length: 15 }, (_, k) => mile('flags', k * 80, Y + 14, 1)).join('') : '') + (got('sail') ? mile('sail', sx, Y + 58, 1.05, 'boat') : '') + (got('whale') ? mile('whale', wx, Y + 66, .95, 'boat slow') : '');
-  return `<svg class="harbour" viewBox="0 0 1200 ${H}" role="group" aria-label="Домики тем">
-    ${back}${houses}${front}
+  return `<svg class="harbour" viewBox="0 0 1200 ${H}" role="group" aria-label="Домики тем, уровень ${stepById(lv).name}">
+    ${back}${plants}${houses}${front}
     <g transform="translate(0 ${2 * Y + 52}) scale(1 -1)" class="mirror" aria-hidden="true">${mirror}</g>
     ${posts}<rect x="-2000" y="${Y}" width="5200" height="27" class="pier"/>${signs}${lamp}${sea}${boat}</svg>`;
 }
