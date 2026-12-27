@@ -1,38 +1,51 @@
-/* Офлайн-режим: сначала сеть, без сети или при медленной связи берём сохранённую копию */
+/* Офлайн-режим и уведомления.
+   Каждая версия хранится целиком в своём кэше, поэтому старые и новые файлы не смешиваются.
+   VERSION ставит node tools/stamp.js, его надо запускать перед публикацией */
+const VERSION = '7b1cc675c1';
 importScripts('js/remind.js');
-const CACHE = 'ordhus-v1';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/scene.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
+const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts';
+const LOCAL = location.hostname === 'localhost'; // при разработке сначала сервер, чтобы правки были видны сразу
+const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/scene.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
   ...['01-hilsen', '02-familie', '03-hus', '04-mat', '05-skole', '06-jobb', '07-fritid', '08-by', '09-butikk', '10-helse', '11-natur', '12-verden'].map(f => `js/data/${f}.js`)];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ordhus-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
+  const r = await fetch(`${f}?v=${VERSION}`, { cache: 'reload' });
+  if (!r.ok) throw new Error(f + ' ' + r.status); // не скачалось всё: остаётся прежняя версия
+  await c.put(f, r);
+})))));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ordhus-') && x !== CACHE && x !== FONTS).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  const req = e.request;
+  const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
-  const own = new URL(req.url).origin === location.origin;
-  e.respondWith((async () => {
-    const cache = await caches.open(CACHE), copy = await cache.match(req, { ignoreSearch: own });
-    if (copy && !own) return copy; // шрифты не меняются
-    const net = fetch(req, own ? { cache: 'no-cache' } : undefined).then(async r => { // no-cache: после публикации сразу приходит новая версия
-      if (r.ok || r.type === 'opaque') { await cache.put(req, r.clone()); return r; }
-      return copy || r;
-    });
-    if (!copy) return net.catch(() => Response.error());
-    e.waitUntil(net.catch(() => {}));
-    return Promise.race([net.catch(() => copy), new Promise(ok => setTimeout(ok, 3000, copy))]);
-  })());
+  e.respondWith(url.origin === location.origin ? ownFile(req, url) : font(req, url));
 });
+async function ownFile(req, url) {
+  const home = req.mode === 'navigate' && url.pathname.replace(/index\.html$/, '') === new URL(self.registration.scope).pathname;
+  const copy = await (await caches.open(CACHE)).match(home ? 'index.html' : req, { ignoreSearch: true });
+  if (copy && !LOCAL) return copy;
+  return fetch(req).catch(() => copy || Response.error());
+}
+async function font(req, url) {
+  if (!/(^|\.)(googleapis|gstatic)\.com$/.test(url.hostname)) return fetch(req);
+  const c = await caches.open(FONTS), copy = await c.match(req); if (copy) return copy;
+  const r = await fetch(req);
+  if (r.ok) await c.put(req, r.clone()).catch(() => {}); // хранилище полно: обойдёмся без копии
+  return r;
+}
 
 /* ---------- напоминание: фонарь на пристани ---------- */
-async function lantern() {
+async function lantern(asked) { // asked: открытая страница просит в час, который выбрал человек
   const c = await caches.open('norsk-memo'), r = await c.match('memo.json'); if (!r) return;
   const m = await r.json(), d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  if (!m.on || m.lit === today || m.told === today || d.getHours() < 9 || d.getHours() >= 23) return; // не чаще раза в день и не ночью
+  if (!m.on || m.lit === today || m.told === today || (!asked && (d.getHours() < 9 || d.getHours() >= 23))) return; // не чаще раза в день, а сам по себе не ночью
   const t = remindText(m, today);
   await self.registration.showNotification(t.title, { body: t.body, icon: 'icons/icon-192.png', badge: 'icons/badge.png', tag: 'ordhus-lantern', lang: 'ru', data: t.to });
   await c.put('memo.json', new Response(JSON.stringify({ ...m, told: today })));
 }
-self.addEventListener('periodicsync', e => { if (e.tag === 'ordhus-lantern') e.waitUntil(lantern()); });
-self.addEventListener('message', e => { if (e.data === 'lantern') e.waitUntil(lantern()); });
+self.addEventListener('periodicsync', e => { if (e.tag === 'ordhus-lantern') e.waitUntil(lantern(false)); });
+self.addEventListener('message', e => {
+  if (e.data === 'lantern') e.waitUntil(lantern(true));
+  if (e.data === 'swap') self.skipWaiting();
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL('./' + (e.notification.data || ''), self.registration.scope).href;

@@ -12,6 +12,7 @@ const NAV = [['', 'Главная', 'home'], ['cards', 'Карточки', 'card
 
 let R = []; // текущий адрес
 let C = null, E = null, T = loadTest(), sel = null; // карточки, текст, тест, выбранная тема
+let touched = false; // человек уже что-то нажал на этой странице
 let resetArmed = 0, notice = '', incoming = null, drawnDay = '';
 
 const topicNow = () => topicById(sel) || topicById(S.week?.topic) || TOPICS[0];
@@ -46,16 +47,18 @@ function vHome() {
     const toTest = 7 - day;
     const row = (href, icon, name, sub, done) => `<li><a href="${href}"><span class="task-ic">${ic(icon)}</span><span><b>${name}</b><small>${sub}</small></span>${done ? `<span class="done">${ic('ok')}<span>сегодня сделано</span></span>` : ''}</a></li>`;
     tasks = `<section class="wrap home"><div><h2>На сегодня</h2><ul class="tasks">
-      ${row('#/cards/' + t.id, 'cards', 'Карточки', left ? `Осталось выучить ${nWords(left)}` : rep ? `Пора повторить ${nWords(rep)}` : 'Все слова темы выучены', d.c >= ENOUGH || (d.c && !left && !rep))}
+      ${row('#/cards/' + t.id, 'cards', 'Карточки', left ? `Осталось выучить ${nWords(left)}` : rep ? `Пора повторить ${nWords(rep)}` : 'Все слова темы выучены', d.c >= ENOUGH)}
       ${row(tx < 0 ? '#/texts/' + t.id : `#/texts/${t.id}/${tx}`, 'texts', 'Текст с пропусками', tx < 0 ? 'Все три текста пройдены, можно улучшить результат' : esc(t.texts[tx].ru), d.t)}
       ${row('#/test/' + t.id, 'test', 'Недельный тест', w.passed ? 'Сдан' : toTest > 0 ? `${dateRu(addDays(w.start, 6))}, можно пройти раньше` : 'Пора проверить, что запомнилось', d.q)}
-      </ul></div><aside><h2>Всего</h2><p class="total"><b>${WORDS.filter(known).length}</b> из ${WORDS.length} слов ты уже знаешь</p><p class="muted">${allDue()}</p><p class="rem-link"><a href="#/settings/remind">${S.rem.on ? `Напоминание включено, ${S.rem.time}` : 'Поставить напоминание'}</a></p></aside></section>`;
+      </ul></div><aside><h2>Всего</h2><p class="total"><b>${WORDS.filter(known).length}</b> из ${WORDS.length} слов ты уже знаешь</p><p class="muted">${allDue()}</p><p class="rem-link"><a href="#/settings/remind">${reminding() ? `Напоминание включено, ${S.rem.time}` : 'Поставить напоминание'}</a></p></aside></section>`;
   }
   return `<section class="scene"><div class="sky">${HILLS}<div class="wrap hero">${head}</div></div><div class="shore" tabindex="-1">${harbour(w?.topic)}</div>${fogLayer()}</section>${tasks}`;
 }
 function lampLine() {
   if (litDay(dayKey())) return 'Фонарь горит, занятие на сегодня засчитано.';
   if (foggy()) return `Над пристанью туман: ${plural(missed(), 'день', 'дня', 'дней')} без занятий. Зажги фонарь, и он рассеется.`;
+  const c = S.days[dayKey()]?.c;
+  if (c) return `Фонарь ещё не горит: не хватает ${plural(ENOUGH - c, 'карточки', 'карточек', 'карточек')}. Подойдёт и один текст или тест.`;
   return `Фонарь у домика не горит. Зажги его: хватит ${ENOUGH} карточек, одного текста или теста.`;
 }
 let hadFog = false; // чтобы туман рассеялся на глазах после занятия
@@ -92,13 +95,14 @@ function newCards(t, mode) {
   const q = shuffle(pick[mode]);
   C = { t, mode, q, total: q.length, missed: new Set(), hist: [], flipped: false };
 }
+const UNDO = '<button class="link" data-act="undo">Вернуть прошлую карточку</button>';
 function vCards() {
   const t = C.t, w = C.q[0], n = C.total - C.q.length, rep = t.words.filter(due).length, un = t.words.filter(x => !known(x)).length;
   let body;
   if (!w) {
     body = C.total ? `<div class="finish"><h2>Колода пройдена</h2><p>С первого раза: ${nWords(C.total - C.missed.size)} из ${C.total}.${C.missed.size ? ' Слова, которые не вспомнились, вернутся завтра.' : ''}</p>
       ${C.missed.size ? `<ul class="missed">${[...C.missed].map(x => `<li><b lang="nb">${noHtml(x)}</b> ${esc(x.ru)}</li>`).join('')}</ul>` : ''}
-      <div class="row mid"><a class="btn" href="#/texts/${t.id}">Перейти к текстам</a><button class="btn quiet" data-act="deck" data-v="all">Пройти все слова ещё раз</button></div></div>`
+      <div class="row mid"><a class="btn" href="#/texts/${t.id}">Перейти к текстам</a><button class="btn quiet" data-act="deck" data-v="all">Пройти все слова ещё раз</button></div>${C.hist.length ? UNDO : ''}</div>`
       : `<div class="finish"><h2>${C.mode === 'learn' ? 'Все слова темы выучены' : 'Сегодня повторять нечего'}</h2><p>${C.mode === 'learn' ? 'Можно пройти всю колоду ещё раз или взять другую тему.' : 'Слова вернутся сюда, когда придёт срок повторения.'}</p><div class="row mid"><button class="btn" data-act="deck" data-v="all">Пройти все слова</button></div></div>`;
   } else {
     const no = `<p class="big" lang="nb">${noHtml(w)}</p>`, ru = `<p class="big ru">${esc(w.ru)}</p>`;
@@ -108,7 +112,7 @@ function vCards() {
     <div class="deck"><div class="card${C.flipped ? ' flipped' : ''}" id="card"><div class="face front"${C.flipped ? ' inert' : ''}><span class="pos">${POS[w.pos]}</span><button class="flip" data-act="flip" aria-label="Перевернуть карточку"></button>${fwd ? no + sayBtn(w.no) : ru}<span class="hint">Нажми, чтобы увидеть перевод</span></div>
       <div class="face back"${C.flipped ? '' : ' inert'}><span class="pos">${POS[w.pos]}</span><button class="flip" data-act="flip" aria-label="Перевернуть обратно"></button>${fwd ? ru + `<p class="small" lang="nb">${noHtml(w)}</p>` : no + `<p class="small">${esc(w.ru)}</p>` + sayBtn(w.no)}${det}</div></div></div>
     <div class="answer"><button class="btn bad" data-act="know" data-v="0">${ic('no')}Не знаю</button><button class="btn good" data-act="know" data-v="1">${ic('ok')}Знаю</button></div>
-    <p class="keys">Пробел переворачивает, стрелки влево и вправо отвечают</p>${C.hist.length ? '<button class="link" data-act="undo">Вернуть прошлую карточку</button>' : ''}`;
+    <p class="keys">Пробел переворачивает, стрелки влево и вправо отвечают</p>${C.hist.length ? UNDO : ''}`;
   }
   return `<div class="wrap narrow cards"><h1>Карточки</h1><div class="tools">${topicSelect('cards')}${dirSelect()}${seg('deck', C.mode, [['learn', `Учить ${un}`], ['rep', `Повторить ${rep}`], ['all', 'Все']], 'Колода')}</div>${body}</div>`;
 }
@@ -137,6 +141,7 @@ function bindSwipe() {
   let x0 = null, y0 = 0, dx = 0;
   card.addEventListener('pointerdown', e => { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; });
   card.addEventListener('pointermove', e => {
+    if (x0 != null && !e.buttons && !card.classList.contains('drag')) x0 = null; // кнопку отпустили за краем карточки
     if (x0 == null || C.busy) return;
     dx = e.clientX - x0;
     if (!card.classList.contains('drag')) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; card.classList.add('drag'); card.setPointerCapture(e.pointerId); }
@@ -171,16 +176,24 @@ function vTexts(t) {
 function newText(t, i) {
   const x = t.texts[i], gaps = x.tokens.filter(k => k.gap);
   E = { t, i, x, gaps, ans: gaps.map(() => ''), opts: gaps.map(g => shuffle([g.a, ...g.wrong])), at: 0, checked: false, tr: false, input: S.opt.input };
+  const d = drafts()[x.id]; // ответы, начатые до перезагрузки или ухода на другой экран
+  if (d && d.ans.length === gaps.length && gaps.every((g, k) => d.opts[k].length === g.wrong.length + 1 && [g.a, ...g.wrong].every(o => d.opts[k].includes(o)))) { E.ans = d.ans; E.opts = d.opts; E.at = Math.min(gaps.length - 1, d.at | 0); }
 }
 const gapOk = i => [E.gaps[i].a, ...E.gaps[i].alt].some(a => norm(a) === norm(E.ans[i]));
 function vText() {
   const { x, t, gaps } = E, type = E.input === 'type'; let gi = -1;
-  const body = x.tokens.map(k => {
-    if (!k.gap) return esc(k.s);
+  /* Знаки рядом с пропуском держим вместе с ним, иначе точка уезжает на новую строку */
+  const tok = x.tokens, head = k => k && !k.gap && !E.checked ? k.s.match(/^[^\s]*/)[0] : '', tail = k => k && !k.gap && !E.checked && /\s/.test(k.s) ? k.s.match(/[^\s]*$/)[0] : '';
+  const gap = k => {
     const i = ++gi, a = E.ans[i];
     if (E.checked) return gapOk(i) ? `<mark class="yes">${esc(k.a)}</mark>` : `<mark class="nope">${a ? `<s>${esc(a)}</s> ` : ''}${esc(k.a)}</mark>`;
     if (type) return `<input class="gap${i === E.at ? ' at' : ''}" data-gap="${i}" value="${esc(a)}" style="width:${Math.max(4, k.a.length + 2)}ch" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Пропуск ${i + 1}, ${POS[k.pos]}">`;
     return `<button class="gap${i === E.at ? ' at' : ''}${a ? ' has' : ''}" data-act="gap" data-v="${i}" aria-label="Пропуск ${i + 1}${a ? ': ' + esc(a) : ''}">${a ? esc(a) : '&nbsp;'}</button>`;
+  };
+  const body = tok.map((k, n) => {
+    if (k.gap) return `<span class="nb">${esc(tail(tok[n - 1]))}${gap(k)}${esc(head(tok[n + 1]))}</span>`;
+    const from = tok[n - 1]?.gap ? head(k).length : 0, to = tok[n + 1]?.gap ? tail(k).length : 0;
+    return esc(k.s.slice(from, Math.max(from, k.s.length - to)));
   }).join('');
   const full = E.ans.every(a => a.trim()), g = gaps[E.at];
   let panel;
@@ -213,8 +226,8 @@ function vRun() {
   let ask, body;
   if (q.kind === 'mean') { ask = 'Что значит это слово?'; body = `<p class="big" lang="nb">${noHtml(q.w)}</p>${opts()}`; }
   if (q.kind === 'art') { ask = `Какой артикль у слова «${esc(q.w.ru)}»?`; body = `<p class="big" lang="nb"><span class="blank"></span> ${esc(q.w.base)}</p>${opts(1)}`; }
-  if (q.kind === 'gap') { ask = `Какое слово пропущено? (${POS[q.g.pos]})`; body = `${q.prev ? `<p class="prev" lang="nb">${esc(balance(q.prev))}</p>` : ''}<p class="sentence" lang="nb">${q.s.map(k => !k.gap ? esc(k.s) : k === q.g ? `<span class="blank">${a ? esc(a) : ''}</span>` : esc(k.a)).join('')}</p>${opts(1)}`; }
-  if (q.kind === 'write') { ask = `Напиши по-норвежски (${POS[q.w.pos]})`; body = `<p class="big ru">${esc(q.w.ru)}</p><p class="muted">Начинается на «${esc(q.w.base[0])}»${q.w.pos === 'n' ? ', артикль писать не обязательно' : q.w.pos === 'v' ? ', инфинитив' : ''}</p><input class="field" id="field" lang="nb" value="${esc(a || '')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ответ">${KEYS}`; }
+  if (q.kind === 'gap') { ask = `Какое слово пропущено? (${POS[q.g.pos]})`; body = `${q.prev ? `<p class="prev" lang="nb">${esc(balance(q.prev.map(k => !k.gap ? k.s : T.q.some(x => x.g === k) ? '…' : k.a).join('')))}</p>` : ''}<p class="sentence" lang="nb">${q.s.map(k => !k.gap ? esc(k.s) : k === q.g ? `<span class="blank">${a ? esc(a) : ''}</span>` : esc(k.a)).join('')}</p>${opts(1)}`; }
+  if (q.kind === 'write') { ask = `Напиши <span class="nb">по-норвежски</span> (${POS[q.w.pos]})`; body = `<p class="big ru">${esc(q.w.ru)}</p><p class="muted">Начинается на «${esc(q.w.base[0])}»${q.w.pos === 'n' ? ', артикль писать не обязательно' : q.w.pos === 'v' ? ', инфинитив' : ''}</p><input class="field" id="field" lang="nb" value="${esc(a || '')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ответ">${KEYS}`; }
   const last = T.i === T.q.length - 1, empty = T.q.filter((_, i) => i !== T.i && !T.ans[i]?.trim()).length;
   return `<div class="wrap narrow"><div class="bar" role="progressbar" aria-label="Вопрос" aria-valuemin="0" aria-valuemax="${T.q.length}" aria-valuenow="${T.i + 1}"><i style="width:${(T.i + 1) / T.q.length * 100}%"></i></div><p class="count">Вопрос ${T.i + 1} из ${T.q.length}</p>
     <section class="question"><h1>${ask}</h1>${body}</section>${last && empty ? `<p class="muted gapped">Без ответа: ${plural(empty, 'вопрос', 'вопроса', 'вопросов')}. К ним можно вернуться кнопкой «Назад».</p>` : ''}<div class="row ends"><button class="btn quiet" data-act="prevq"${T.i ? '' : ' disabled'}>Назад</button><button class="btn" data-act="nextq">${last ? 'Закончить' : a ? 'Дальше' : 'Пропустить'}</button></div></div>`;
@@ -232,12 +245,13 @@ function vResult() {
   const right = q => q.kind === 'gap' ? q.g.a : q.kind === 'mean' ? q.w.ru : q.w.no;
   return `<div class="wrap narrow"><div class="score">${houseIcon(T.t)}<div><h1>${T.score} из ${T.q.length}</h1><p>${ok ? `Тема «${esc(T.t.ru)}» сдана.` : `Для зачёта нужно ${Math.ceil(PASS * T.q.length)}. Повтори слова и попробуй снова.`}</p></div></div>
     <div class="row">${ok && n ? `<button class="btn" data-act="week" data-v="${n.id}">Начать тему «${esc(n.ru)}»</button>` : `<a class="btn" href="#/cards/${T.t.id}/learn">Повторить слова</a>`}<button class="btn quiet" data-act="starttest" data-v="${T.t.id}">Пройти ещё раз</button></div>
-    ${bad.length ? `<h2>Ошибки</h2>${nw ? `<p class="muted">${nw === 1 ? 'Слово из этого списка вернулось' : 'Слова из этого списка вернулись'} в карточки как «не знаю».</p>` : ''}<ul class="errors">${bad.map(([q, a]) => `<li><p${q.kind === 'gap' ? ' lang="nb"' : ''}>${q.kind === 'gap' ? esc(balance(plain(q.s))) : q.kind === 'mean' ? `<span lang="nb">${esc(q.w.no)}</span>` : esc(q.w.ru)}</p><p><s>${esc(a || 'нет ответа')}</s> <b>${esc(right(q))}</b></p>${q.kind === 'gap' ? `<p class="muted">${esc(q.g.note)}</p>` : ''}</li>`).join('')}</ul>` : '<p class="lead">Ни одной ошибки.</p>'}</div>`;
+    ${bad.length ? `<h2>Ошибки</h2>${nw ? `<p class="muted">${nw === 1 ? 'Слово из этого списка вернулось' : 'Слова из этого списка вернулись'} в карточки как «не знаю».</p>` : ''}<ul class="errors">${bad.map(([q, a]) => `<li><p${q.kind === 'gap' ? ' lang="nb"' : ''}>${q.kind === 'gap' ? esc(balance(plain(q.s))) : q.kind === 'mean' ? `<span lang="nb">${esc(q.w.no)}</span>` : esc(q.w.ru)}</p><p>${a?.trim() ? `<s>${esc(a)}</s>` : '<span class="muted">нет ответа:</span>'} <b>${esc(right(q))}</b></p>${q.kind === 'gap' ? `<p class="muted">${esc(q.g.note)}</p>` : ''}</li>`).join('')}</ul>` : '<p class="lead">Ни одной ошибки.</p>'}</div>`;
 }
 
 /* ---------- настройки ---------- */
 const knownCount = s => Object.values(s.words).filter(w => w.b > 0).length;
-function useProgress(d) { d.rem = S.rem; S = d; save(); C = E = T = sel = incoming = null; saveTest(null); applyTheme(); }
+function useProgress(d) { S = { ...d, rem: S.rem, opt: S.opt }; // напоминание и оформление у каждого устройства свои
+  save(); C = E = T = sel = incoming = null; saveTest(null); try { sessionStorage.removeItem(DKEY); } catch { /* хранилище недоступно */ } applyTheme(); }
 function vSettings() {
   return `<div class="wrap narrow"><h1>Настройки</h1><section class="set"><h2>Оформление</h2>${seg('theme', S.opt.theme, [['auto', 'Как в системе'], ['light', 'День'], ['dark', 'Вечер']], 'Оформление')}</section>
     <section class="set" id="remind"><h2>Напоминание</h2><p>Каждый день в это время пора зажечь фонарь на пристани.</p>
@@ -268,7 +282,7 @@ function applyTheme() {
   $('meta[name=theme-color]').content = dark ? '#1b2c3a' : '#d3e2e9';
 }
 function render(moved) {
-  const f = document.activeElement, act = f?.dataset?.act, val = f?.dataset?.v, inMain = main.contains(f);
+  const f = document.activeElement, act = f?.dataset?.act, val = f?.dataset?.v, inMain = main.contains(f), list = byKey && inMain && f.tagName === 'SELECT' && f.dataset.change;
   const shore = $('.shore'), sx = shore?.scrollLeft;
   main.innerHTML = view(); drawnDay = dayKey();
   const cur = R[0] === 'settings' || NAV.some(n => n[0] === R[0]) ? R[0] : '';
@@ -279,7 +293,9 @@ function render(moved) {
   bindSwipe();
   const s = $('.shore');
   if (s) { const h = s.querySelector('a.now'); if (!moved && sx != null) s.scrollLeft = sx; else if (h) { const r = h.getBoundingClientRect(), q = s.getBoundingClientRect(); s.scrollLeft += r.left - q.left - q.width / 2 + r.width / 2; } }
-  if (moved && R[1] === 'remind') { main.focus({ preventScroll: true }); $('#remind').scrollIntoView(); }
+  const again = list && main.querySelector(`select[data-change="${list}"]`); // список листают стрелками: фокус остаётся в нём
+  if (again) { if (moved) scrollTo(0, 0); again.focus({ preventScroll: true }); }
+  else if (moved && R[1] === 'remind') { main.focus({ preventScroll: true }); $('#remind').scrollIntoView(); }
   else if (moved) { scrollTo(0, 0); if (moved !== 'first') main.focus({ preventScroll: true }); if (R[0] === 'texts') showGap(); }
   else if (inMain && act) { const m = [...main.querySelectorAll(`[data-act="${act}"]`)]; (m.find(x => x.dataset.v === val) || m[0] || main).focus({ preventScroll: true }); }
   if (R[0] === 'test' && R[1] === 'run' && $('#field')) $('#field').focus({ preventScroll: true });
@@ -307,7 +323,8 @@ function insertLetter(l) {
   const f = $('#field') || document.querySelector(`input[data-gap="${E?.at}"]`); if (!f) return;
   const a = f.selectionStart ?? f.value.length; f.setRangeText(l, a, f.selectionEnd ?? a, 'end'); f.focus(); f.dispatchEvent(new Event('input', { bubbles: true }));
 }
-function stepTest(d) { if (d > 0 && T.i === T.q.length - 1) return finishTest(); T.i = Math.max(0, T.i + d); saveTest(T); render(); if (!$('#field')) main.focus({ preventScroll: true }); scrollTo(0, 0); }
+let stepped = 0; // двойное нажатие на предпоследнем вопросе не должно закончить тест
+function stepTest(d) { if (d > 0 && T.i === T.q.length - 1) { if (Date.now() - stepped > 400) finishTest(); return; } stepped = Date.now(); T.i = Math.max(0, T.i + d); saveTest(T); render(); if (!$('#field')) main.focus({ preventScroll: true }); scrollTo(0, 0); }
 const ACT = {
   skip() { main.focus(); },
   say(v) { if (!C?.dragged) speak(v); },
@@ -316,13 +333,13 @@ const ACT = {
   deck(v) { newCards(topicNow(), v); C.manual = true; render(); focusCard(); },
   undo() { if (C.busy) return; const h = C.hist.pop(); if (!h) return; if (h.prev) S.words[h.w.id] = h.prev; else delete S.words[h.w.id]; if (S.days[dayKey()]) logDay('c', h.w.topic, -1); C.q = h.q; C.missed = h.missed; C.flipped = false; save(); render(); focusCard(); },
   gap(v) { E.at = +v; render(); showGap(); },
-  opt(v) { E.ans[E.at] = v; const n = E.ans.findIndex((a, i) => !a && i > E.at), m = E.ans.findIndex(a => !a); if (n >= 0) E.at = n; else if (m >= 0) E.at = m; render(); showGap(); },
+  opt(v) { E.ans[E.at] = v; const n = E.ans.findIndex((a, i) => !a && i > E.at), m = E.ans.findIndex(a => !a); if (n >= 0) E.at = n; else if (m >= 0) E.at = m; saveDraft(E); render(); showGap(); },
   input(v) { S.opt.input = E.input = v; save(); render(); },
   tr() { E.tr = !E.tr; render(); },
   check() {
     const gap = E.ans.findIndex(a => !a.trim());
     if (gap >= 0) return document.querySelector(`[data-gap="${gap}"]`)?.focus();
-    E.checked = true; const s = E.gaps.filter((_, i) => gapOk(i)).length, old = S.texts[E.x.id];
+    E.checked = true; saveDraft(E); const s = E.gaps.filter((_, i) => gapOk(i)).length, old = S.texts[E.x.id];
     if (!old || s > old.s) S.texts[E.x.id] = { s, n: E.gaps.length };
     logDay('t', E.t.id); save(); render(); say(`Верно ${s} из ${E.gaps.length}`);
     main.focus({ preventScroll: true }); $('.text').scrollIntoView({ block: innerHeight < 600 ? 'start' : 'center' });
@@ -337,19 +354,20 @@ const ACT = {
   ics() { download(new Blob([icsFile()], { type: 'text/calendar' }), 'ordhus.ics'); say('Файл календаря сохранён. Открой его, чтобы добавить событие.'); },
   async remon() { await enableReminders(); render(); },
   async remoff() { await disableReminders(); render(); },
-  arm() { resetArmed = Date.now(); render(); $('[data-act=cancel]').focus({ preventScroll: true }); },
+  arm() { resetArmed = Date.now(); render(); $('[data-act=cancel]').focus({ preventScroll: true }); $('[data-act=reset]').scrollIntoView({ block: 'center' }); },
   cancel() { if (Date.now() - resetArmed < 500) return; resetArmed = 0; incoming = null; render(); }, // второй щелчок двойного клика не в счёт
   reset() { if (!resetArmed || Date.now() - resetArmed < 500) return; resetArmed = 0; useProgress(blank()); go(''); },
   replace() { if (!incoming) return; useProgress(incoming); notice = 'Прогресс загружен.'; render(); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  if (e.detail > 1 && ['nextq', 'prevq'].includes(b.dataset.act)) return;
   if (b.dataset.act === 'skip') e.preventDefault();
   ACT[b.dataset.act](b.dataset.v);
 });
 document.addEventListener('change', async e => {
   const k = e.target.dataset.change; if (!k) return;
-  if (k === 'time') { if (e.target.value) { S.rem.time = e.target.value; save(); render(); } return; }
+  if (k === 'time') { if (e.target.value) { S.rem.time = e.target.value; save(); const g = $('#remind a[target=_blank]'); if (g) g.href = googleLink(); } return; } // без перерисовки: время набирают по одной цифре
   if (k === 'dir') { S.opt.dir = e.target.value; save(); C.flipped = false; render(); return; }
   if (k !== 'import') { sel = e.target.value; return go(`${k}/${sel}`); }
   const f = e.target.files[0]; if (!f) return;
@@ -357,18 +375,20 @@ document.addEventListener('change', async e => {
   incoming = null;
   if (d && (Object.keys(S.words).length || S.tests.length || Object.keys(S.texts).length)) incoming = d;
   else if (d) { useProgress(d); notice = 'Прогресс загружен.'; } else notice = 'В этом файле нет прогресса. Выбери файл, который сохранило приложение.';
-  render();
+  render(); $('[role=status]')?.scrollIntoView({ block: 'center' });
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'field') { T.ans[T.i] = e.target.value; saveTest(T); const b = document.querySelector('[data-act=nextq]'); if (T.i < T.q.length - 1) b.textContent = e.target.value.trim() ? 'Дальше' : 'Пропустить'; }
-  if (e.target.dataset.gap) { E.ans[+e.target.dataset.gap] = e.target.value; $('.check').disabled = !E.ans.every(a => a.trim()); }
+  if (e.target.dataset.gap) { E.ans[+e.target.dataset.gap] = e.target.value; saveDraft(E); $('.check').disabled = !E.ans.every(a => a.trim()); }
 });
 document.addEventListener('focusin', e => {
   if (e.target.dataset?.gap === undefined) return;
-  E.at = +e.target.dataset.gap; document.querySelectorAll('input.gap').forEach((x, i) => x.classList.toggle('at', i === E.at)); $('#ask').innerHTML = askLine();
+  E.at = +e.target.dataset.gap; document.querySelectorAll('input.gap').forEach((x, i) => x.classList.toggle('at', i === E.at)); $('#ask').innerHTML = askLine(); requestAnimationFrame(showGap);
 });
-document.addEventListener('pointerdown', e => { if (e.target.closest('.letters')) e.preventDefault(); });
+let byKey = false; // последним действием была клавиша, а не мышь или палец
+document.addEventListener('pointerdown', e => { byKey = false; touched = true; if (e.target.closest('.letters')) e.preventDefault(); });
 document.addEventListener('keydown', e => {
+  byKey = touched = true;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const el = e.target, onBtn = el.closest?.('button, a, select'), typing = el.matches?.('input');
   if (R[0] === 'cards' && C?.q.length && !el.closest?.('select') && !e.repeat) {
@@ -384,7 +404,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && el.dataset?.gap) { e.preventDefault(); const n = document.querySelector(`input[data-gap="${+el.dataset.gap + 1}"]`); n ? n.focus() : ACT.check(); }
 });
 /* iPhone не сжимает страницу под клавиатуру: поднимаем панель с буквами сами */
-window.visualViewport?.addEventListener('resize', () => { const v = visualViewport, kb = innerHeight - v.height * v.scale; document.documentElement.style.setProperty('--kb', (kb > 120 ? Math.round(kb) : 0) + 'px'); });
+window.visualViewport?.addEventListener('resize', () => { const v = visualViewport, kb = innerHeight - v.height * v.scale; document.documentElement.style.setProperty('--kb', (kb > 120 ? Math.round(kb) : 0) + 'px'); if (document.activeElement?.matches('input.gap')) requestAnimationFrame(showGap); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 addEventListener('hashchange', route);
 /* Другая вкладка сохранила прогресс: берём свежий, иначе затрём его старым */
@@ -394,5 +414,19 @@ addEventListener('storage', e => { if (e.key !== KEY) return; S = load(); applyT
 const wake = () => { if (document.visibilityState === 'visible' && drawnDay !== dayKey() && calm()) render(); };
 document.addEventListener('visibilitychange', wake); addEventListener('focus', wake);
 applyTheme(); route('first'); tellWorker();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => S.rem.on && registerBackground()).catch(() => {});
-setInterval(checkTime, 60000);
+setInterval(() => { checkTime(); wake(); }, 60000);
+
+/* ---------- обновление сайта ----------
+   sw.js скачивает новую версию целиком и ждёт. Включаем её при открытии или когда к приложению вернулись, но не посреди занятия */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+  const sw = navigator.serviceWorker; let asked = Date.now(), going = false;
+  const swap = () => { if (!reg.waiting || !sw.controller || going) return; going = true; sw.addEventListener('controllerchange', () => location.reload(), { once: true }); reg.waiting.postMessage('swap'); };
+  const watch = w => w?.addEventListener('statechange', () => { if (w.state === 'installed' && !touched) swap(); });
+  if (reg.waiting) swap(); else watch(reg.installing);
+  reg.addEventListener('updatefound', () => watch(reg.installing));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (reg.waiting && calm()) swap(); else if (Date.now() - asked > 36e5) { asked = Date.now(); reg.update().catch(() => {}); }
+  });
+  if (S.rem.on) registerBackground();
+}).catch(() => {});

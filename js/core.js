@@ -53,15 +53,17 @@ const daysBetween = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 864e5);
 const dateRu = k => fromKey(k).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
 
 /* Сравнение ответа: регистр, артикль и å не важны; aa, ae, oe равны å, æ, ø */
-const norm = s => s.toLowerCase().trim().replace(/[.,!?«»"]/g, '').replace(/\s+/g, ' ').replace(/å/g, 'aa').replace(/æ/g, 'ae').replace(/ø/g, 'oe');
+const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/[.,!?«»"]/g, '').replace(/\s+/g, ' ').replace(/å/g, 'aa').replace(/æ/g, 'ae').replace(/ø/g, 'oe');
 const bare = s => norm(s).replace(/^(en|ei|et|aa) (?=.)/, '');
 /* В букмоле слова женского рода допускают en, а эти слова на en бывают и женского рода (Bokmålsordboka) */
 const ALSO_EI = new Set(['adresse', 'leilighet', 'grønnsak', 'frukt', 'potet', 'regning', 'klasse', 'lønn', 'erfaring', 'fritid', 'ski', 'helg', 'krone', 'kvittering', 'grense', 'nyhet']);
+/* Равноправные написания и синонимы на ту же букву: в тесте верны и они */
+const ALT = { bru: ['bro'], 'rett fram': ['rett frem'], 'trøtt': ['trett'], 'hånd': ['hand'], bad: ['baderom'], mor: ['mamma'], far: ['pappa'], syk: ['sjuk'], sykehus: ['sjukehus'], sykepleier: ['sjukepleier'], melk: ['mjølk'], ren: ['rein'], 'høy': ['høg'] };
 const artOk = (w, a) => a === w.art || (w.art === 'ei' && a === 'en') || (a === 'ei' && ALSO_EI.has(w.base));
 function wordMatches(w, input) {
   if (!input.trim()) return false;
   const m = norm(input).match(/^(en|ei|et|aa) (?=.)/), art = m && m[1].replace('aa', 'å'); // артикль можно не писать, но неверный не засчитываем
-  return WORDS.some(x => (x === w || (x.ru === w.ru && x.pos === w.pos)) && bare(x.no) === bare(input) && (!art || artOk(x, art)));
+  return WORDS.some(x => (x === w || (x.ru === w.ru && x.pos === w.pos)) && [x.base, ...(ALT[x.base] || [])].some(b => bare(b) === bare(input)) && (!art || artOk(x, art)));
 }
 
 /* ---------- прогресс ---------- */
@@ -71,12 +73,13 @@ let S = load();
 function clean(d) {
   if (!d || typeof d !== 'object' || d.v !== 1) return null;
   const b = blank(), obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const today = dayKey(), far = addDays(today, 60); // дальше 60 дней срок не бывает: дата из будущего значит, что часы сбивались
   const isDay = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k), num = x => Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0;
-  WORDS.forEach(w => { const s = obj(d.words)[w.id]; if (s) b.words[w.id] = { b: Math.min(6, num(s.b)), d: isDay(s.d) ? s.d : dayKey() }; });
+  WORDS.forEach(w => { const s = obj(d.words)[w.id]; if (s) b.words[w.id] = { b: Math.min(6, num(s.b)), d: isDay(s.d) && s.d <= far ? s.d : dayKey() }; });
   TOPICS.forEach(t => t.texts.forEach(x => { const s = obj(d.texts)[x.id]; if (s) b.texts[x.id] = { s: num(s.s), n: num(s.n) }; }));
   if (Array.isArray(d.tests)) b.tests = d.tests.filter(x => x && topicById(x.t) && isDay(x.d)).map(x => ({ t: x.t, d: x.d, s: num(x.s), n: num(x.n) || 20 }));
-  if (d.week && topicById(d.week.topic) && isDay(d.week.start)) b.week = { topic: d.week.topic, start: d.week.start, n: num(d.week.n) || 1, passed: !!d.week.passed, today: { d: isDay(obj(d.week.today).d) ? d.week.today.d : '', c: num(obj(d.week.today).c), t: num(obj(d.week.today).t), q: num(obj(d.week.today).q) } };
-  Object.entries(obj(d.days)).forEach(([k, v]) => { if (isDay(k)) b.days[k] = { c: num(obj(v).c), t: num(obj(v).t), q: num(obj(v).q) }; });
+  if (d.week && topicById(d.week.topic) && isDay(d.week.start)) b.week = { topic: d.week.topic, start: d.week.start > today ? today : d.week.start, n: num(d.week.n) || 1, passed: !!d.week.passed, today: { d: isDay(obj(d.week.today).d) ? d.week.today.d : '', c: num(obj(d.week.today).c), t: num(obj(d.week.today).t), q: num(obj(d.week.today).q) } };
+  Object.entries(obj(d.days)).forEach(([k, v]) => { if (isDay(k) && k <= today) b.days[k] = { c: num(obj(v).c), t: num(obj(v).t), q: num(obj(v).q) }; });
   const rm = obj(d.rem); b.rem = { on: rm.on === true, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.time) ? rm.time : '19:00' };
   const o = obj(d.opt);
   if (['auto', 'light', 'dark'].includes(o.theme)) b.opt.theme = o.theme;
@@ -110,27 +113,27 @@ const ENOUGH = 5; // столько карточек зажигают фонар
 const litDay = k => { const d = S.days[k]; return !!d && (d.c >= ENOUGH || d.t > 0 || d.q > 0); };
 const lastLit = () => Object.keys(S.days).filter(litDay).sort().pop() || S.week?.start || '';
 const missed = () => { const l = lastLit(); return l ? Math.max(0, daysBetween(l, dayKey()) - 1) : 0; }; // полных дней без занятий
-const foggy = () => !!S.week && !litDay(dayKey()) && missed() >= 2;
+const foggy = () => !!S.week && !S.week.passed && !litDay(dayKey()) && missed() >= 2;
 
 /* ---------- напоминания ----------
    localStorage из sw.js не видно, поэтому кладём туда короткую сводку через Cache Storage */
 const MEMO = 'norsk-memo', MEMO_URL = 'memo.json';
 const memo = () => ({ on: S.rem.on, last: lastLit(), lit: litDay(dayKey()) ? dayKey() : '', topic: S.week ? topicById(S.week.topic).ru : '', passed: !!S.week?.passed,
   testDay: S.week ? addDays(S.week.start, 6) : '', due: WORDS.filter(known).map(w => S.words[w.id].d) });
-let memoTimer;
-function tellWorker() {
-  clearTimeout(memoTimer);
-  memoTimer = setTimeout(async () => {
-    const n = WORDS.filter(due).length;
-    try { S.rem.on && n ? await navigator.setAppBadge?.(n) : await navigator.clearAppBadge?.(); } catch { /* значок с числом поддерживают не все */ }
-    if (!('caches' in window)) return;
-    try {
-      const c = await caches.open(MEMO), old = await c.match(MEMO_URL), told = old ? (await old.json()).told : '';
-      await c.put(MEMO_URL, new Response(JSON.stringify({ ...memo(), told })));
-    } catch { /* нет доступа к кэшу */ }
-  }, 300);
+let memoTimer = 0;
+async function writeMemo() {
+  clearTimeout(memoTimer); memoTimer = 0;
+  const n = WORDS.filter(due).length;
+  if ('caches' in window) try {
+    const c = await caches.open(MEMO), old = await c.match(MEMO_URL), told = old ? (await old.json()).told : '';
+    await c.put(MEMO_URL, new Response(JSON.stringify({ ...memo(), told })));
+  } catch { /* нет доступа к кэшу */ }
+  try { S.rem.on && n ? await navigator.setAppBadge?.(n) : await navigator.clearAppBadge?.(); } catch { /* значок с числом поддерживают не все */ }
 }
+function tellWorker() { clearTimeout(memoTimer); memoTimer = setTimeout(writeMemo, 300); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && memoTimer) writeMemo(); }); // сводка не должна отстать, если приложение сразу закрыли
 const canNotify = () => 'Notification' in window && 'serviceWorker' in navigator && location.protocol.startsWith('http') && isSecureContext;
+const reminding = () => S.rem.on && canNotify() && Notification.permission === 'granted';
 let background = false; // браузер согласился будить приложение сам
 async function enableReminders() {
   if (await Notification.requestPermission() !== 'granted') return false;
@@ -139,7 +142,7 @@ async function enableReminders() {
 }
 async function registerBackground() {
   background = false;
-  try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) { await reg.periodicSync.register('ordhus-lantern', { minInterval: 12 * 36e5 }); background = true; } } catch { /* разрешено только установленным приложениям */ }
+  try { const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 4000))]); if (reg.periodicSync) { await reg.periodicSync.register('ordhus-lantern', { minInterval: 12 * 36e5 }); background = true; } } catch { /* разрешено только установленным приложениям */ }
 }
 async function disableReminders() {
   S.rem.on = false; save(); background = false;
@@ -147,7 +150,7 @@ async function disableReminders() {
 }
 /* Приложение открыто в фоне, наступило выбранное время, а фонарь не горит */
 async function checkTime() {
-  if (!S.rem.on || !canNotify() || Notification.permission !== 'granted' || document.visibilityState === 'visible' || litDay(dayKey())) return;
+  if (!reminding() || document.visibilityState === 'visible' || litDay(dayKey())) return;
   const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   if (hm < S.rem.time) return;
   (await navigator.serviceWorker.getRegistration())?.active?.postMessage('lantern');
@@ -193,7 +196,7 @@ function buildTest(topic) {
     const other = shuffle(topic.words.filter(x => x !== w && x.pos === w.pos)), rest = shuffle(topic.words.filter(x => x !== w && x.pos !== w.pos));
     q.push({ kind: 'mean', w, opts: shuffle([w, ...other.concat(rest).slice(0, 3)].map(x => x.ru)) });
   });
-  const gaps = topic.texts.flatMap((x, xi) => { const ss = sentences(x.tokens); return ss.flatMap((s, i) => s.filter(t => t.gap && !t.ctx).map(g => ({ kind: 'gap', key: [xi, i, s.indexOf(g)], g, s, prev: i ? plain(ss[i - 1]) : '', opts: shuffle([g.a, ...g.wrong]) }))); });
+  const gaps = topic.texts.flatMap((x, xi) => { const ss = sentences(x.tokens); return ss.flatMap((s, i) => s.filter(t => t.gap && !t.ctx).map(g => ({ kind: 'gap', key: [xi, i, s.indexOf(g)], g, s, prev: i ? ss[i - 1] : null, opts: shuffle([g.a, ...g.wrong]) }))); });
   const used = new Set();
   shuffle(gaps).forEach(g => { if (used.size < 6 && !used.has(g.s)) { used.add(g.s); q.push(g); } });
   const order = { mean: 0, art: 1, gap: 2, write: 3 };
@@ -211,13 +214,19 @@ function loadTest() {
   try {
     const d = JSON.parse(sessionStorage.getItem(TKEY)), t = topicById(d.t);
     const q = d.q.map(x => {
-      if (x.kind !== 'gap') { const w = t.words.find(y => y.id === x.w); if (!w) throw 0; return { ...x, w }; }
+      if (x.kind !== 'gap') { const w = t.words.find(y => y.id === x.w); if (!w || (x.kind === 'mean' && !x.opts.includes(w.ru))) throw 0; return { ...x, w }; }
       const ss = sentences(t.texts[x.key[0]].tokens), s = ss[x.key[1]], g = s[x.key[2]];
       if (!x.opts.includes(g.a)) throw 0;
-      return { kind: 'gap', key: x.key, g, s, prev: x.key[1] ? plain(ss[x.key[1] - 1]) : '', opts: x.opts };
+      return { kind: 'gap', key: x.key, g, s, prev: x.key[1] ? ss[x.key[1] - 1] : null, opts: x.opts };
     });
     return { t, q, i: Math.min(q.length - 1, Math.max(0, d.i | 0)), ans: d.ans, done: !!d.done, score: d.score };
   } catch { return null; }
+}
+/* Недописанный текст тоже: ответы хранятся до проверки */
+const DKEY = 'norsk-text-v1';
+const drafts = () => { try { return JSON.parse(sessionStorage.getItem(DKEY)) || {}; } catch { return {}; } };
+function saveDraft(E) {
+  try { const d = drafts(); if (!E.checked && E.ans.some(a => a)) d[E.x.id] = { ans: E.ans, opts: E.opts, at: E.at }; else delete d[E.x.id]; sessionStorage.setItem(DKEY, JSON.stringify(d)); } catch { /* хранилище недоступно */ }
 }
 function isRight(q, a) {
   if (a == null) return false;
