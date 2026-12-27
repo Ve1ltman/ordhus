@@ -72,12 +72,14 @@ function harbour(current) {
     x += w + gap;
   });
   let posts = '';
-  for (let p = 20; p < 1210; p += 78) posts += `<rect x="${p}" y="${Y + 26}" width="8" height="26" class="post"/>`;
+  for (let p = 20 - 78 * 7; p < 1760; p += 78) posts += `<rect x="${p}" y="${Y + 26}" width="8" height="26" class="post"/>`;
   /* Паруснику и киту место там, где не стоит лодка недели; на телефоне пристань листают, поэтому они рядом с домиком недели */
   const near = mid0 < 600 ? 1 : -1, sx = mid0 + near * 130 - 40, wx = mid0 + near * 300 - 40;
-  const back = got('light') ? mile('light', at[at.length - 2] + 4, Y - 200, 1.35, 'beacon') : '';
-  const front = (got('gull') ? mile('gull', at[1] + 16, Y - 156 + 8 - 38, .66) : '') + (got('cat') ? mile('cat', at[current ? topicById(current).k : 2] - 6, Y - 33, .58) : '');
-  const sea = (got('flags') ? Array.from({ length: 15 }, (_, k) => mile('flags', k * 80, Y + 14, 1)).join('') : '') + (got('sail') ? mile('sail', sx, Y + 58, 1.05, 'boat') : '') + (got('whale') ? mile('whale', wx, Y + 66, .95, 'boat slow') : '');
+  /* Маяк встаёт за самым низким домом, иначе его не видно */
+  const low = list.length === 12 ? null : list.map((t, k) => [SHAPE[t.i % 12], at[k], t.id]).filter(s => s[2] !== current).sort((a, b) => a[0][1] - b[0][1])[0];
+  const back = !got('light') ? '' : low ? mile('light', low[1] + low[0][0] / 2 - 54, Y - low[0][1] - 60, 1.35, 'beacon') : mile('light', at[at.length - 2] + 4, Y - 200, 1.35, 'beacon');
+  const front = (got('gull') ? mile('gull', at[1] + 16, Y - 156 + 8 - 38, .66) : '') + (got('cat') ? mile('cat', at[current ? topicById(current).k : 2] - 27, Y - 33, .58) : '');
+  const sea = (got('flags') ? Array.from({ length: 29 }, (_, k) => mile('flags', (k - 7) * 80, Y + 14, 1)).join('') : '') + (got('sail') ? mile('sail', sx, Y + 58, 1.05, 'boat') : '') + (got('whale') ? mile('whale', wx, Y + 66, .95, 'boat slow') : '');
   return `<svg class="harbour" viewBox="0 0 1200 ${H}" role="group" aria-label="Домики тем, уровень ${stepById(lv).name}">
     ${back}${plants}${houses}${front}
     <g transform="translate(0 ${2 * Y + 52}) scale(1 -1)" class="mirror" aria-hidden="true">${mirror}</g>

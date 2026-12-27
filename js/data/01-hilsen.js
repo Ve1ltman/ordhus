@@ -3,6 +3,10 @@
    Ответ может иметь вторую верную форму через косую черту: {minutter/minutt|...}
    "~" в начале пояснения: пропуск понятен только из всего текста, в тест он не попадает. */
 TOPICS.push({ id: 'hilsen', no: 'Bli kjent', ru: 'Знакомство', words: `
+hei|привет, здравствуй|f||Hei, jeg heter Anna.|Привет, меня зовут Анна.
+takk|спасибо|f||Takk for hjelpen!|Спасибо за помощь!
+ha det|пока, до свидания|f||Ha det, vi sees i morgen!|Пока, увидимся завтра!
+unnskyld|извини, извините|f||Unnskyld, hva sa du?|Извини, что ты сказал?
 et navn|имя|n|navnet, navn, navnene|Navnet mitt er Anna.|Моё имя — Анна.
 et språk|язык|n|språket, språk, språkene|Hvor mange språk snakker du?|На скольких языках ты говоришь?
 et land|страна|n|landet, land, landene|Hvilket land kommer du fra?|Из какой ты страны?
@@ -48,5 +52,5 @@ alltid|всегда|d||Han hilser alltid.|Он всегда здороваетс
   tr: 'Вчера у меня начался курс норвежского. Учитель спросил: «Как тебя зовут?» Мне было понятно не всё, но все были очень приветливые. После урока я получил номер телефона нового друга.' },
 { no: 'En samtale på bussen', ru: 'Разговор в автобусе', level: 3,
   text: `På bussen satte en {gammel|a|gammelt,gamle,eldst|En dame, единственное число: gammel} dame seg ved siden av meg. «Er du {ny|a|nytt,nye|Du, один человек: ny} her?» spurte {hun|pr|henne,hennes,seg|Подлежащее стоит в форме hun}. Jeg fortalte at jeg hadde {bodd|v|bor,bodde,bo|После hadde нужно причастие: bodd} i Norge i to måneder. Hun {snakket/snakka|v|snakker,snakke,snakk|~Forsto стоит в прошедшем времени, snakket тоже} sakte, {så|c|fordi,eller,hvis|så: поэтому, так что} jeg forsto nesten alt. «Hils {familien|n|familie,familier|Перед din, стоящим после слова, нужна определённая форма: familien din} din fra meg!» sa hun da hun gikk av.`,
-  tr: 'В автобусе рядом со мной села пожилая женщина. «Ты здесь недавно?» — спросила она. Я ответил, что живу в Норвегии два месяца. Она говорила медленно, так что я понял почти всё. «Передавай привет своей семье!» — сказала она, выходя.' }
+  tr: 'В автобусе рядом со мной села пожилая женщина. «Ты здесь недавно?» — спросила она. Я рассказал, что живу в Норвегии два месяца. Она говорила медленно, так что я понял почти всё. «Передавай привет своей семье!» — сказала она, выходя.' }
 ]});

@@ -25,7 +25,7 @@ stengt|закрытый|a|stengt, stengte|Veien er stengt.|Дорога закр
 rett fram|прямо|d||Gå rett fram to hundre meter.|Иди прямо двести метров.
 en vei|дорога, путь|n|veien, veier, veiene|Kan du vise meg veien?|Можешь показать мне дорогу?
 et torg|площадь|n|torget, torg, torgene|Vi møtes på torget.|Встречаемся на площади.
-en bygning|здание|n|bygningen, bygninger, bygningene|Rådhuset er en stor bygning.|Ратуша занимает большое здание.
+en bygning|здание|n|bygningen, bygninger, bygningene|Rådhuset er en stor bygning.|Ратуша находится в большом здании.
 en park|парк|n|parken, parker, parkene|Vi går en tur i parken.|Мы гуляем в парке.
 et bibliotek|библиотека|n|biblioteket, bibliotek, bibliotekene|Biblioteket stenger klokka sju.|Библиотека закрывается в семь часов.
 en trikk|трамвай|n|trikken, trikker, trikkene|Trikken kommer om fem minutter.|Трамвай придёт через пять минут.

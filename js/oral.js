@@ -28,7 +28,7 @@ function startOral(kind, id, t) {
   return { P, back: 'level', sub: '', items: [{ k: 'ready' }, ...oralBlock(kind, cur, P.used)] };
 }
 function oralNext() {
-  const P = X.P, l = P.cur, done = X.items.filter(q => q.lvl === l && q.done), right = done.filter(q => q.ok).length, pass = right >= ORAL_NEED;
+  const P = X.P, l = P.cur, done = X.items.filter(q => q.lvl === l && q.done), right = done.filter(q => q.ok).length, pass = right >= ORAL_NEED && (X.kind === 'ear' || done.some(q => q.k === 'talk')); // без ответа своими словами речь не засчитываем
   if (!pass && done.length - right < ORAL_STOP) return;
   P.res[l] = { r: right, n: done.length, ok: pass }; X.items.length = X.i + 1;
   const up = stepUp(l), down = stepDown(l), next = pass ? (up && !P.res[up] ? up : null) : down && !P.res[down] ? down : null;
@@ -60,7 +60,7 @@ function hear(it) {
     if (best) { it.heard = best[1]; if (best[0] >= HEAR_OK) return endSpeak(it, true); if (++it.tries > 1) return endSpeak(it, false); it.msg = `Послышалось: «${best[1]}». Скажи ещё раз.`; }
     else if (why && !['no-speech', 'aborted'].includes(why)) { X.mic = 'self'; it.msg = REC_MSG[why === 'service-not-allowed' ? 'not-allowed' : why] || 'Этот браузер не распознаёт норвежский. Дальше оценивай себя сам.'; }
     else it.msg = 'Ничего не слышно. Нажми ещё раз и говори сразу.';
-    render(); say(it.msg);
+    render(); say(it.msg); ($('[data-act=oopen]') || $('[data-act=omic]'))?.focus({ preventScroll: true });
   };
   try { r.start(); } catch { rec = null; X.mic = 'self'; it.msg = REC_MSG.network; }
   render(); if (rec) say('Говори');
@@ -77,8 +77,8 @@ const cue = it => it.k === 'ear' ? speak(it.text, RATE[it.lvl]) : it.k === 'spea
 const ORAL_VIEW = {
   ready() {
     if (X.kind === 'ear') return { ask: 'Проверь звук', body: `<p class="lede">Голос прочитает фразу, а ты выберешь ответ. Прослушать можно трижды.</p><button class="btn quiet" data-act="osound">${ic('say')} Проверить звук</button>`, foot: '<button class="btn" data-act="oready" data-v="self">Начать</button>' };
-    return { ask: 'Сейчас придётся говорить вслух', body: `<p class="lede">${voice ? 'Прочитай предложение или повтори его за голосом.' : 'Прочитай предложение с экрана.'}${X.kind === 'speak' ? ' В конце каждого уровня ответь на вопрос своими словами.' : ''}</p>${SR ? '<p>Слушать может браузер: он отправит звук своей службе распознавания, в Chrome это Google, в Safari Apple. Ordhus запись не получает и не хранит. Можно обойтись без этого и оценивать себя самому.</p>' : '<p>Этот браузер не умеет распознавать речь, поэтому сравнивай себя с образцом и оценивай сам.</p>'}`,
-      foot: SR ? '<button class="btn quiet" data-act="oready" data-v="self">Оценю себя сам</button><button class="btn" data-act="oready" data-v="rec">Включить микрофон</button>' : '<button class="btn" data-act="oready" data-v="self">Начать</button>' };
+    return { ask: 'Сейчас придётся говорить вслух', body: `<p class="lede">${voice ? 'Прочитай предложение или повтори его за голосом.' : 'Прочитай предложение с экрана.'}${X.kind === 'speak' ? ' В конце каждого уровня ответь на вопрос своими словами.' : ''}</p>${SR ? '<p>Слушать может браузер: он отправит звук своей службе распознавания, в Chrome это Google, в Edge Microsoft, в Safari Apple. Ordhus запись не получает и не хранит. Можно обойтись без этого и просто сравнивать себя с образцом.</p>' : '<p>Этот браузер не умеет распознавать речь, поэтому сравнивай себя с образцом и оценивай сам.</p>'}`,
+      foot: SR ? '<button class="btn quiet" data-act="oready" data-v="self">Без микрофона</button><button class="btn" data-act="oready" data-v="rec">Включить микрофон</button>' : '<button class="btn" data-act="oready" data-v="self">Начать</button>' };
   },
   ear(it, opts) { return { ask: esc(it.q), body: `<div class="hear">${it.plays < 2 ? `<button class="btn quiet" data-act="oplay">${ic('say')} Прослушать ещё раз</button>` : '<p class="muted">Больше прослушать нельзя.</p>'}</div>${opts()}`, foot: '<button class="btn quiet" data-act="xskip">Не знаю</button>' }; },
   speak(it) {
@@ -97,11 +97,11 @@ Object.assign(DRILL_ACT, {
   osound() { speak('Hei! Hører du meg?', .9); },
   oplay() { const it = X.items[X.i]; if (it.k === 'ear') { if (it.plays > 1) return; it.plays++; } cue(it.k === 'speak' ? { ...it, mode: 'echo' } : it); if (it.k === 'ear') render(); },
   omic() { const it = X.items[X.i]; if (it.done || early()) return; if (rec) { try { rec.stop(); } catch { /* уже остановлен */ } } else hear(it); },
-  oopen() { const it = X.items[X.i]; if (early()) return; it.open = true; it.msg = ''; speak(it.no, RATE[it.lvl]); render(); $('[data-act=oself][data-v="1"]')?.focus({ preventScroll: true }); },
-  oself(v) { endSpeak(X.items[X.i], v === '1'); }
+  oopen() { const it = X.items[X.i]; if (early()) return; stepAt = Date.now(); it.open = true; it.msg = ''; speak(it.no, RATE[it.lvl]); render(); $('[data-act=oself][data-v="1"]')?.focus({ preventScroll: true }); },
+  oself(v) { if (early()) return; endSpeak(X.items[X.i], v === '1'); }
 });
 function vOralEnd() {
-  const p = S.oral[X.kind], ear = X.kind === 'ear', s = stepById(p.lvl), idx = l => STEPS.findIndex(x => x.id === l), behind = S.place && idx(p.lvl) < idx(S.place.lvl), bad = X.items.filter(q => q.k !== 'ready' && q.done && !q.ok), other = ear ? 'speak' : 'ear', t = topicNow().id;
+  const p = S.oral[X.kind], ear = X.kind === 'ear', s = stepById(p.lvl), idx = l => STEPS.findIndex(x => x.id === l), behind = S.place && idx(p.lvl) < idx(S.place.lvl), bad = X.items.filter(q => q.k !== 'ready' && q.done && !q.ok), other = ear ? 'speak' : 'ear', t = (topicNow().lvl === p.lvl ? topicNow() : placeTopic(p.lvl)).id;
   return `<div class="wrap narrow drill"><div class="finish"><p class="when">${ear ? 'Слух проверен' : 'Речь проверена'}</p><h1>${ear ? (p.full ? 'Ты понимаешь речь на C1' : `На слух тебе подходит уровень ${s.name}`) : p.full ? 'Ты справляешься с речью на C1' : `В речи тебе подходит уровень ${s.name}`}</h1>
       <p>${behind ? `Это ниже, чем ${stepById(S.place.lvl).name} по чтению и грамматике. Так бывает часто: ${ear ? 'узнать слово на слух труднее, чем в тексте.' : 'сказать труднее, чем узнать.'}` : S.place ? 'Это не отстаёт от чтения и грамматики.' : 'Чтобы узнать общий уровень, пройди и основной тест.'}</p>
       ${placeRows(p)}
@@ -110,6 +110,6 @@ function vOralEnd() {
     ${bad.length ? `<h2 class="gapped">Где не получилось</h2><ul class="errors">${bad.map(q => q.k === 'ear' ? `<li><p lang="nb">${esc(q.text)} ${sayBtn(q.text)}</p><p class="muted">${esc(q.q)} <b>${esc(q.a)}</b></p></li>` : `<li><p><b lang="nb">${esc(q.no)}</b> ${sayBtn(q.no)}</p><p class="muted">${esc(q.ru)}</p></li>`).join('')}</ul>` : ''}</div>`;
 }
 /* Две кнопки: после основного теста и на странице уровней */
-const oralStarts = () => { const x = (k, name) => `<li><a href="#/drill/${k}"><b>${name}</b><small>${S.oral[k] ? `Было ${stepById(S.oral[k].lvl).name}, ${dateRu(S.oral[k].d)}` : k === 'ear' && !voice ? 'Нужен норвежский голос' : DRILL[k][1]}</small></a></li>`; return `<ul class="starts">${x('ear', 'Проверить слух')}${x('speak', 'Проверить речь')}</ul>`; };
+const oralStarts = () => { const x = (k, name) => `<li><a href="#/drill/${k}"><b>${name}</b><small>${begunX(k + '/') ? `Продолжить, вопрос ${begunX(k + '/').n}` : S.oral[k] ? `Было ${stepById(S.oral[k].lvl).name}, ${dateRu(S.oral[k].d)}` : k === 'ear' && !voice ? 'Нужен норвежский голос' : DRILL[k][1]}</small></a></li>`; return `<ul class="starts">${x('ear', 'Проверить слух')}${x('speak', 'Проверить речь')}</ul>`; };
 /* Голоса загружаются не сразу: пустое упражнение собираем заново */
-if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if (voice && X && !X.items.length && ['ear', 'listen'].includes(X.kind)) { X = null; render(); } });
+if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if (voice && X && ((!X.items.length && ['ear', 'listen'].includes(X.kind)) || (!X.i && X.items[0]?.k === 'ready' && ['speak', 'aloud'].includes(X.kind)))) { X = null; render(); } });

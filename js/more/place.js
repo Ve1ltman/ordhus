@@ -14,7 +14,7 @@ const PLACE = {
     ['Døra er åpen. Kan du lukke ___?', 'den', ['det', 'han', 'dem'], 'Dør мужского или женского рода: den', 'pronomen'],
     ['Boka er ___ enn filmen.', 'bedre', ['god', 'best', 'mer god'], 'Сравнение: bedre enn', 'gradering'],
     ['Jeg har ___ i Norge i to år.', 'bodd', ['bodde', 'bor', 'bo'], 'Har и третья форма: bodd', 'fortid'],
-    ['Hun tror at han ___.', 'ikke kommer', ['kommer ikke', 'ikke komme', 'kommer nei'], 'В придаточном ikke перед глаголом', 'leddsetning'],
+    ['Hvis han ___, går vi uten ham.', 'ikke kommer', ['kommer ikke', 'ikke komme', 'kommer nei'], 'В придаточном ikke перед глаголом', 'leddsetning'],
     ['Per vasker bilen ___. Bilen er hans egen.', 'sin', ['hans', 'sitt', 'seg'], 'Своя машина: bilen sin', 'eiendom'],
     ['___ jeg var liten, bodde vi på landet.', 'Da', ['Når', 'Hvis', 'At'], 'Один период в прошлом: da', 'leddsetning'],
     ['Vi flytter ___ Norge til sommeren.', 'til', ['på', 'i', 'hos'], 'Направление: til', 'preposisjoner']
@@ -22,7 +22,7 @@ const PLACE = {
     ['Hei, Lise! Jeg er syk i dag og kan ikke komme på jobb. Kan du ta vakten min klokka to? Hilsen Jonas', 'О чём просит Йонас?', 'Выйти вместо него на смену', ['Принести ему лекарство', 'Перенести встречу на два часа', 'Позвонить начальнику']],
     ['Butikken er stengt på søndager. På lørdager har vi åpent fra ti til fire. Velkommen!', 'Когда магазин работает до четырёх?', 'В субботу', ['В воскресенье', 'Каждый день', 'В пятницу']],
     ['Mamma, jeg går en tur med hunden. Middagen står på komfyren. Du må bare varme den. Jeg er hjemme før åtte.', 'Что нужно сделать маме?', 'Разогреть ужин', ['Погулять с собакой', 'Приготовить ужин', 'Прийти домой до восьми']],
-    ['Toget til Bergen er tjue minutter forsinket. Det går fra spor fire, ikke spor to.', 'Что изменилось?', 'Время и путь отправления', ['Только цена билета', 'Город прибытия', 'Только номер поезда']]
+    ['Toget til Bergen er tjue minutter forsinket. Det går fra spor fire, ikke spor to.', 'Что изменилось?', 'Время и путь отправления', ['Цена билета и номер поезда', 'Город прибытия', 'Число вагонов']]
   ] },
   b1: { gap: [
     ['Han gikk hjem ___ si ha det.', 'uten å', ['ikke å', 'uten', 'med å'], 'Uten å: не сделав чего-то', 'infinitiv'],
@@ -30,7 +30,7 @@ const PLACE = {
     ['Vi gleder ___ til ferien.', 'oss', ['seg', 'vi', 'vår'], 'Vi … oss', 'refleksiv'],
     ['Lyset er på. Kan du slå ___?', 'det av', ['av det', 'av den', 'den av'], 'Местоимение перед частицей: slå det av', 'partikkel'],
     ['Da vi kom fram, ___ butikken allerede stengt.', 'hadde', ['har', 'ble', 'er'], 'Раньше другого события в прошлом: hadde stengt', 'hadde'],
-    ['Hun sa at hun ___ ringe neste dag.', 'skulle', ['skal', 'vil', 'har'], 'В пересказе прошлого skal становится skulle', 'hadde'],
+    ['Hun sa at hun ___ ringe neste dag.', 'skulle', ['har', 'skulle å', 'ble'], 'В пересказе прошлого skal становится skulle', 'hadde'],
     ['Selv om det ___, gikk vi ut.', 'regnet', ['regne', 'har å regne', 'regnende'], 'Selv om вводит придаточное с личной формой', 'leddsetning'],
     ['Mannen ___ bor ved siden av, er pilot.', 'som', ['hvem', 'at', 'han'], 'Который: som', 'leddsetning'],
     ['Jo mer jeg øver, ___ bedre blir jeg.', 'jo', ['så', 'enn', 'mer'], 'Чем … тем: jo … jo', 'gradering'],
@@ -41,7 +41,7 @@ const PLACE = {
     ['Hei! Vi må dessverre avlyse kurset på torsdag fordi læreren er syk. Dere som har betalt, får pengene tilbake eller kan ta kurset i mai i stedet.', 'Что могут выбрать те, кто заплатил?', 'Вернуть деньги или прийти в мае', ['Прийти в четверг к другому учителю', 'Заниматься дома самостоятельно', 'Получить скидку на следующий курс']],
     ['Jeg angrer ikke på at jeg sa opp. Lønnen var god, men jeg så nesten aldri barna mine. Nå tjener jeg mindre og sover bedre.', 'Почему человек уволился?', 'Слишком мало времени проводил с детьми', ['Мало платили', 'Не ладил с начальником', 'Нашёл работу с большей зарплатой']],
     ['Leiligheten ligger ti minutter fra sentrum. Strøm er ikke inkludert i leien, men det er internett. Røyking er ikke tillatt, og huseieren vil helst ha en leietaker uten dyr.', 'За что придётся платить отдельно?', 'За электричество', ['За интернет', 'За уборку', 'За домашних животных']],
-    ['Mange tror at isbjørner går i gatene i Norge. Det gjør de ikke. De bor på Svalbard, langt nord for fastlandet, og selv der er det sjelden man møter en.', 'Что говорит автор?', 'Белые медведи есть только на Шпицбергене', ['Белых медведей в Норвегии часто видят в городах', 'Белые медведи живут по всему северу материка', 'На Шпицбергене медведей больше нет']]
+    ['Mange tror at isbjørner går i gatene i Norge. Det gjør de ikke. De bor på Svalbard, langt nord for fastlandet, og selv der er det sjelden man møter en.', 'Что говорит автор?', 'В Норвегии белые медведи есть только на Шпицбергене', ['Белых медведей в Норвегии часто видят в городах', 'Белые медведи живут по всему северу материка', 'На Шпицбергене медведей больше нет']]
   ] },
   b2: { gap: [
     ['Huset ___ bygd i 1890.', 'ble', ['har', 'hadde', 'blitt'], 'Событие без исполнителя: ble bygd', 'passiv'],
@@ -71,14 +71,14 @@ const PLACE = {
     ['Hun har ord på ___ for å være streng.', 'seg', ['henne', 'sin', 'selv'], 'Ha ord på seg for: иметь репутацию', 'refleksiv'],
     ['Spørsmålet er ___ tiltaket faktisk virker.', 'hvorvidt', ['hvilket', 'hvoretter', 'dersom'], 'Ли, книжное: hvorvidt', 'formell'],
     ['Han ble ___ og stirre ut av vinduet.', 'sittende', ['sitte', 'sittet', 'sittes'], 'Bli + форма на -ende', 'laseg'],
-    ['Du har ___ ikke glemt at vi har møte?', 'vel', ['visst nok', 'jo at', 'ellers nok'], 'Просим подтвердить: vel', 'smaord'],
+    ['Du har ___ ikke glemt at vi har møte?', 'vel', ['heller', 'jo at', 'ellers nok'], 'Просим подтвердить: vel', 'smaord'],
     ['Avtalen er bindende, ___ må begge parter følge den.', 'følgelig', ['ettersom', 'hvorvidt', 'enskjønt'], 'Следовательно: følgelig, дальше сразу глагол', 'formell'],
     ['Han nøyde seg ___ å riste på hodet.', 'med', ['av', 'til', 'om'], 'Nøye seg med: ограничиться чем-то', 'refleksiv'],
     ['Forslaget er vel ___ viktig som det forrige.', 'så', ['for', 'enn', 'mer'], 'Vel så … som: не менее, чем', 'gradering']
   ], read: [
-    ['Det er fristende å lese dagbøkene som et vitnesbyrd om epoken. Men forfatteren skrev for ettertiden og visste det. Det hun utelater, er derfor minst like talende som det hun forteller.', 'На что обращает внимание автор?', 'Важно и то, о чём в дневниках умолчали', ['Дневники точно передают эпоху', 'Дневники написаны не для чужих глаз', 'Дневники слишком коротки для выводов']],
-    ['Ministeren sa seg lei for at uttalelsen «kunne oppfattes» som nedlatende. Noen beklagelse av selve innholdet kom han derimot ikke med.', 'Что сделал министр?', 'Извинился за впечатление, но не за сами слова', ['Полностью признал свою вину', 'Отказался что-либо комментировать', 'Заявил, что таких слов не говорил']],
-    ['Tiltaket ble markedsført som en forenkling. For dem som skal fylle ut skjemaene, har det snarere betydd at arbeidet er flyttet enn at det er blitt borte.', 'Какой вывод следует из текста?', 'Работы не стало меньше, её переложили на других', ['Анкеты удалось отменить', 'Мера упростила жизнь всем', 'Мера провалилась из-за плохой рекламы']],
-    ['At få klager, tas gjerne til inntekt for at ordningen fungerer. Det kan like gjerne skyldes at de som rammes, ikke vet at de har klagerett.', 'Что имеет в виду автор?', 'Мало жалоб ещё не значит, что всё хорошо', ['Система работает, раз жалоб мало', 'Люди жалуются слишком часто', 'Жаловаться запрещено законом']]
+    ['Det er fristende å lese dagbøkene som et vitnesbyrd om epoken. Men forfatteren skrev for ettertiden og visste det. Det hun utelater, er derfor minst like talende som det hun forteller.', 'На что обращает внимание автор?', 'Важно и то, о чём в дневниках умолчали', ['Дневники передают эпоху точно, хотя написаны просто', 'Дневники не предназначались для чужих глаз', 'Дневники слишком коротки, чтобы делать выводы']],
+    ['Ministeren sa seg lei for at uttalelsen «kunne oppfattes» som nedlatende. Noen beklagelse av selve innholdet kom han derimot ikke med.', 'Что сделал министр?', 'Извинился за впечатление, но не за сами слова', ['Признал вину и попросил прощения за каждое слово', 'Отказался отвечать, но пообещал разобраться', 'Заявил, что таких слов не говорил']],
+    ['Tiltaket ble markedsført som en forenkling. For dem som skal fylle ut skjemaene, har det snarere betydd at arbeidet er flyttet enn at det er blitt borte.', 'Какой вывод следует из текста?', 'Работы не стало меньше, её переложили на других', ['Анкеты отменили, и работать стало легче', 'Мера упростила жизнь всем, кто заполняет анкеты', 'Мера хорошая, но о ней почти никто не узнал']],
+    ['At få klager, tas gjerne til inntekt for at ordningen fungerer. Det kan like gjerne skyldes at de som rammes, ikke vet at de har klagerett.', 'Что имеет в виду автор?', 'Мало жалоб ещё не значит, что всё хорошо', ['Раз жалоб мало, система работает как надо', 'Люди жалуются часто, но не по делу', 'Права жаловаться у этих людей нет по закону']]
   ] }
 };

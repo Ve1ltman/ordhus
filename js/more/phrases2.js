@@ -38,7 +38,7 @@ phrases('arbeidsliv', `
 Jeg søker på stillingen som kokk.|Я подаю заявку на место повара.
 Hva er arbeidstiden?|Какой график работы?
 Kan vi ta en prat?|Можем поговорить?
-Jeg må melde meg syk i dag.|Сегодня мне придётся взять больничный.|Sykmelding выписывает врач, а один или несколько дней можно пропустить по своему заявлению.
+Jeg må melde meg syk i dag.|Сегодня мне придётся сообщить, что я болею.|Sykmelding выписывает врач, а один или несколько дней можно пропустить по своему заявлению.
 Når er fristen?|Когда крайний срок?
 Jeg tar det på min kappe.|Беру это на себя.|Дословно: на свой плащ.`);
 phrases('samfunn', `

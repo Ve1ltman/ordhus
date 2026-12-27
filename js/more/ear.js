@@ -15,11 +15,11 @@ const ORAL = {
     ['Hva spiser du til frokost?', 'Что ты ешь на завтрак?']
   ] },
   b1: { ear: [
-    ['Jeg skulle egentlig trene i kveld, men jeg er så trøtt at jeg blir hjemme.', 'Что человек будет делать вечером?', 'Останется дома', ['Пойдёт на тренировку', 'Ляжет в больницу', 'Поедет к друзьям']],
+    ['Jeg skulle egentlig trene i kveld, men jeg er så trøtt at jeg blir hjemme.', 'Что человек будет делать вечером?', 'Останется дома', ['Пойдёт на тренировку', 'Пойдёт к врачу', 'Поедет к друзьям']],
     ['Husk å levere nøklene før du reiser. Du kan legge dem i postkassa.', 'Что сделать с ключами?', 'Положить в почтовый ящик', ['Отдать соседу', 'Взять с собой в поездку', 'Отправить по почте']],
     ['Vi har dessverre ingen ledige rom i helgen, men du kan få et rom fra mandag.', 'Когда есть свободный номер?', 'С понедельника', ['На выходных', 'Со вторника', 'Только через неделю']],
     ['Hun søkte på jobben fordi hun ville bruke språkene sine mer.', 'Почему она подала заявку?', 'Хотела чаще использовать языки', ['Там больше платят', 'Хотела работать ближе к дому', 'Её уволили']],
-    ['Toget som skulle gått klokka ti, er innstilt. Neste avgang er klokka elleve.', 'Что случилось с десятичасовым поездом?', 'Его отменили', ['Он опаздывает на минуту', 'Он уже ушёл', 'Он отправится с другого пути']],
+    ['Toget som skulle gått klokka ti, er innstilt. Neste avgang er klokka elleve.', 'Что случилось с десятичасовым поездом?', 'Его отменили', ['Он опаздывает на час', 'Он уже ушёл', 'Он отправится с другого пути']],
     ['Hvis du ikke blir frisk innen fredag, må du ringe legen igjen.', 'Когда нужно снова позвонить врачу?', 'Если к пятнице не станет лучше', ['Сегодня же', 'В пятницу в любом случае', 'Когда закончатся лекарства']],
     ['Filmen var bedre enn jeg trodde, selv om slutten var litt kjedelig.', 'Что человек думает о фильме?', 'Лучше, чем ожидал, но конец скучноват', ['Хуже, чем ожидал', 'Понравился только конец', 'Весь фильм был скучным']],
     ['Vi flyttet hit for tre år siden, og nå vil vi ikke bo noe annet sted.', 'Как им живётся на новом месте?', 'Нравится, уезжать не хотят', ['Хотят вернуться обратно', 'Собираются переехать через три года', 'Ещё не решили, где жить']]

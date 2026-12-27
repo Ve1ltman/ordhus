@@ -32,7 +32,7 @@ et skap|шкаф|n|skapet, skap, skapene|Klærne henger i skapet.|Одежда �
 et teppe|ковёр, плед|n|teppet, tepper, teppene|Teppet i stua er nytt.|Ковёр в гостиной новый.
 ei trapp|лестница|n|trappa, trapper, trappene|Barnet løper opp trappa.|Ребёнок бежит вверх по лестнице.
 å åpne|открывать (дверь, окно)|v|åpner, åpnet, åpnet|Kan du åpne vinduet?|Можешь открыть окно?
-å henge|висеть, вешать|v|henger, hang, hengt|Jakka henger i gangen.|Куртка висит в коридоре.
+å henge|висеть|v|henger, hang, hengt|Jakka henger i gangen.|Куртка висит в коридоре.
 mørk|тёмный|a|mørkt, mørke|Rommet er litt mørkt.|Комната немного тёмная.
 lys|светлый|a|lyst, lyse|Stua er stor og lys.|Гостиная большая и светлая.
 `, texts: [

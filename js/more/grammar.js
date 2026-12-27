@@ -96,7 +96,7 @@ const GRAMMAR = [
 | store | множественное число и определённая форма | store hus, den store bilen |
 Согласование нужно и после *er*: *Huset er stort.* *Bilene er store.*
 ## Без -t в среднем роде
-Не получают *-t* слова на *-ig* и *-sk* (если речь о странах и народах), а также слова, у которых перед последней *t* уже стоит согласная: *et viktig møte*, *et norsk pass*, *et svart skap*. Если перед *t* гласная, она удваивается: *hvit*, *hvitt*.
+Не получают *-t* слова на *-ig*, длинные слова на *-isk* и слова на *-sk* о странах и народах, а также слова, у которых перед последней *t* уже стоит согласная: *et viktig møte*, *et praktisk problem*, *et norsk pass*, *et svart skap*. Но *ferskt*, *falskt*. Если перед *t* гласная, буква *t* обычно удваивается: *hvit*, *hvitt*.
 ## Особые слова
 | en | et | много |
 | liten | lite | små |
@@ -227,7 +227,7 @@ const GRAMMAR = [
 | bør | следует, стоит | burde |
 - Jeg kan svømme. = Я умею плавать.
 - Du må vente. = Тебе придётся подождать.
-- Du bør se en lege. = Тебе стоит сходить к врачу.
+- Du bør gå til legen. = Тебе стоит сходить к врачу.
 ## Будущее время
 Отдельной формы нет. План выражают через *skal*, прогноз через *kommer til å* или *blir*.
 - Jeg skal reise i morgen. = Я завтра уезжаю.

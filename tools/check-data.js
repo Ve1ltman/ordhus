@@ -10,14 +10,14 @@ const err = (...a) => { bad++; console.log('ОШИБКА', ...a); };
 for (const t of TOPICS) {
   const seen = new Set(); t.lvl = t.lvl || 'a'; if (!SIZE[t.lvl]) err(t.id, 'уровень', t.lvl);
   const list = t.words.trim().split('\n');
-  if (list.length !== SIZE[t.lvl][0]) err(t.id, 'слов', list.length);
+  if (list.length !== SIZE[t.lvl][0] + (t.id === 'hilsen' ? 4 : 0)) err(t.id, 'слов', list.length);
   for (const l of list) {
     const p = l.split('|'); words++;
     if (p.length !== 6) err(t.id, 'полей', p.length, l);
-    if (!'nvad'.includes(p[2])) err(t.id, 'часть речи', l);
+    if (!'nvadf'.includes(p[2])) err(t.id, 'часть речи', l);
     if (p[2] === 'n' && !/^(en|ei|et) /.test(p[0])) err(t.id, 'артикль', l);
     if (p[2] === 'v' && (!/^å /.test(p[0]) || p[3].split(', ').length !== 3)) err(t.id, 'глагол', l);
-    if (p[2] !== 'd' && !p[3]) err(t.id, 'формы', l);
+    if (!'df'.includes(p[2]) && !p[3]) err(t.id, 'формы', l);
     if (/[а-яё]/i.test(p[0] + p[3] + p[4]) || !/[а-яё]/i.test(p[1]) || !/[а-яё]/i.test(p[5])) err(t.id, 'алфавит', l);
     if (seen.has(p[0]) || seen.has(p[1])) err(t.id, 'повтор', l);
     seen.add(p[0]); seen.add(p[1]);

@@ -86,9 +86,11 @@ const dateRu = k => fromKey(k).toLocaleDateString('ru', { day: 'numeric', month:
 const norm = s => s.normalize('NFC').toLowerCase().trim().replace(/[.,!?«»"]/g, '').replace(/\s+/g, ' ').replace(/å/g, 'aa').replace(/æ/g, 'ae').replace(/ø/g, 'oe');
 const bare = s => norm(s).replace(/^(en|ei|et|aa) (?=.)/, '');
 /* В букмоле слова женского рода допускают en, а эти слова на en бывают и женского рода (Bokmålsordboka) */
-const ALSO_EI = new Set(['adresse', 'leilighet', 'grønnsak', 'frukt', 'potet', 'regning', 'klasse', 'lønn', 'erfaring', 'fritid', 'ski', 'helg', 'krone', 'kvittering', 'grense', 'nyhet', 'gave', 'oppgave', 'setning', 'side', 'bygning', 'vare', 'tann', 'årstid', 'historie']);
+const ALSO_EI = new Set(['adresse', 'leilighet', 'grønnsak', 'frukt', 'potet', 'regning', 'klasse', 'lønn', 'erfaring', 'fritid', 'ski', 'helg', 'krone', 'kvittering', 'grense', 'nyhet', 'gave', 'oppgave', 'setning', 'side', 'bygning', 'vare', 'tann', 'årstid', 'historie',
+  'tillit', 'sorg', 'løgn', 'husleie', 'glede', 'utgift', 'inntekt', 'gjeld', 'forsikring', 'overnatting', 'severdighet', 'mulighet', 'rute', 'ulykke', 'avis', 'overskrift', 'ferge', 'melding', 'mening', 'forurensning', 'endring', 'løsning', 'tørke', 'art', 'avling', 'stilling', 'utdanning', 'ferdighet', 'rettighet', 'fagforening', 'overtid', 'plikt', 'regjering', 'myndighet', 'velferd', 'likestilling', 'ulikhet', 'forskning', 'utvikling', 'programvare', 'celle', 'utstilling', 'forestilling', 'novelle', 'handling', 'straff', 'bot', 'klage', 'rettssak', 'behandling', 'bivirkning', 'henvisning', 'avhengighet', 'påkjenning', 'uenighet', 'enighet', 'holdning', 'ulempe', 'årsak', 'avhandling', 'problemstilling', 'forutsetning', 'drøfting', 'slutning', 'tilnærming', 'avgrensning', 'gyldighet', 'betydning', 'rettskriving', 'formulering', 'målgruppe', 'omsetning', 'investering', 'avkastning', 'råvare', 'forhandling', 'omveltning', 'rente', 'selvstendighet', 'utvandring', 'nød', 'ettertid', 'samtid', 'atferd', 'bevissthet', 'selvtillit', 'samvittighet', 'skam', 'forventning', 'tilbøyelighet', 'utholdenhet', 'nysgjerrighet', 'makt', 'ytringsfrihet', 'åpenhet', 'verdighet', 'fordeling', 'overvåking']);
 /* Равноправные написания и синонимы на ту же букву: в тесте верны и они */
-const ALT = { bru: ['bro'], 'rett fram': ['rett frem'], 'trøtt': ['trett'], 'hånd': ['hand'], bad: ['baderom'], mor: ['mamma'], far: ['pappa'], syk: ['sjuk'], sykehus: ['sjukehus'], sykepleier: ['sjukepleier'], melk: ['mjølk'], ren: ['rein'], 'høy': ['høg'] };
+const ALT = { bru: ['bro'], 'rett fram': ['rett frem'], 'trøtt': ['trett'], 'hånd': ['hand'], bad: ['baderom'], mor: ['mamma'], far: ['pappa'], syk: ['sjuk'], sykehus: ['sjukehus'], sykepleier: ['sjukepleier'], melk: ['mjølk'], ren: ['rein'], 'høy': ['høg'],
+  'ligne': ['likne'], 'leke': ['leike'], 'lete': ['leite'], 'vei': ['veg'], 'bein': ['ben'], 'gulv': ['golv'], 'skog': ['skau'], 'ferge': ['ferje'], 'forurensning': ['forurensing'], 'fremføre': ['framføre'], 'atferd': ['adferd'], 'antakelse': ['antagelse'], 'rettskriving': ['rettskrivning'], 'overvåking': ['overvåkning'], 'utdanning': ['utdannelse'], 'avgrensning': ['avgrensing'], 'avkastning': ['avkasting'], 'omveltning': ['omvelting'], 'forskning': ['forsking'], 'drøfting': ['drøftelse'], 'anmeldelse': ['anmelding'], 'sykdom': ['sjukdom'], 'tyv': ['tjuv'], 'steke': ['steike'], 'spill': ['spell'], 'spille': ['spelle'], 'selvstendig': ['sjølstendig'], 'leietaker': ['leietager'], 'uventet': ['uventa'], 'utmattet': ['utmatta'], 'overskudd': ['overskott'], 'underskudd': ['underskott'] };
 const artOk = (w, a) => a === w.art || (w.art === 'ei' && a === 'en') || (a === 'ei' && ALSO_EI.has(w.base));
 function wordMatches(w, input) {
   if (!input.trim()) return false;
@@ -103,22 +105,23 @@ const GOALS = [5, 10, 20], DECKS = [10, 20, 0], RATES = [.7, .9, 1.05];
 let S = blank();
 /* Слово, которое добавил человек: лишние пробелы убираем, длину ограничиваем */
 const tidy = (s, n) => typeof s === 'string' ? s.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, n) : '';
-function clean(d) {
+/* own: прогресс с этого же устройства. Если часы временно ушли назад, даты из будущего остаются на месте, в расчётах они не участвуют */
+function clean(d, own) {
   if (!d || typeof d !== 'object' || d.v !== 1) return null;
   const b = blank(), obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
-  const today = dayKey(), far = addDays(today, 60); // дальше 60 дней срок не бывает: дата из будущего значит, что часы сбивались
-  const isDay = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k), num = x => Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0;
-  if (Array.isArray(d.mine)) d.mine.slice(0, 1000).forEach(x => { const no = tidy(obj(x).no, 60), ru = tidy(obj(x).ru, 80); if (no && ru && !b.mine.some(y => y.no === no)) b.mine.push({ no, ru, pos: 'nvadf'.includes(x.pos) && x.pos ? x.pos : 'f', ex: tidy(x.ex, 160) }); });
+  const today = dayKey(), far = addDays(today, 61), last = own ? '9999-12-31' : addDays(today, 1); // файл мог прийти из пояса, где уже завтра
+  const isDay = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k) && dayKey(fromKey(k)) === k, num = x => Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0;
+  if (Array.isArray(d.mine)) d.mine.slice(0, 1000).forEach(x => { const no = tidy(obj(x).no, 60), ru = tidy(obj(x).ru, 80); if (no && ru && !b.mine.some(y => y.no === no)) b.mine.push({ no, ru, pos: ['n', 'v', 'a', 'd', 'f'].includes(x.pos) ? x.pos : 'f', ex: tidy(x.ex, 160) }); });
   const ids = [...BASE.map(w => w.id), ...b.mine.map(x => 'mine:' + x.no)];
-  ids.forEach(id => { const s = obj(d.words)[id]; if (s) b.words[id] = { b: Math.min(6, num(s.b)), d: isDay(s.d) && s.d <= far ? s.d : dayKey(), ...(num(s.m) ? { m: num(s.m) } : {}) }; });
+  ids.forEach(id => { const s = obj(d.words)[id]; if (s) b.words[id] = { b: Math.min(6, num(s.b)), d: isDay(s.d) && (own || s.d <= far) ? s.d : today, ...(num(s.m) ? { m: num(s.m) } : {}) }; });
   if (Array.isArray(d.star)) b.star = [...new Set(d.star)].filter(id => ids.includes(id));
   if (Array.isArray(d.got)) b.got = [...new Set(d.got)].filter(id => GOT.some(g => g.id === id));
-  GRAMMAR.forEach(g => { const s = obj(d.rules)[g.id]; if (s) b.rules[g.id] = { s: num(s.s), n: num(s.n) || g.quiz.length }; });
-  TOPICS.forEach(t => t.texts.forEach(x => { const s = obj(d.texts)[x.id]; if (s) b.texts[x.id] = { s: num(s.s), n: num(s.n) }; }));
-  if (Array.isArray(d.tests)) b.tests = d.tests.filter(x => x && topicById(x.t) && isDay(x.d)).map(x => ({ t: x.t, d: x.d, s: num(x.s), n: num(x.n) || 20 }));
-  if (d.week && topicById(d.week.topic) && isDay(d.week.start)) b.week = { topic: d.week.topic, start: d.week.start > today ? today : d.week.start, n: num(d.week.n) || 1, passed: !!d.week.passed, today: { d: isDay(obj(d.week.today).d) ? d.week.today.d : '', c: num(obj(d.week.today).c), t: num(obj(d.week.today).t), q: num(obj(d.week.today).q) } };
-  Object.entries(obj(d.days)).forEach(([k, v]) => { if (isDay(k) && k <= today) b.days[k] = { c: num(obj(v).c), t: num(obj(v).t), q: num(obj(v).q), ...(GOALS.includes(obj(v).g) && v.g !== 5 ? { g: v.g } : {}) }; });
-  const level = p => { if (!p || !stepById(p.lvl) || !isDay(p.d)) return null; const r = {}; STEPS.forEach(s => { const x = obj(obj(p.r)[s.id]); if (x.n) r[s.id] = { r: num(x.r), n: num(x.n), ok: x.ok === true }; }); return { d: p.d > today ? today : p.d, lvl: p.lvl, full: p.full === true, r, weak: Array.isArray(p.weak) ? [...new Set(p.weak)].filter(id => GRAMMAR.some(g => g.id === id)) : [] }; };
+  GRAMMAR.forEach(g => { const s = obj(d.rules)[g.id]; if (s) { const n = num(s.n) || g.quiz.length; b.rules[g.id] = { s: Math.min(n, num(s.s)), n }; } });
+  TOPICS.forEach(t => t.texts.forEach(x => { const s = obj(d.texts)[x.id]; if (s) b.texts[x.id] = { s: Math.min(num(s.s), num(s.n)), n: num(s.n) }; }));
+  if (Array.isArray(d.tests)) b.tests = d.tests.filter(x => x && topicById(x.t) && isDay(x.d)).map(x => { const n = num(x.n) || 20; return { t: x.t, d: x.d, s: Math.min(n, num(x.s)), n }; });
+  if (d.week && topicById(d.week.topic) && isDay(d.week.start)) b.week = { topic: d.week.topic, start: d.week.start > (own ? far : today) ? today : d.week.start, n: num(d.week.n) || 1, passed: !!d.week.passed, today: { d: isDay(obj(d.week.today).d) ? d.week.today.d : '', c: num(obj(d.week.today).c), t: num(obj(d.week.today).t), q: num(obj(d.week.today).q) } };
+  Object.entries(obj(d.days)).forEach(([k, v]) => { if (isDay(k) && k <= last) b.days[k] = { c: num(obj(v).c), t: num(obj(v).t), q: num(obj(v).q), ...(GOALS.includes(obj(v).g) && v.g !== 5 ? { g: v.g } : {}) }; });
+  const level = p => { if (!p || !stepById(p.lvl) || !isDay(p.d)) return null; const r = {}; STEPS.forEach(s => { const x = obj(obj(p.r)[s.id]); if (x.n) r[s.id] = { r: num(x.r), n: num(x.n), ok: x.ok === true }; }); return { d: p.d > last ? today : p.d, lvl: p.lvl, full: p.full === true, r, ...(topicById(p.t)?.lvl === p.lvl ? { t: p.t } : {}), weak: Array.isArray(p.weak) ? [...new Set(p.weak)].filter(id => GRAMMAR.some(g => g.id === id)) : [] }; };
   b.place = level(d.place); for (const k of ['ear', 'speak']) { const o = level(obj(d.oral)[k]); if (o) b.oral[k] = o; }
   const rm = obj(d.rem); b.rem = { on: rm.on === true, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.time) ? rm.time : '19:00' };
   const o = obj(d.opt);
@@ -132,13 +135,20 @@ function clean(d) {
   b.opt.auto = o.auto === true;
   return b;
 }
-function load() { try { return clean(JSON.parse(localStorage.getItem(KEY))) || blank(); } catch { return blank(); } }
-let onGot = null; // страница покажет новую веху
-function save() { const fresh = checkGot(); if (fresh.length && onGot) onGot(fresh); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* хранилище недоступно: прогресс живёт до закрытия вкладки */ } tellWorker(); }
+function load() {
+  let raw = null, d = null; try { raw = localStorage.getItem(KEY); d = clean(JSON.parse(raw), true); } catch { /* хранилище закрыто или запись повреждена */ }
+  if (raw && !d) try { localStorage.setItem(KEY + '-broken', raw); } catch { /* места нет */ } // запись не читается: не даём новой её затереть
+  return d || blank();
+}
+let onGot = null, onLost = null; // страница покажет новую веху и предупредит, если прогресс не сохраняется
+let lost = false;
+function save() { const fresh = checkGot(); if (fresh.length && onGot) onGot(fresh); try { localStorage.setItem(KEY, JSON.stringify(S)); lost = false; } catch { lost = true; } if (onLost) onLost(); tellWorker(); }
 
 const GAPS = [0, 1, 3, 7, 14, 30, 60]; // через сколько дней повторять слово
 const known = w => (S.words[w.id]?.b || 0) > 0;
-const due = w => known(w) && S.words[w.id].d <= dayKey();
+let horizon = ['', '']; // дальше 61 дня срок не бывает: значит, часы сбивались, и слово пора спросить
+const isDue = d => { const t = dayKey(); if (horizon[0] !== t) horizon = [t, addDays(t, 61)]; return d <= t || d > horizon[1]; };
+const due = w => known(w) && isDue(S.words[w.id].d);
 const knownIn = t => t.words.filter(known).length;
 function mark(w, ok, repeated) {
   const cur = S.words[w.id] || { b: 0, d: dayKey() }, m = (cur.m || 0) + (ok ? 0 : 1), keep = m ? { m } : {}; // m: сколько раз слово не вспомнилось
@@ -169,7 +179,7 @@ const litDay = k => { const d = S.days[k]; return !!d && (d.c >= goalOf(d) || d.
 /* Дни подряд. Сегодняшний день серию не рвёт, пока он не закончился */
 function streak() { let k = dayKey(), n = 0; if (!litDay(k)) k = addDays(k, -1); while (litDay(k)) { n++; k = addDays(k, -1); } return n; }
 function bestStreak() { let best = 0, n = 0, prev = ''; Object.keys(S.days).filter(litDay).sort().forEach(k => { n = prev && addDays(prev, 1) === k ? n + 1 : 1; prev = k; best = Math.max(best, n); }); return best; }
-const lastLit = () => Object.keys(S.days).filter(litDay).sort().pop() || S.week?.start || '';
+const lastLit = () => Object.keys(S.days).filter(k => k <= dayKey() && litDay(k)).sort().pop() || S.week?.start || '';
 const missed = () => { const l = lastLit(); return l ? Math.max(0, daysBetween(l, dayKey()) - 1) : 0; }; // полных дней без занятий
 const foggy = () => !!S.week && !S.week.passed && !litDay(dayKey()) && missed() >= 2;
 
@@ -249,6 +259,8 @@ const GOT = [
 /* Полученное не отбираем, даже если серия прервалась. Возвращает новое */
 function checkGot() { const fresh = GOT.filter(g => !S.got.includes(g.id) && g.have() >= g.need); fresh.forEach(g => S.got.push(g.id)); return fresh; }
 
+/* Сколько новых слов в занятии дня: чтобы к тесту успеть всю тему */
+const freshCount = t => { const left = t.words.length - knownIn(t); return Math.min(left, S.week?.topic === t.id ? Math.min(7, Math.max(5, Math.ceil(left / Math.max(1, 8 - weekDay())))) : 5); };
 const weekDay = () => S.week ? Math.max(1, daysBetween(S.week.start, dayKey()) + 1) : 0;
 const bestTest = id => S.tests.filter(x => x.t === id).reduce((m, x) => Math.max(m, x.s / x.n), -1);
 const PASS = 0.8;
@@ -277,17 +289,17 @@ function buildTest(topic) {
   const order = { mean: 0, art: 1, gap: 2, write: 3 };
   return q.sort((a, b) => order[a.kind] - order[b.kind]);
 }
-/* Начатый тест переживает перезагрузку страницы */
+/* Начатый тест переживает и перезагрузку, и закрытое приложение */
 const TKEY = 'norsk-test-v1';
 function saveTest(T) {
   try {
-    if (!T) sessionStorage.removeItem(TKEY);
-    else sessionStorage.setItem(TKEY, JSON.stringify({ t: T.t.id, done: T.done, score: T.score, i: T.i, ans: T.ans, q: T.q.map(q => ({ kind: q.kind, w: q.w?.id, key: q.key, opts: q.opts })) }));
+    if (!T) localStorage.removeItem(TKEY);
+    else localStorage.setItem(TKEY, JSON.stringify({ t: T.t.id, done: T.done, score: T.score, i: T.i, ans: T.ans, q: T.q.map(q => ({ kind: q.kind, w: q.w?.id, key: q.key, opts: q.opts })) }));
   } catch { /* хранилище недоступно */ }
 }
 function loadTest() {
   try {
-    const d = JSON.parse(sessionStorage.getItem(TKEY)), t = topicById(d.t);
+    const d = JSON.parse(localStorage.getItem(TKEY)), t = topicById(d.t);
     const q = d.q.map(x => {
       if (x.kind !== 'gap') { const w = t.words.find(y => y.id === x.w); if (!w || (x.kind === 'mean' && !x.opts.includes(w.ru))) throw 0; return { ...x, w }; }
       const ss = sentences(t.texts[x.key[0]].tokens), s = ss[x.key[1]], g = s[x.key[2]];
@@ -299,9 +311,9 @@ function loadTest() {
 }
 /* Недописанный текст тоже: ответы хранятся до проверки */
 const DKEY = 'norsk-text-v1';
-const drafts = () => { try { return JSON.parse(sessionStorage.getItem(DKEY)) || {}; } catch { return {}; } };
+const drafts = () => { try { return JSON.parse(localStorage.getItem(DKEY)) || {}; } catch { return {}; } };
 function saveDraft(E) {
-  try { const d = drafts(); if (!E.checked && E.ans.some(a => a)) d[E.x.id] = { ans: E.ans, opts: E.opts, at: E.at }; else delete d[E.x.id]; sessionStorage.setItem(DKEY, JSON.stringify(d)); } catch { /* хранилище недоступно */ }
+  try { const d = drafts(); if (!E.checked && E.ans.some(a => a)) d[E.x.id] = { ans: E.ans, opts: E.opts, at: E.at }; else delete d[E.x.id]; localStorage.setItem(DKEY, JSON.stringify(d)); } catch { /* хранилище недоступно */ }
 }
 function isRight(q, a) {
   if (a == null) return false;
@@ -318,6 +330,7 @@ function findVoice() {
   const v = speechSynthesis.getVoices().find(x => /^(nb|no|nn)([-_]|$)/i.test(x.lang));
   if (v && !voice) { voice = v; document.documentElement.classList.add('has-voice'); }
 }
+const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 function speak(text, rate) {
   if (!voice) return;
   speechSynthesis.cancel();

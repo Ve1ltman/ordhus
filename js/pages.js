@@ -6,18 +6,18 @@ function band(title, lead = '', o = {}) {
   const row = topicsOf(o.lvl || levelNow()).map(t => { const g = `<g transform="translate(${x} 170)">${houseShape(t.i, litOf(t), bestTest(t.id) >= PASS)}</g>`; x += SHAPE[t.i % 12][0] + 12; return g; }).join('');
   return `<header class="band"><div class="wrap">${o.up || ''}<h1${o.lang ? ` lang="${o.lang}"` : ''}>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${o.extra || ''}</div><svg class="row-houses" viewBox="0 0 ${x - 12} 170" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${row}</svg></header>`;
 }
-const footer = () => `<div class="foot-pier" aria-hidden="true">${'<i></i>'.repeat(14)}</div><div class="wrap"><nav aria-label="Ещё"><a href="#/grammar">Справочник</a><a href="#/phrases">Фразы</a><a href="#/level">Уровни и тест</a><a href="#/settings/remind">Напоминание</a><a href="#/settings">Настройки</a><a href="#/about">О приложении</a></nav><p>${esc(APP_NAME)}. Прогресс хранится только на этом устройстве.</p></div>`;
+const footer = () => `<div class="foot-pier" aria-hidden="true">${'<i></i>'.repeat(14)}</div><div class="wrap"><nav aria-label="Ещё"><a href="#/grammar">Справочник</a><a href="#/phrases">Фразы</a><a href="#/level">Уровни</a><a href="#/settings/remind">Напоминание</a><a href="#/settings">Настройки</a><a href="#/about">О&nbsp;приложении</a></nav><p>${esc(APP_NAME)}. Прогресс хранится только на этом устройстве.</p></div>`;
 
 /* ---------- занятия ---------- */
 /* Вывеска на кронштейне: у каждого занятия своя форма и краска с домиков */
 const BOARD = ['M10 20H54V54H10Z', 'M10 20H54V44Q54 56 32 60Q10 56 10 44Z', 'M32 17A21 21 0 1 0 32 59A21 21 0 1 0 32 17Z', 'M16 20H48L57 38 48 56H16L7 38Z', 'M10 20H54V50L32 60 10 50Z', 'M8 24Q8 20 12 20H52Q56 20 56 24V50Q56 54 52 54H12Q8 54 8 50Z'];
 const sign = (i, icon, paint) => `<svg class="sign-ic" viewBox="0 0 64 66" aria-hidden="true"><path d="M2 5H60M2 1V20M2 16Q12 16 14 5" class="iron"/><g class="swing"><path d="M20 5V20M44 5V20" class="iron thin"/><path d="${BOARD[i % 6]}" fill="${paint}" stroke="#fbf7ee" stroke-width="2.4"/><g transform="translate(20 26)" class="on-board">${I[icon]}</g></g></svg>`;
 function vLearn() {
-  const t = topicNow(), rep = WORDS.filter(due).length, hd = WORDS.filter(hard).length, st = S.star.length, mine = MINE.words.length, fresh = Math.min(5, t.words.filter(w => !known(w)).length), left = t.words.length - knownIn(t), tx = t.texts.filter(x => S.texts[x.id]).length, b = bestTest(t.id);
+  const t = topicNow(), rep = WORDS.filter(due).length, hd = WORDS.filter(hard).length, st = S.star.length, mine = MINE.words.length, fresh = freshCount(t), day = 'day/' + (t.id === S.week?.topic ? '' : t.id), left = t.words.length - knownIn(t), tx = t.texts.filter(x => S.texts[x.id]).length, b = bestTest(t.id);
   const item = (i, href, icon, paint, name, sub) => `<li><a href="#/${href}">${sign(i, icon, paint)}<span><b>${name}</b><small>${sub}</small></span></a></li>`;
   const P = { blue: '#44788f', red: '#a94f47', green: '#55774e', ochre: '#94641f', plum: '#96505a', sea: '#3f7381' };
   return band('Занятия', 'Выбери тему и то, чем хочется заняться. Фонарь зажжёт любое занятие.') + `<div class="wrap learn"><div class="tools">${topicSelect('learn')}</div>
-    <a class="lesson" href="#/drill/day"><span class="lesson-lamp"><svg viewBox="-40 -112 80 116" aria-hidden="true">${lantern(0, 0, litDay(dayKey()))}</svg></span><span><b>Занятие дня</b><small>${[rep ? `повторить ${nWords(Math.min(8, rep))}` : '', fresh ? `новых слов: ${fresh}` : '', 'предложения и формы'].filter(Boolean).join(', ')}</small></span><span class="btn">Начать</span></a>
+    <a class="lesson" href="#/drill/${day}"><span class="lesson-lamp"><svg viewBox="-40 -112 80 116" aria-hidden="true">${lantern(0, 0, litDay(dayKey()))}</svg></span><span><b>Занятие дня</b><small>${[rep ? `повторить ${nWords(Math.min(8, rep))}` : '', fresh ? `новых слов: ${fresh}` : '', 'предложения и формы'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</small></span><span class="btn">${begunX(day) ? 'Продолжить' : 'Начать'}</span></a>
     <h2>Слова и тексты</h2><ul class="signs">
       ${item(5, 'cards/' + t.id, 'cards', P.blue, 'Карточки', left ? `Осталось выучить ${nWords(left)}` : 'Все слова темы выучены')}
       ${item(0, 'texts/' + t.id, 'texts', P.green, 'Тексты с пропусками', `Пройдено ${tx} из ${t.texts.length}`)}
@@ -31,7 +31,7 @@ function vLearn() {
       ${voice ? item(2, 'drill/listen/' + t.id, 'say', P.red, ...DRILL.listen) : ''}
       ${item(1, 'drill/aloud/' + t.id, 'mic', P.ochre, ...DRILL.aloud)}</ul>
     <h2>Повторение по всем темам</h2><ul class="signs">
-      ${item(3, 'drill/rep', 'again', P.sea, 'Пора повторить', rep ? nWords(rep) : 'На сегодня всё повторено')}
+      ${item(3, 'drill/rep', 'again', P.sea, 'Повторение', rep ? `Пора вспомнить ${nWords(rep)}` : 'На сегодня всё повторено')}
       ${item(4, 'drill/hard', 'peak', P.red, 'Трудные слова', hd ? nWords(hd) : 'Пока таких нет')}
       ${item(2, st ? 'cards/star' : 'words', 'star', P.ochre, 'Избранные', st ? nWords(st) : 'Отметь слова звёздочкой в словаре')}</ul>
     <h2>Ещё</h2><ul class="signs">
@@ -42,9 +42,9 @@ function vLearn() {
 }
 
 /* ---------- словарь ---------- */
-let W = { q: '', f: 'all', t: 'all', open: null, n: 60, add: false, msg: '' };
+let W = { q: '', f: 'all', t: 'all', open: null, n: 60, add: false, msg: '', form: {} };
 const starBtn = w => `<button class="star" data-act="star" data-v="${esc(w.id)}" aria-pressed="${starred(w)}" aria-label="${starred(w) ? 'Убрать из избранных' : 'В избранные'}: ${esc(w.no)}">${ic('star')}</button>`;
-const stageOf = w => { const s = S.words[w.id]; return !s ? 'Новое слово' : !s.b ? 'Пока не запомнилось' : s.d <= dayKey() ? 'Пора повторить' : `Повторение ${dateRu(s.d)}`; };
+const stageOf = w => { const s = S.words[w.id]; return !s ? 'Новое слово' : !s.b ? 'Пока не запомнилось' : isDue(s.d) ? 'Пора повторить' : `Повторение ${dateRu(s.d)}`; };
 const dot = w => `<span class="dot ${known(w) ? 'on' : S.words[w.id] ? 'off' : ''}"><span class="sr">${known(w) ? 'знаю' : S.words[w.id] ? 'не знаю' : 'новое'}</span></span>`;
 /* Одна строка словаря; раскрывается в карточку слова */
 function wordRow(w) {
@@ -56,14 +56,16 @@ function wordRow(w) {
       <div class="row">${known(w) ? `<button class="btn quiet" data-act="wforget" data-v="${esc(w.id)}">Учить заново</button>` : `<button class="btn quiet" data-act="wknow" data-v="${esc(w.id)}">Уже знаю</button>`}${w.topic === 'mine' ? `<button class="btn bad" data-act="wdel" data-v="${esc(w.id)}">${W.del === w.id ? 'Точно удалить' : 'Удалить'}</button>` : ''}</div></div>` : ''}</li>`;
 }
 const WF = { all: ['Все', () => true], new: ['Новые', w => !known(w)], known: ['Знаю', known], due: ['Повторить', due], hard: ['Трудные', hard], star: ['Избранные', starred], mine: ['Мои', w => w.topic === 'mine'] };
+const latin = (s, ae = 'a') => s.normalize('NFC').toLowerCase().trim().replace(/\s+/g, ' ').replace(/å/g, 'a').replace(/ø/g, 'o').replace(/æ/g, ae);
 function findWords() {
-  const q = norm(W.q), rq = W.q.trim().toLowerCase().replace(/ё/g, 'е'), ru = /[а-яё]/i.test(W.q);
+  const q = norm(W.q), easy = /[æøå]/i.test(W.q) ? '' : latin(W.q).replace(/^(en|ei|et|a) (?=.)/, ''), rq = W.q.trim().toLowerCase().replace(/ё/g, 'е'), ru = /[а-яё]/i.test(W.q);
   const list = WORDS.filter(w => (W.t === 'all' || w.topic === W.t || topicById(w.topic)?.lvl === W.t) && WF[W.f][1](w));
   if (!q) return list.slice().sort((a, b) => a.base.localeCompare(b.base, 'nb'));
   const rank = w => {
     if (ru) { const r = w.ru.toLowerCase().replace(/ё/g, 'е'); return r === rq || r.split(/,\s*/).includes(rq) ? 0 : r.startsWith(rq) ? 1 : r.split(/[\s,(]+/).some(p => p.startsWith(rq)) ? 2 : r.includes(rq) ? 3 : 9; }
     const b = norm(w.base), qq = q.replace(/^(en|ei|et|aa) (?=.)/, ''), forms = formRows(w).flatMap(f => f.ok).map(norm);
-    return b === qq ? 0 : forms.includes(qq) ? 1 : b.startsWith(qq) ? 2 : forms.some(x => x.startsWith(qq)) ? 3 : b.includes(qq) ? 4 : 9;
+    const p = easy && [latin(w.base), latin(w.base, 'e')], near = f => p && p.some(f); // без норвежской раскладки пишут brod, ga, laerer
+    return b === qq ? 0 : forms.includes(qq) ? 1 : near(x => x === easy) ? 1.5 : b.startsWith(qq) ? 2 : near(x => x.startsWith(easy)) ? 2.5 : forms.some(x => x.startsWith(qq)) ? 3 : b.includes(qq) ? 4 : near(x => x.includes(easy)) ? 5 : 9;
   };
   return list.map(w => [rank(w), w]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].base.localeCompare(b[1].base, 'nb')).map(x => x[1]);
 }
@@ -79,8 +81,8 @@ function vWords() {
     <div class="tools"><label class="pick"><span>Тема</span><select aria-label="Тема" data-change="wt"><option value="all">Все</option>${topicOptions(W.t, s => `<option value="${s.id}"${s.id === W.t ? ' selected' : ''}>Весь уровень ${s.name}</option>`)}</select></label>
       ${cards ? `<a class="btn quiet" href="#/cards/${W.f}">Учить карточками</a>` : ''}<button class="btn quiet" data-act="wadd" aria-expanded="${W.add}">${ic('plus')}Добавить слово</button></div>
     ${W.add ? `<form class="addword" id="addword"><h2>Своё слово</h2><p class="muted">Существительные пиши с артиклем: en, ei или et. Глаголы с å.</p>
-      <label>По-норвежски<input name="no" lang="nb" maxlength="60" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="en brygge"></label>${KEYS}<label>Перевод<input name="ru" maxlength="80" required autocomplete="off" placeholder="причал"></label>
-      <label>Пример, если есть<input name="ex" lang="nb" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Båten ligger ved brygga."></label>${W.msg ? `<p class="warn" role="alert">${W.msg}</p>` : ''}<div class="row"><button class="btn" type="submit">Сохранить слово</button><button class="btn quiet" type="button" data-act="wadd">Закрыть</button></div></form>` : ''}
+      <label>По-норвежски<input name="no" value="${esc(W.form.no || '')}" lang="nb" maxlength="60" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="en brygge"></label>${KEYS}<label>Перевод<input name="ru" value="${esc(W.form.ru || '')}" maxlength="80" required autocomplete="off" placeholder="причал"></label>
+      <label>Пример, если есть<input name="ex" value="${esc(W.form.ex || '')}" lang="nb" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Båten ligger ved brygga."></label>${W.msg ? `<p class="warn" role="alert">${W.msg}</p>` : ''}<div class="row"><button class="btn" type="submit">Сохранить слово</button><button class="btn quiet" type="button" data-act="wadd">Закрыть</button></div></form>` : ''}
     <div id="wlist">${wordList()}</div></div>`;
 }
 const redrawWords = () => { $('#wlist').innerHTML = wordList(); };
@@ -88,10 +90,10 @@ function addWord(f) {
   const no = tidy(f.no.value, 60).replace(/^(En|Ei|Et|Å) /, m => m.toLowerCase()), ru = tidy(f.ru.value, 80), ex = tidy(f.ex.value, 160);
   if (!no || !ru) return;
   W.msg = /[а-яё]/i.test(no) ? 'В первой строке нужно норвежское слово.' : S.mine.some(x => norm(x.no) === norm(no)) ? 'Такое слово у тебя уже есть.' : S.mine.length >= 1000 ? 'Поместится не больше 1000 своих слов.' : '';
-  if (W.msg) { render(); return; }
+  if (W.msg) { render(); $('#addword input').focus(); return; }
   const pos = /^(en|ei|et) \S+$/.test(no) ? 'n' : /^å \S/.test(no) ? 'v' : 'f';
-  S.mine.push({ no, ru, pos, ex }); syncMine(S.mine); save(); W.f = 'mine'; W.t = 'all'; W.q = ''; W.open = null;
-  render(); toast(`Слово «${no}» сохранено.`); const i = $('#addword input'); i?.focus();
+  S.mine.push({ no, ru, pos, ex }); syncMine(S.mine); save(); W.f = 'mine'; W.t = 'all'; W.q = ''; W.open = null; W.form = {};
+  render(); toast(lost ? `Слово «${no}» добавлено, но браузер его не сохранил.` : `Слово «${no}» сохранено.`); const i = $('#addword input'); i?.focus();
 }
 
 /* ---------- прогресс ---------- */
@@ -111,7 +113,7 @@ function calendar() {
 function vProgress() {
   const k = WORDS.filter(known), st = [['Новые', w => !known(w)], ['Знакомые', w => { const b = S.words[w.id]?.b || 0; return b > 0 && b < 3; }], ['Закрепляются', w => { const b = S.words[w.id]?.b; return b === 3 || b === 4; }], ['Надолго', w => S.words[w.id]?.b >= 5]].map(([n, f]) => [n, WORDS.filter(f).length]);
   const cal = calendar(), now = streak(), best = bestStreak(), today = dayKey();
-  const soon = Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i); return [i ? fromKey(d).toLocaleDateString('ru', { weekday: 'short' }) : 'сегодня', k.filter(w => i ? S.words[w.id].d === d : S.words[w.id].d <= d).length, d]; }), top = Math.max(1, ...soon.map(x => x[1]));
+  const soon = Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i); return [i ? fromKey(d).toLocaleDateString('ru', { weekday: 'short' }) : 'сегодня', k.filter(w => i ? S.words[w.id].d === d : due(w)).length, d]; }), top = Math.max(1, ...soon.map(x => x[1]));
   const hist = S.tests.slice().reverse().slice(0, 8), total = Object.values(S.days).reduce((a, d) => a + d.c, 0);
   if (!Object.keys(S.words).length && !S.tests.length && !Object.keys(S.days).length) return band('Прогресс', 'Здесь появятся дни занятий, выученные слова и результаты тестов.') + `<div class="wrap"><div class="finish"><h2>Пока пусто</h2><p>Пройди первое занятие, и в этом доме загорится окно.</p>${cal.svg}<div class="row mid"><a class="btn" href="#/drill/day">Начать занятие</a><a class="btn quiet" href="#/level">Узнать свой уровень</a></div></div>${milestones()}</div>`;
   return band('Прогресс', now > 1 ? `${plural(now, 'день', 'дня', 'дней')} подряд${best > now ? `, лучшая серия ${best}` : ', это твоя лучшая серия'}.` : best > 1 ? `Лучшая серия: ${plural(best, 'день', 'дня', 'дней')} подряд.` : 'Дни занятий, слова и тесты.') + `<div class="wrap prog">
@@ -162,7 +164,7 @@ const phraseOfDay = () => { const all = topicsOf(levelNow()).flatMap(t => PHRASE
 
 /* ---------- о приложении ---------- */
 const NEWS = [
-  ['Декабрь 2026', ['Проверка слуха и речи с отдельным уровнем для каждого и упражнение «Сказать вслух».', 'Проверка устройства в настройках: голос, уведомления, работа без интернета.', 'Тест уровня от A1 до C1. После него приложение предлагает тему, с которой стоит начать.', 'Программа для B1, B2 и C1: 18 тем, 540 слов, 36 текстов, 108 фраз и 12 правил.', 'Кнопка «Уже знаю» в занятии дня: знакомое слово сразу сменяется следующим.', 'Занятие дня, упражнения на артикли, формы, порядок слов и слух.', 'Словарь с поиском и формами, свои слова и избранное.', 'Справочник и готовые фразы по темам.', 'Страница прогресса: дни подряд, календарь, повторения на неделю.', 'На пристани появляются чайка, кот, маяк и другие вещи за успехи.', 'В темах A1–A2 теперь 36 слов вместо 24.']],
+  ['Декабрь 2026', ['Начатые занятие, тест и текст ждут тебя, даже если приложение закрыть.', '«Не знаю» сначала показывает перевод и только потом убирает карточку.', 'В первой теме появились «hei», «takk» и другие слова, с которых начинают.', 'Поиск понимает слова без æ, ø и å: brod найдёт brød.', 'Проверка слуха и речи с отдельным уровнем для каждого и упражнение «Сказать вслух».', 'Проверка устройства в настройках: голос, уведомления, работа без интернета.', 'Тест уровня от A1 до C1. После него приложение предлагает тему, с которой стоит начать.', 'Программа для B1, B2 и C1: 18 тем, 540 слов, 36 текстов, 108 фраз и 12 правил.', 'Кнопка «Уже знаю» в занятии дня: знакомое слово сразу сменяется следующим.', 'Занятие дня, упражнения на артикли, формы, порядок слов и слух.', 'Словарь с поиском и формами, свои слова и избранное.', 'Справочник и готовые фразы по темам.', 'Страница прогресса: дни подряд, календарь, повторения на неделю.', 'На пристани появляются чайка, кот, маяк и другие вещи за успехи.', 'В темах A1–A2 теперь 36 слов вместо 24.']],
   ['Первая версия', ['12 тем с карточками, текстами с пропусками и недельным тестом.', 'Напоминания: фонарь на пристани и событие в календаре.']]
 ];
 function vAbout() {
@@ -171,9 +173,9 @@ function vAbout() {
     <h2>Уровни</h2><p>Темы разложены по четырём ступеням: A1–A2, B1, B2 и C1. <a href="#/level">Тест уровня</a> подбирает, с какой начать: чем больше верных ответов, тем труднее вопросы. Основная часть проверяет слова, грамматику и чтение, а слух и речь можно проверить отдельно. Результат приблизительный, экзамен он не заменяет. Перейти на другую ступень можно в любой день.</p>
     <h2>Когда возвращаются слова</h2><p>Слово, которое ты вспоминаешь, приходит на повторение всё реже: через 1, 3, 7, 14, 30 и 60 дней. Если не вспомнилось, путь начинается сначала.</p><ol class="gaps" aria-label="Дни между повторениями">${GAPS.slice(1).map(g => `<li><i style="height:${14 + Math.sqrt(g) * 6}px"></i>${g}</li>`).join('')}</ol>
     <h2>Откуда слова</h2><p>Все слова из норвежского букмола. Формы сверены со словарём <a href="https://ordbokene.no/" target="_blank" rel="noopener">ordbokene.no</a>. Равноправные варианты вроде «boka» и «boken» упражнения принимают оба.</p>
-    <h2>Что хранится и где</h2><p>Прогресс лежит только в этом браузере. Регистрации нет, статистика никуда не отправляется. Шрифты приходят с серверов Google. Микрофон включается только в заданиях на речь и только с твоего согласия: звук разбирает служба браузера (в Chrome это Google, в Safari Apple), Ordhus его не получает и не хранит. Если очистить данные браузера, прогресс пропадёт, поэтому время от времени <a href="#/settings">сохраняй его в файл</a>.</p>
+    <h2>Что хранится и где</h2><p>Прогресс лежит только в этом браузере. Регистрации нет, статистика никуда не отправляется. Шрифты приходят с серверов Google. Микрофон включается только в заданиях на речь и только с твоего согласия: звук разбирает служба браузера (в Chrome это Google, в Edge Microsoft, в Safari Apple), Ordhus его не получает и не хранит. Если очистить данные браузера, прогресс пропадёт, поэтому время от времени <a href="#/settings">сохраняй его в файл</a>.</p>
     <h2>Без интернета</h2><p>После первого открытия приложение работает без сети. Его можно поставить на экран телефона: в браузере выбери «Установить» или «На экран „Домой“».</p>
-    <h2>Клавиши</h2><dl class="keysheet"><div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>выбрать ответ</dd></div><div><dt><kbd>Enter</kbd></dt><dd>проверить и дальше</dd></div><div><dt><kbd>Пробел</kbd></dt><dd>перевернуть карточку</dd></div><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>не знаю, знаю</dd></div><div><dt><kbd>/</kbd></dt><dd>поиск по словарю</dd></div></dl>
+    <h2>Клавиши</h2><dl class="keysheet"><div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>выбрать ответ</dd></div><div><dt><kbd>Enter</kbd></dt><dd>проверить и дальше</dd></div><div><dt><kbd>Пробел</kbd></dt><dd>перевернуть карточку</dd></div><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>не знаю, знаю</dd></div><div><dt><kbd>/</kbd></dt><dd>поиск по словарю</dd></div><div><dt><kbd>Esc</kbd></dt><dd>свернуть слово, отменить удаление</dd></div></dl>
     <h2>Что нового</h2>${NEWS.map(([d, l]) => `<h3>${d}</h3><ul class="news">${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
     <h2>Нашлась ошибка</h2><p>Напиши о ней <a href="https://github.com/Ve1ltman/ordhus/issues" target="_blank" rel="noopener">на странице проекта в GitHub</a>. Нужна учётная запись GitHub.</p></div>`;
 }
@@ -182,13 +184,14 @@ function vAbout() {
 let toastTimer = 0;
 function toast(text, pic = '') { const t = $('#toast'); t.innerHTML = `${pic}<span>${esc(text)}</span>`; t.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, pic ? 6000 : 3200); say(text); }
 
+const focusWord = v => [...document.querySelectorAll('.wopen')].find(b => b.dataset.v === v)?.focus({ preventScroll: true });
 const PAGE_ACT = {
-  star(v) { const i = S.star.indexOf(v); if (i < 0) S.star.push(v); else S.star.splice(i, 1); save(); const on = i < 0; document.querySelectorAll('.star').forEach(b => { if (b.dataset.v === v) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', (on ? 'Убрать из избранных' : 'В избранные') + ': ' + wordById(v).no); } }); say(on ? 'Добавлено в избранные' : 'Убрано из избранных'); },
-  wopen(v) { W.open = W.open === v ? null : v; W.del = null; if ($('#wlist')) redrawWords(); else { const y = scrollY; render(); scrollTo(0, y); } [...document.querySelectorAll('.wopen')].find(b => b.dataset.v === v)?.focus({ preventScroll: true }); },
+  star(v) { if (!wordById(v)) return; const i = S.star.indexOf(v); if (i < 0) S.star.push(v); else S.star.splice(i, 1); save(); const on = i < 0; document.querySelectorAll('.star').forEach(b => { if (b.dataset.v === v) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', (on ? 'Убрать из избранных' : 'В избранные') + ': ' + wordById(v).no); } }); say(on ? 'Добавлено в избранные' : 'Убрано из избранных'); },
+  wopen(v) { W.open = W.open === v ? null : v; W.del = null; if ($('#wlist')) redrawWords(); else { const y = scrollY; render(); scrollTo(0, y); } focusWord(v); },
   wf(v) { W.f = v; W.n = 60; W.open = null; render(); },
   wmore() { const n = W.n; W.n += 60; redrawWords(); document.querySelectorAll('.wopen')[n]?.focus({ preventScroll: true }); },
-  wadd() { W.add = !W.add; W.msg = ''; render(); if (W.add) $('#addword input').focus(); },
-  wknow(v) { markKnown(wordById(v)); save(); W.open = v; ($('#wlist') ? redrawWords : render)(); toast('Отмечено. Слово вернётся на повторение через неделю.'); },
-  wforget(v) { delete S.words[v]; save(); ($('#wlist') ? redrawWords : render)(); toast('Слово снова среди новых.'); },
-  wdel(v) { if (W.del !== v) { W.del = v; redrawWords(); [...document.querySelectorAll('[data-act=wdel]')][0]?.focus(); return; } W.del = W.open = null; S.mine = S.mine.filter(x => 'mine:' + x.no !== v); S.star = S.star.filter(x => x !== v); delete S.words[v]; syncMine(S.mine); save(); render(); toast('Слово удалено.'); }
+  wadd() { W.add = !W.add; W.msg = ''; W.form = {}; render(); if (W.add) $('#addword input').focus(); },
+  wknow(v) { if (!wordById(v)) return; markKnown(wordById(v)); save(); W.open = v; ($('#wlist') ? redrawWords : render)(); focusWord(v); toast('Отмечено. Слово вернётся на повторение через неделю.'); },
+  wforget(v) { delete S.words[v]; save(); ($('#wlist') ? redrawWords : render)(); focusWord(v); toast('Слово снова среди новых.'); },
+  wdel(v) { if (W.del !== v) { W.del = v; W.delAt = Date.now(); redrawWords(); [...document.querySelectorAll('[data-act=wdel]')][0]?.focus(); return; } if (Date.now() - W.delAt < 500) return; W.del = W.open = null; S.mine = S.mine.filter(x => 'mine:' + x.no !== v); S.star = S.star.filter(x => x !== v); delete S.words[v]; syncMine(S.mine); save(); render(); toast('Слово удалено.'); }
 };

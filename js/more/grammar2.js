@@ -207,7 +207,7 @@ GRAMMAR.push(
 { id: 'laseg', lvl: 'c1', group: 'Стиль', title: 'La seg gjøre, få gjort', about: 'Возможность и результат без kan', body: `
 | Оборот | Смысл | Пример |
 | la seg + инфинитив | поддаваться, быть возможным | Det lar seg gjøre. |
-| få + форма как после har | суметь, довести до конца | Jeg fikk ikke sove, men jeg fikk lest boka. |
+| få + форма как после har | суметь, довести до конца | Jeg fikk lest boka. |
 | bli + причастие на -ende | остаться в состоянии | Han ble stående. |
 - Problemet lar seg lett løse. = Проблема легко решается.
 - Vi fikk endelig ryddet kjelleren. = Мы наконец-то разобрали подвал.
