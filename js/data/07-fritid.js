@@ -23,6 +23,18 @@ kjedelig|скучный|a|kjedelig, kjedelige|Boka var litt kjedelig.|Книга
 spennende|захватывающий|a|spennende, spennende|Det var en spennende kamp.|Это был захватывающий матч.
 rolig|спокойный|a|rolig, rolige|Vi hadde en rolig kveld.|У нас был спокойный вечер.
 aldri|никогда|d||Jeg har aldri gått på ski.|Я никогда не катался на лыжах.
+en hobby|хобби|n|hobbyen, hobbyer, hobbyene|Hun har mange hobbyer.|У неё много хобби.
+en sang|песня|n|sangen, sanger, sangene|Dette er en gammel sang.|Это старая песня.
+en musikk|музыка|n|musikken|Hva slags musikk liker du?|Какая музыка тебе нравится?
+en fest|праздник, вечеринка|n|festen, fester, festene|Kommer du på festen i kveld?|Ты придёшь на вечеринку сегодня вечером?
+en kveld|вечер|n|kvelden, kvelder, kveldene|Vi ser film hver kveld.|Мы смотрим фильм каждый вечер.
+en ball|мяч|n|ballen, baller, ballene|Barna leker med ballen.|Дети играют с мячом.
+et museum|музей|n|museet, museer, museene|Museet er åpent på søndager.|Музей открыт по воскресеньям.
+å synge|петь|v|synger, sang, sunget|Hun synger i et kor.|Она поёт в хоре.
+å svømme|плавать|v|svømmer, svømte, svømt|Kan du svømme?|Ты умеешь плавать?
+å vinne|выигрывать, побеждать|v|vinner, vant, vunnet|Laget vårt vant kampen.|Наша команда выиграла матч.
+å tape|проигрывать|v|taper, tapte, tapt|De tapte den siste kampen.|Они проиграли последний матч.
+gratis|бесплатный|a|gratis, gratis|Konserten er gratis.|Концерт бесплатный.
 `, texts: [
 { no: 'På hytta', ru: 'В загородном домике', level: 1,
   text: `I helgen {drar|v|dra,dratt,å dra|Глагол в настоящем времени: drar} vi på hytta. Den ligger {på|p|til,av,om|på fjellet: в горах} fjellet. Vi går på {ski|n|helg,billett,spill|gå på ski: кататься на лыжах} og drikker kakao ute i snøen. Om kvelden spiller vi {spill|n|tur,helg,bilde|spille spill: играть в игры} foran peisen. Det er {ingen|pr|ingenting,nei,hvor|Перед существительным стоит ingen: никакого. Ingenting (ничего) стоит само по себе} TV der, men jeg {savner|v|savne,savnet,savn|Er стоит в настоящем времени, savner тоже} den ikke.`,

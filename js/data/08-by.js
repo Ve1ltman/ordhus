@@ -23,6 +23,18 @@ lang|длинный|a|langt, lange|Det er lang vei til flyplassen.|До аэро
 rask|быстрый|a|raskt, raske|Toget er raskere enn bussen.|Поезд быстрее автобуса.
 stengt|закрытый|a|stengt, stengte|Veien er stengt.|Дорога закрыта.
 rett fram|прямо|d||Gå rett fram to hundre meter.|Иди прямо двести метров.
+en vei|дорога, путь|n|veien, veier, veiene|Kan du vise meg veien?|Можешь показать мне дорогу?
+et torg|площадь|n|torget, torg, torgene|Vi møtes på torget.|Встречаемся на площади.
+en bygning|здание|n|bygningen, bygninger, bygningene|Rådhuset er en stor bygning.|Ратуша занимает большое здание.
+en park|парк|n|parken, parker, parkene|Vi går en tur i parken.|Мы гуляем в парке.
+et bibliotek|библиотека|n|biblioteket, bibliotek, bibliotekene|Biblioteket stenger klokka sju.|Библиотека закрывается в семь часов.
+en trikk|трамвай|n|trikken, trikker, trikkene|Trikken kommer om fem minutter.|Трамвай придёт через пять минут.
+ei kirke|церковь|n|kirka, kirker, kirkene|Kirka ligger ved torget.|Церковь стоит у площади.
+å stoppe|останавливаться|v|stopper, stoppet, stoppet|Stopper bussen her?|Автобус здесь останавливается?
+å parkere|парковать|v|parkerer, parkerte, parkert|Hvor kan jeg parkere?|Где можно припарковаться?
+forsinket|опаздывающий, задержанный|a|forsinket, forsinkede|Toget er ti minutter forsinket.|Поезд опаздывает на десять минут.
+til høyre|направо|d||Gå til høyre ved kirka.|У церкви поверни направо.
+til venstre|налево|d||Banken ligger til venstre.|Банк находится слева.
 `, texts: [
 { no: 'Hvor er stasjonen?', ru: 'Где вокзал?', level: 1,
   text: `«Unnskyld, hvor {er|v|være,vært,bor|Глагол в настоящем времени: er} stasjonen?» «Gå rett fram og {ta|v|tar,tok,tatt|Совет или просьба, повелительная форма: ta} til høyre ved banken.» «Er det {langt|a|lang,lange|После det er без существительного прилагательное в среднем роде: langt}?» «Nei, du kan {gå|v|går,gikk,gått|После kan стоит инфинитив без å: gå} dit på fem {minutter/minutt|n|time,minuttet,minuttene|После fem нужно множественное число без артикля: minutter (форма minutt тоже допустима)}.» «Tusen {takk|n|god,hei,nei|tusen takk: большое спасибо} for hjelpen!»`,

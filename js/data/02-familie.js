@@ -23,6 +23,18 @@ snill|добрый|a|snilt, snille|Bestemora mi er veldig snill.|Моя бабу
 liten|маленький|a|lita, lite, små|Broren min er fortsatt liten.|Мой брат ещё маленький.
 glad|радостный|a|glad, glade|Barna er glade i dag.|Дети сегодня радостные.
 sammen|вместе|d||Vi spiser middag sammen.|Мы ужинаем вместе.
+en ektemann|муж|n|ektemannen, ektemenn, ektemennene|Ektemannen hennes er lærer.|Её муж работает учителем.
+ei kone|жена|n|kona, koner, konene|Kona hans heter Ingrid.|Его жену зовут Ингрид.
+en onkel|дядя|n|onkelen, onkler, onklene|Onkelen min bor i Bergen.|Мой дядя живёт в Бергене.
+ei tante|тётя|n|tanta, tanter, tantene|Tanta mi har tre barn.|У моей тёти трое детей.
+et barnebarn|внук, внучка|n|barnebarnet, barnebarn, barnebarna|Bestemor har fem barnebarn.|У бабушки пятеро внуков.
+en kjæreste|парень, девушка (в паре)|n|kjæresten, kjærester, kjærestene|Han bor sammen med kjæresten sin.|Он живёт со своей девушкой.
+en gave|подарок|n|gaven, gaver, gavene|Jeg kjøpte en gave til søsteren min.|Я купил подарок сестре.
+en tvilling|близнец|n|tvillingen, tvillinger, tvillingene|De er tvillinger.|Они близнецы.
+å passe|присматривать, подходить|v|passer, passet, passet|Bestefar passer barna i dag.|Сегодня за детьми присматривает дедушка.
+å ligne|быть похожим|v|ligner, lignet, lignet|Du ligner på faren din.|Ты похож на своего отца.
+gift|женатый, замужняя|a|gift, gifte|De har vært gift i ti år.|Они женаты десять лет.
+voksen|взрослый|a|voksent, voksne|Barna er voksne nå.|Дети уже взрослые.
 `, texts: [
 { no: 'Familien min', ru: 'Моя семья', level: 1,
   text: `Jeg har en stor {familie|n|familien,familier|После en stor нужна неопределённая форма}. Mora {mi|pr|min,mitt,mine|Mora женского рода: mora mi} heter Kristin, og faren min heter Jon. Jeg har to {brødre|n|bror,broren,brødrene|После to нужно множественное число: brødre} og ei søster. Vi spiser alltid middag {sammen|d|aldri,hvor,veldig|sammen: вместе} på søndager. Bestemor {baker|v|bake,bakt,bak|Глагол в настоящем времени: baker} kake, og alle er {glade|a|glad,glede|Alle, множественное число: glade}.`,

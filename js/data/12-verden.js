@@ -23,6 +23,18 @@ forskjellig|разный|a|forskjellig, forskjellige|Vi kommer fra forskjellige 
 rik|богатый|a|rikt, rike|Landet er rikt på fisk.|Страна богата рыбой.
 kjent|известный|a|kjent, kjente|Hun er en kjent forfatter.|Она известная писательница.
 overalt|везде|d||Det er turister overalt.|Туристы везде.
+et sted|место|n|stedet, steder, stedene|Dette er et fint sted.|Это красивое место.
+et flagg|флаг|n|flagget, flagg, flaggene|Flagget er rødt, hvitt og blått.|Флаг красный, белый и синий.
+en historie|история|n|historien, historier, historiene|Landet har en lang historie.|У страны долгая история.
+en innbygger|житель|n|innbyggeren, innbyggere, innbyggerne|Byen har ti tusen innbyggere.|В городе десять тысяч жителей.
+en tradisjon|традиция|n|tradisjonen, tradisjoner, tradisjonene|Det er en gammel tradisjon.|Это старая традиция.
+en ambassade|посольство|n|ambassaden, ambassader, ambassadene|Ambassaden ligger i sentrum.|Посольство находится в центре.
+et visum|виза|n|visumet, visum, visumene|Trenger jeg visum?|Мне нужна виза?
+en gjest|гость|n|gjesten, gjester, gjestene|Vi får gjester i kveld.|Сегодня вечером у нас будут гости.
+et hotell|гостиница, отель|n|hotellet, hoteller, hotellene|Vi bodde på et lite hotell.|Мы жили в маленькой гостинице.
+å drømme|мечтать, видеть сны|v|drømmer, drømte, drømt|Jeg drømmer om å se nordlyset.|Я мечтаю увидеть северное сияние.
+internasjonal|международный|a|internasjonalt, internasjonale|Oslo har en internasjonal flyplass.|В Осло есть международный аэропорт.
+fattig|бедный|a|fattig, fattige|Landet var fattig før.|Раньше страна была бедной.
 `, texts: [
 { no: 'På flyplassen', ru: 'В аэропорту', level: 1,
   text: `Vi skal {reise|v|reiser,reiste,reist|После skal стоит инфинитив без å: reise} til Spania i dag. Kofferten er {tung|a|tungt,tunge|En koffert, мужской род: tung}, og flyet {går|v|gå,gått,gang|Глагол в настоящем времени: går} om to timer. «Har du {passet|n|pass,passene|Перед ditt, стоящим после слова, нужна определённая форма: passet ditt} ditt?» spør mora mi. Jeg leter {i|p|av,om,til|i sekken: в рюкзаке} sekken. Der er det! Nå kan {ferien|n|ferie,ferier|Речь о нашем отпуске, определённая форма: ferien} begynne.`,

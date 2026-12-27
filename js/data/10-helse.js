@@ -23,6 +23,18 @@ frisk|здоровый|a|friskt, friske|Jeg er frisk igjen.|Я снова здо
 trøtt|сонный, уставший|a|trøtt, trøtte|Barna er trøtte om kvelden.|Вечером дети сонные.
 vond|болезненный, плохой|a|vondt, vonde|Jeg har en vond tann.|У меня болит зуб.
 kanskje|может быть|d||Kanskje du bør ringe legen.|Может быть, тебе стоит позвонить врачу.
+et øye|глаз|n|øyet, øyne, øynene|Hun har blå øyne.|У неё голубые глаза.
+et øre|ухо|n|øret, ører, ørene|Jeg har vondt i øret.|У меня болит ухо.
+ei nese|нос|n|nesa, neser, nesene|Nesa mi er kald.|У меня замёрз нос.
+en munn|рот|n|munnen, munner, munnene|Kan du åpne munnen?|Открой, пожалуйста, рот.
+en tann|зуб|n|tannen, tenner, tennene|Jeg pusser tennene hver kveld.|Я чищу зубы каждый вечер.
+en arm|рука (вся)|n|armen, armer, armene|Han har vondt i armen.|У него болит рука.
+et bein|нога (вся), кость|n|beinet, bein, beina|Hun brakk beinet i fjor.|В прошлом году она сломала ногу.
+en tannlege|зубной врач|n|tannlegen, tannleger, tannlegene|Jeg har time hos tannlegen.|Я записан к зубному врачу.
+en resept|рецепт (на лекарство)|n|resepten, resepter, reseptene|Du trenger resept på denne medisinen.|На это лекарство нужен рецепт.
+å legge seg|ложиться|v|legger seg, la seg, lagt seg|Jeg legger meg klokka elleve.|Я ложусь спать в одиннадцать.
+svak|слабый|a|svakt, svake|Jeg føler meg litt svak.|Я чувствую небольшую слабость.
+farlig|опасный|a|farlig, farlige|Er det farlig?|Это опасно?
 `, texts: [
 { no: 'Hos legen', ru: 'У врача', level: 1,
   text: `«Hva kan jeg {hjelpe|v|hjelper,hjalp,hjulpet|После kan стоит инфинитив без å: hjelpe} deg med?» spør legen. «Jeg har {vondt|n|vond,vonde|ha vondt i: испытывать боль в. Здесь vondt существительное: боль} i halsen og hoster mye.» «Har du {feber|n|apotek,sykehus,rygg|ha feber: иметь температуру}?» «Ja, litt.» «Du må {hvile|v|hviler,hvilte,hvilt|После må стоит инфинитив без å: hvile} og drikke mye vann. Kom tilbake hvis du ikke blir {bedre|a|beste,best,godt|bli bedre: поправляться} før fredag.»`,

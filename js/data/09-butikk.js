@@ -23,6 +23,18 @@ dyr|дорогой (о цене)|a|dyrt, dyre|Denne bilen er veldig dyr.|Эта 
 pen|красивый, симпатичный|a|pent, pene|For en pen genser!|Какой симпатичный свитер!
 åpen|открытый|a|åpent, åpne|Butikken er åpen til ni.|Магазин открыт до девяти.
 bare|только|d||Jeg skal bare se.|Я только посмотрю.
+ei skjorte|рубашка|n|skjorta, skjorter, skjortene|Skjorta er for stor.|Рубашка слишком большая.
+ei bukse|брюки, штаны|n|buksa, bukser, buksene|Jeg trenger ei ny bukse.|Мне нужны новые брюки.
+en kjole|платье|n|kjolen, kjoler, kjolene|Kjolen koster åtte hundre kroner.|Платье стоит восемьсот крон.
+ei lue|шапка|n|lua, luer, luene|Ta på deg lua!|Надень шапку!
+en farge|цвет|n|fargen, farger, fargene|Hvilken farge liker du best?|Какой цвет тебе больше нравится?
+et kort|карта (банковская), открытка|n|kortet, kort, kortene|Kan jeg betale med kort?|Можно заплатить картой?
+ei kasse|касса, ящик|n|kassa, kasser, kassene|Du betaler i kassa.|Платить нужно на кассе.
+en vare|товар|n|varen, varer, varene|Butikken har mange gode varer.|В магазине много хороших товаров.
+å bytte|менять, обменивать|v|bytter, byttet, byttet|Jeg vil gjerne bytte denne genseren.|Я хотел бы обменять этот свитер.
+å lete|искать (потерянное)|v|leter, lette, lett|Jeg leter etter nøklene mine.|Я ищу свои ключи.
+svart|чёрный|a|svart, svarte|Har dere svarte sko?|У вас есть чёрные ботинки?
+hvit|белый|a|hvitt, hvite|Hun kjøpte en hvit kjole.|Она купила белое платье.
 `, texts: [
 { no: 'I matbutikken', ru: 'В продуктовом магазине', level: 1,
   text: `Vi {trenger|v|trenge,trengt,treng|Глагол в настоящем времени: trenger} melk, egg og brød. Butikken er {åpen|a|åpent,åpne|En butikk, мужской род: åpen} til klokka ti. Kaffen er {på|p|i,til,av|på tilbud: по акции} tilbud i dag. I kassa er det lang {kø|n|pris,pose,kunde|lang kø: длинная очередь}. «Vil du {ha|v|har,hadde,hatt|После vil стоит инфинитив без å: ha} pose?» spør hun i kassa. «Nei takk, {bare|d|aldri,veldig,ofte|bare: только} kvittering.»`,

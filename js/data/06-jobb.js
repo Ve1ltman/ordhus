@@ -23,6 +23,18 @@ travel|загруженный, занятой|a|travelt, travle|Det var en trave
 fornøyd|довольный|a|fornøyd, fornøyde|Sjefen er fornøyd med arbeidet.|Начальник доволен работой.
 fast|постоянный|a|fast, faste|Hun har fått fast jobb.|Она получила постоянную работу.
 snart|скоро|d||Møtet er snart ferdig.|Совещание скоро закончится.
+en arbeidsgiver|работодатель|n|arbeidsgiveren, arbeidsgivere, arbeidsgiverne|Arbeidsgiveren betaler kurset.|Работодатель оплачивает курс.
+en kontrakt|договор, контракт|n|kontrakten, kontrakter, kontraktene|Du bør lese kontrakten først.|Тебе стоит сначала прочитать договор.
+en ferie|отпуск, каникулы|n|ferien, ferier, feriene|Vi har ferie i juli.|У нас отпуск в июле.
+en arbeidsdag|рабочий день|n|arbeidsdagen, arbeidsdager, arbeidsdagene|Arbeidsdagen begynner klokka åtte.|Рабочий день начинается в восемь часов.
+et yrke|профессия|n|yrket, yrker, yrkene|Hvilket yrke har du?|Какая у тебя профессия?
+ei vakt|смена, дежурство|n|vakta, vakter, vaktene|Jeg har vakt på lørdag.|В субботу у меня смена.
+et verktøy|инструмент|n|verktøyet, verktøy, verktøyene|Snekkeren trenger godt verktøy.|Плотнику нужны хорошие инструменты.
+å lede|руководить|v|leder, ledet, ledet|Hun leder et lite firma.|Она руководит небольшой фирмой.
+å begynne|начинать|v|begynner, begynte, begynt|Når begynner du på jobb?|Когда ты начинаешь работать?
+å signere|подписывать|v|signerer, signerte, signert|Du må signere her.|Нужно подписать здесь.
+arbeidsledig|безработный|a|arbeidsledig, arbeidsledige|Broren min er arbeidsledig nå.|Мой брат сейчас без работы.
+ansvarlig|ответственный|a|ansvarlig, ansvarlige|Hvem er ansvarlig for dette?|Кто за это отвечает?
 `, texts: [
 { no: 'En vanlig arbeidsdag', ru: 'Обычный рабочий день', level: 1,
   text: `Jeg jobber {som|c|at,enn,hvor|jobbe som: работать кем-то} sykepleier på et {stort|a|stor,store|Et sykehus, средний род: stort} sykehus. Dagen {begynner|v|begynne,begynt,begynn|Глагол в настоящем времени: begynner} klokka sju. Klokka elleve tar vi en {pause|n|kollega,lønn,sjef|ta en pause: сделать перерыв}. Jeg spiser lunsj sammen {med|p|til,av,på|sammen med: вместе с} kollegene mine. Jobben er ofte travel, men jeg {trives|v|trive,triv,triver|Trives всегда с -s: хорошо себя чувствовать где-то} godt.`,

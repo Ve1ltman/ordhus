@@ -23,6 +23,18 @@ god|хороший, вкусный|a|godt, gode|Kaka var veldig god.|Торт б
 fersk|свежий|a|ferskt, ferske|Fisken er helt fersk.|Рыба совсем свежая.
 søt|сладкий|a|søtt, søte|Denne kaka er for søt.|Этот торт слишком сладкий.
 gjerne|охотно, с удовольствием|d||Jeg vil gjerne ha en kaffe.|Мне, пожалуйста, кофе.
+et egg|яйцо|n|egget, egg, eggene|Jeg spiser et egg til frokost.|Я ем яйцо на завтрак.
+et smør|сливочное масло|n|smøret|Vil du ha smør på brødet?|Хочешь масла на хлеб?
+et salt|соль|n|saltet|Suppa trenger litt salt.|Супу не хватает соли.
+et sukker|сахар|n|sukkeret|Jeg drikker kaffe uten sukker.|Я пью кофе без сахара.
+ei suppe|суп|n|suppa, supper, suppene|Suppa er varm.|Суп горячий.
+en kniv|нож|n|kniven, kniver, knivene|Kniven ligger på bordet.|Нож лежит на столе.
+en gaffel|вилка|n|gaffelen, gafler, gaflene|Kan jeg få en gaffel?|Можно мне вилку?
+ei skje|ложка|n|skjea, skjeer, skjeene|Hun spiser suppe med skje.|Она ест суп ложкой.
+en kopp|чашка|n|koppen, kopper, koppene|Vil du ha en kopp te?|Хочешь чашку чая?
+å kutte|резать, нарезать|v|kutter, kuttet, kuttet|Kan du kutte brødet?|Можешь нарезать хлеб?
+tørst|испытывающий жажду|a|tørst, tørste|Jeg er veldig tørst.|Я очень хочу пить.
+sterk|крепкий, острый, сильный|a|sterkt, sterke|Kaffen er for sterk.|Кофе слишком крепкий.
 `, texts: [
 { no: 'Frokost', ru: 'Завтрак', level: 1,
   text: `Jeg {spiser|v|spise,spist,spis|После jeg нужен глагол в настоящем времени: spiser} frokost klokka sju hver {dag|n|dager,dagene|После hver нужно единственное число: dag}. Jeg tar to skiver {brød|n|brødet,brødene|После меры (to skiver) нужна неопределённая форма: brød} med ost. Barna drikker {melk|n|ost,eple,brød|Пить можно молоко: melk}, men jeg drikker kaffe. Kaffen må {være|v|er,var,vært|После må стоит инфинитив без å: være} varm og sterk. Etterpå spiser jeg {et|r|en,ei|Eple среднего рода: et eple} eple.`,

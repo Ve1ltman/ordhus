@@ -1,11 +1,11 @@
 /* Офлайн-режим и уведомления.
    Каждая версия хранится целиком в своём кэше, поэтому старые и новые файлы не смешиваются.
    VERSION ставит node tools/stamp.js, его надо запускать перед публикацией */
-const VERSION = '7b1cc675c1';
+const VERSION = '0cc7b8965d';
 importScripts('js/remind.js');
 const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts';
 const LOCAL = location.hostname === 'localhost'; // при разработке сначала сервер, чтобы правки были видны сразу
-const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/scene.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
+const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/more/phrases.js', 'js/more/grammar.js', 'js/more/variants.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
   ...['01-hilsen', '02-familie', '03-hus', '04-mat', '05-skole', '06-jobb', '07-fritid', '08-by', '09-butikk', '10-helse', '11-natur', '12-verden'].map(f => `js/data/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
   const r = await fetch(`${f}?v=${VERSION}`, { cache: 'reload' });

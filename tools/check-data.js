@@ -8,7 +8,7 @@ const err = (...a) => { bad++; console.log('ОШИБКА', ...a); };
 for (const t of TOPICS) {
   const seen = new Set();
   const list = t.words.trim().split('\n');
-  if (list.length !== 24) err(t.id, 'слов', list.length);
+  if (list.length !== 36) err(t.id, 'слов', list.length);
   for (const l of list) {
     const p = l.split('|'); words++;
     if (p.length !== 6) err(t.id, 'полей', p.length, l);
@@ -37,5 +37,15 @@ for (const t of TOPICS) {
     if (process.argv[2]) console.log(plain + '\n');
   }
 }
-console.log({ topics: TOPICS.length, words, texts, gaps, bad });
+/* Одинаковые слова в разных темах: перевод должен совпадать, иначе поиск и тест запутают */
+const all = TOPICS.flatMap(t => t.words.trim().split('\n').map(l => { const p = l.split('|'); return { t: t.id, no: p[0], ru: p[1], pos: p[2] }; }));
+all.forEach((a, i) => all.slice(i + 1).forEach(b => { if (a.no === b.no || (a.ru === b.ru && a.pos === b.pos)) console.log('повтор в темах', a.t, b.t, a.no, '=', a.ru, '/', b.no, '=', b.ru); }));
+/* Фразы, справочник, равноправные формы */
+const more = f => fs.readFileSync(path.join(__dirname, '../js/more', f), 'utf8');
+const [PH, GR, VA] = (0, eval)(more('phrases.js') + more('grammar.js') + more('variants.js') + ';[PHRASES, GRAMMAR, VARIANTS]');
+let phrases = 0, quiz = 0;
+for (const t of TOPICS) { const l = PH[t.id] || []; if (l.length !== 10) err('фразы', t.id, l.length); l.forEach(p => { phrases++; if (!p.ru || /[а-яё]/i.test(p.no) || !/[.!?]$/.test(p.no) || !/[.!?]$/.test(p.ru)) err('фраза', p.no, p.ru); }); }
+for (const g of GR) { if (!g.title || !g.about || !g.body) err('правило', g.id); g.quiz.forEach(q => { quiz++; if (q.length !== 4 || q[2].includes(q[1]) || new Set(q[2]).size !== q[2].length || q[2].length < 2 || !q[3]) err('вопрос', g.id, q[0]); }); }
+for (const k in VA) if (!all.some(w => w.no === k)) err('формы для незнакомого слова', k);
+console.log({ phrases, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
 process.exit(bad ? 1 : 0);

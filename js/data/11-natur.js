@@ -23,6 +23,18 @@ våt|мокрый|a|vått, våte|Skoene mine er våte.|Мои ботинки м�
 vakker|красивый, прекрасный|a|vakkert, vakre|Utsikten er vakker.|Вид прекрасный.
 høy|высокий|a|høyt, høye|Fjellet er to tusen meter høyt.|Высота горы — две тысячи метров.
 ute|на улице, снаружи|d||Det er mørkt ute.|На улице темно.
+en stein|камень|n|steinen, steiner, steinene|Vi satt på en stor stein.|Мы сидели на большом камне.
+en innsjø|озеро|n|innsjøen, innsjøer, innsjøene|Vi bader i innsjøen.|Мы купаемся в озере.
+ei strand|пляж|n|stranda, strender, strendene|Barna leker på stranda.|Дети играют на пляже.
+en fugl|птица|n|fuglen, fugler, fuglene|Fuglene synger om morgenen.|Птицы поют по утрам.
+en hund|собака|n|hunden, hunder, hundene|Hunden vil gå tur.|Собака хочет гулять.
+en katt|кот, кошка|n|katten, katter, kattene|Katten sover i sola.|Кошка спит на солнце.
+en årstid|время года|n|årstiden, årstider, årstidene|Hvilken årstid liker du best?|Какое время года тебе нравится больше всего?
+en sommer|лето|n|sommeren, somrer, somrene|Om sommeren er nettene lyse.|Летом ночи светлые.
+en vinter|зима|n|vinteren, vintrer, vintrene|Vinteren er lang i nord.|На севере зима долгая.
+et vær|погода|n|været|Været er fint i dag.|Сегодня хорошая погода.
+å blåse|дуть (о ветре)|v|blåser, blåste, blåst|Det blåser mye i dag.|Сегодня сильный ветер.
+grønn|зелёный|a|grønt, grønne|Skogen er grønn om sommeren.|Летом лес зелёный.
 `, texts: [
 { no: 'Været i dag', ru: 'Погода сегодня', level: 1,
   text: `I dag {skinner|v|skinne,skint,skinn|Глагол в настоящем времени: skinner} sola. Himmelen er {klar|a|klart,klare|En himmel, мужской род: klar}, og det er {varmt|a|varm,varme|После det er без существительного прилагательное в среднем роде: varmt} ute. Barna vil {bade|v|bader,badet,bad|После vil стоит инфинитив без å: bade} i fjorden. Men vannet er fortsatt {kaldt|a|kald,kalde|Vannet, средний род: kaldt}! {I morgen|d|I går,Veldig,Sammen|i morgen: завтра} skal det regne.`,

@@ -27,6 +27,18 @@ ny|новый|a|nytt, nye|Er du ny her?|Ты здесь недавно?
 gammel|старый|a|gammelt, gamle|Hvor gammel er du?|Сколько тебе лет?
 norsk|норвежский|a|norsk, norske|Jeg liker norsk musikk.|Мне нравится норвежская музыка.
 litt|немного|d||Kan du snakke litt saktere?|Можешь говорить немного медленнее?
+en hilsen|привет, приветствие|n|hilsenen, hilsener, hilsenene|Hun sender en hilsen fra Oslo.|Она передаёт привет из Осло.
+et kurs|курс|n|kurset, kurs, kursene|Kurset begynner på mandag.|Курс начинается в понедельник.
+ei uke|неделя|n|uka, uker, ukene|Vi møtes en gang i uka.|Мы встречаемся раз в неделю.
+et år|год|n|året, år, årene|Jeg har bodd her i et år.|Я живу здесь год.
+en bokstav|буква|n|bokstaven, bokstaver, bokstavene|Det norske alfabetet har 29 bokstaver.|В норвежском алфавите 29 букв.
+å si|сказать, говорить (что-то)|v|sier, sa, sagt|Hva sier du?|Что ты говоришь?
+å presentere|представлять, знакомить|v|presenterer, presenterte, presentert|Kan du presentere deg?|Можешь представиться?
+å like|нравиться|v|liker, likte, likt|Jeg liker å lære språk.|Мне нравится учить языки.
+å gjenta|повторять|v|gjentar, gjentok, gjentatt|Kan du gjenta det?|Можешь это повторить?
+høflig|вежливый|a|høflig, høflige|Naboen min er alltid høflig.|Мой сосед всегда вежлив.
+sakte|медленно|d||Kan du snakke sakte?|Можешь говорить медленно?
+alltid|всегда|d||Han hilser alltid.|Он всегда здоровается.
 `, texts: [
 { no: 'Den nye naboen', ru: 'Новый сосед', level: 1,
   text: `Hei! Jeg {heter|v|hete,hett,navn|После jeg нужен глагол в настоящем времени: heter} Marta. Jeg kommer {fra|p|av,på,med|komme fra: быть родом из} Polen, men nå {bor|v|bo,bodde,bodd|Nå указывает на настоящее время: bor} jeg i Bergen. Jeg har en {hyggelig|a|hyggelige,hyggeligst|En nabo, единственное число: hyggelig} nabo. Han heter Erik og {snakker|v|snakke,snakket,snakk|Heter и snakker стоят в одном времени} tre språk. Vi drikker ofte {kaffe|n|adresse,navn,språk|Пить можно только кофе} sammen.`,

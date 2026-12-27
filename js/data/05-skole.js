@@ -23,6 +23,18 @@ lett|лёгкий|a|lett, lette|Prøva var lett.|Контрольная была
 flink|способный, умелый|a|flinkt, flinke|Du er flink til å tegne.|Ты хорошо рисуешь.
 viktig|важный|a|viktig, viktige|Det er viktig å sove nok.|Важно высыпаться.
 ofte|часто|d||Jeg leser ofte før jeg legger meg.|Я часто читаю перед сном.
+en oppgave|задание, задача|n|oppgaven, oppgaver, oppgavene|Oppgaven er ikke så vanskelig.|Задание не такое уж трудное.
+en eksamen|экзамен|n|eksamenen, eksamener, eksamenene|Vi har eksamen i juni.|В июне у нас экзамен.
+et ord|слово|n|ordet, ord, ordene|Jeg lærer fem nye ord hver dag.|Я учу пять новых слов каждый день.
+en setning|предложение (фраза)|n|setningen, setninger, setningene|Skriv en kort setning.|Напиши короткое предложение.
+en side|страница, сторона|n|siden, sider, sidene|Boka har to hundre sider.|В книге двести страниц.
+ei tavle|доска (в классе)|n|tavla, tavler, tavlene|Læreren skriver på tavla.|Учитель пишет на доске.
+et papir|бумага|n|papiret, papirer, papirene|Skriv navnet ditt på papiret.|Напиши своё имя на бумаге.
+å forklare|объяснять|v|forklarer, forklarte, forklart|Kan du forklare dette ordet?|Можешь объяснить это слово?
+å svare|отвечать|v|svarer, svarte, svart|Han svarte på spørsmålet.|Он ответил на вопрос.
+å velge|выбирать|v|velger, valgte, valgt|Du kan velge to fag.|Ты можешь выбрать два предмета.
+riktig|правильный|a|riktig, riktige|Svaret er riktig.|Ответ правильный.
+kort|короткий|a|kort, korte|Teksten er ganske kort.|Текст довольно короткий.
 `, texts: [
 { no: 'Første skoledag', ru: 'Первый день в школе', level: 1,
   text: `Emma er seks år og {begynner|v|begynne,begynt,begynn|Глагол в настоящем времени: begynner} på skolen i dag. Hun har en ny {sekk|n|time,lekse,prøve|På ryggen (на спине) носят рюкзак: sekk} på ryggen. Læreren {hennes|pr|hun,henne,seg|Læreren hennes: её учитель} heter Ola. Det er atten {elever|n|elev,eleven,elevene|После числа нужно множественное число: elever} i klassen. I friminuttet {leker|v|leke,lekt,lek|Глагол в настоящем времени: leker} barna ute. Emma {liker|v|like,likt,lik|Глагол в настоящем времени: liker} skolen veldig godt.`,

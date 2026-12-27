@@ -23,6 +23,18 @@ koselig|уютный|a|koselig, koselige|Det er så koselig hjemme hos dere!|У 
 ren|чистый|a|rent, rene|Badet er rent nå.|Ванная теперь чистая.
 varm|тёплый|a|varmt, varme|Det er varmt i stua.|В гостиной тепло.
 hjemme|дома|d||Jeg er hjemme i kveld.|Сегодня вечером я дома.
+et tak|крыша, потолок|n|taket, tak, takene|Katten sitter på taket.|Кот сидит на крыше.
+en vegg|стена|n|veggen, vegger, veggene|Bildet henger på veggen.|Картина висит на стене.
+et gulv|пол|n|gulvet, gulv, gulvene|Gulvet er kaldt.|Пол холодный.
+en hage|сад|n|hagen, hager, hagene|Barna leker i hagen.|Дети играют в саду.
+ei lampe|лампа|n|lampa, lamper, lampene|Kan du slå på lampa?|Можешь включить лампу?
+et skap|шкаф|n|skapet, skap, skapene|Klærne henger i skapet.|Одежда висит в шкафу.
+et teppe|ковёр, плед|n|teppet, tepper, teppene|Teppet i stua er nytt.|Ковёр в гостиной новый.
+ei trapp|лестница|n|trappa, trapper, trappene|Barnet løper opp trappa.|Ребёнок бежит вверх по лестнице.
+å åpne|открывать (дверь, окно)|v|åpner, åpnet, åpnet|Kan du åpne vinduet?|Можешь открыть окно?
+å henge|висеть, вешать|v|henger, hang, hengt|Jakka henger i gangen.|Куртка висит в коридоре.
+mørk|тёмный|a|mørkt, mørke|Rommet er litt mørkt.|Комната немного тёмная.
+lys|светлый|a|lyst, lyse|Stua er stor og lys.|Гостиная большая и светлая.
 `, texts: [
 { no: 'Leiligheten min', ru: 'Моя квартира', level: 1,
   text: `Jeg bor i en {liten|a|lite,små|En leilighet: liten} leilighet i Oslo. Den {har|v|ha,hatt|Глагол в настоящем времени: har} to rom, kjøkken og bad. Stua er {lys|a|lyst,lyse|Stua, единственное число: lys} og koselig. Ved vinduet står et stort {bord|n|stol,seng,dør|Et stort указывает на средний род: bord}. Jeg liker {å|t|og,at,som|Перед инфинитивом lese стоит å} lese der. Om kvelden {lager|v|lage,lagd,lag|Глагол в настоящем времени: lager} jeg middag på kjøkkenet.`,
