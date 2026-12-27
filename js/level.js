@@ -47,7 +47,7 @@ function vPlaceEnd() {
       ${placeRows(p)}
       <div class="row mid">${now ? `<a class="btn" href="#/">Продолжить тему «${esc(topicById(S.week.topic).ru)}»</a>` : `<button class="btn" data-act="week" data-v="${t.id}">Начать с темы «${esc(t.ru)}»</button>`}<a class="btn quiet" href="#/level">Все уровни</a></div></div>
     <ul class="skills">${sum('Слова', q => q.k === 'mean')}${sum('Грамматика', q => q.k === 'quiz')}${sum('Чтение', q => q.k === 'read')}</ul>
-    <p class="muted">Тест смотрит на слова, грамматику и чтение. Речь и понимание на слух он не проверяет, поэтому уровень приблизительный.</p>
+    <h2 class="gapped">Слух и речь</h2><p class="muted">Этот тест смотрел на слова, грамматику и чтение. Понимать на слух и говорить обычно труднее, поэтому проверь их отдельно.</p>${oralStarts()}
     ${weakRules(p)}
     ${bad.length ? `<h2 class="gapped">Где были ошибки</h2><ul class="errors">${bad.map(q => q.k === 'mean' ? `<li><p><b lang="nb">${esc(q.w.no)}</b></p><p class="muted">${esc(q.w.ru)}</p></li>` : q.k === 'quiz' ? `<li><p><b lang="nb">${esc(q.q.replace('___', q.a))}</b></p><p class="muted">${esc(q.note)}</p></li>` : `<li><p lang="nb">${esc(q.text)}</p><p class="muted">${esc(q.q)} <b>${esc(q.a)}</b></p></li>`).join('')}</ul>` : ''}</div>`;
 }
@@ -60,7 +60,8 @@ function vLevel() {
     <section class="intro"><h2>${p ? 'Проверить ещё раз' : 'Узнать свой уровень'}</h2><p>${p ? `В прошлый раз, ${dateRu(p.d)}, подошёл уровень ${stepById(p.lvl).name}. ` : ''}Тест подстраивается под тебя: верные ответы ведут к вопросам труднее. Обычно это от 10 до 40 вопросов. С чего начать?</p>
       <ul class="starts${done ? ' three' : ''}">${done ? '' : `<li><button data-act="week" data-v="${topicsOf('a')[0].id}"><b>Я начинаю с нуля</b><small>Без теста, сразу первая тема</small></button></li>`}
       ${start('a', 'Знаю немного', 'Отдельные слова и простые фразы')}${start('b1', 'Могу поговорить', 'О себе, работе и планах')}${start('b2', 'Говорю уверенно', 'Читаю новости и спорю')}</ul></section>
-    ${p ? `<h2>Последний результат</h2>${placeRows(p)}${weakRules(p)}` : ''}
+    <h2>Слух и речь</h2><p class="muted">Две короткие проверки, по 5–20 заданий.</p>${oralStarts()}
+    ${p ? `<h2 class="gapped">Последний результат</h2>${placeRows(p)}${weakRules(p)}` : ''}
     <h2 class="gapped">Программа</h2>${done && !S.week.passed && weekDay() <= 7 ? `<p class="muted">Сейчас идёт неделя «${esc(topicById(S.week.topic).ru)}». Другой уровень начнёт семь дней заново, выученные слова останутся.</p>` : ''}<ol class="program">${STEPS.map(s => { const list = topicsOf(s.id), words = list.flatMap(t => t.words), k = words.filter(known).length, ok = list.filter(t => bestTest(t.id) >= PASS).length, open = list.find(t => bestTest(t.id) < PASS) || list[0], here = done && s.id === now;
       return `<li class="${here ? 'here' : ''}"><h3>${s.name} <span>${s.title}</span></h3><p>${s.about}</p><p class="muted">${plural(list.length, 'тема', 'темы', 'тем')}, ${nWords(words.length)}. Сдано тем: ${ok}, знакомых слов: ${k}.</p><div class="row">${here ? '<a class="btn" href="#/">Продолжить</a>' : `<button class="btn quiet" data-act="week" data-v="${open.id}">Учить ${s.name}</button>`}<a class="btn quiet" href="#/topics/${s.id}">Темы</a></div></li>`; }).join('')}</ol>
     <p class="muted">Слова и правила разложены по сложности. Официальный экзамен это не заменяет.</p></div>`;

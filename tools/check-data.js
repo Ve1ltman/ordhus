@@ -54,7 +54,11 @@ const CL = (0, eval)(more('close.js') + ';CLOSE'), bases = new Set(all.map(w => 
 CL.flat().forEach(w => { if (!bases.has(w)) err('близкие слова, нет такого', w); });
 /* Вопросы теста уровня */
 let place = 0;
+const OR = (0, eval)(more('ear.js') + ';ORAL');
 for (const l in SIZE) {
+  const o = OR[l] || { ear: [], talk: [] }; if (o.ear.length < 8 || o.talk.length < 3) err('слух и речь', l);
+  o.ear.forEach(q => { place++; if (q.length !== 4 || q[3].length !== 3 || new Set([q[2], ...q[3]]).size !== 4 || /[а-яё\d]/i.test(q[0]) || !/[а-яё]/i.test(q[1])) err('слух', l, q[1]); });
+  o.talk.forEach(q => { place++; if (q.length !== 2 || /[а-яё]/i.test(q[0]) || !/[а-яё]/i.test(q[1])) err('речь', l, q[0]); });
   const p = PL[l]; if (!p || p.gap.length % 4 || p.gap.length < 12 || p.read.length < 2) { err('тест уровня', l); continue; }
   p.gap.forEach(q => { place++; if (q.length !== 5 || !q[0].includes('___') || q[2].length !== 3 || new Set([q[1], ...q[2]]).size !== 4 || !q[3] || !GR.some(g => g.id === q[4])) err('вопрос уровня', l, q[0]); });
   p.read.forEach(q => { place++; if (q.length !== 4 || q[3].length !== 3 || new Set([q[2], ...q[3]]).size !== 4 || /[а-яё]/i.test(q[0]) || !/[а-яё]/i.test(q[1])) err('чтение', l, q[1]); });

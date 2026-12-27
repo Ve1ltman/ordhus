@@ -98,7 +98,7 @@ function wordMatches(w, input) {
 
 /* ---------- прогресс ---------- */
 const KEY = 'norsk-progress-v1';
-const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], rules: {}, place: null, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false } });
+const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], rules: {}, place: null, oral: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false } });
 const GOALS = [5, 10, 20], DECKS = [10, 20, 0], RATES = [.7, .9, 1.05];
 let S = blank();
 /* Слово, которое добавил человек: лишние пробелы убираем, длину ограничиваем */
@@ -118,7 +118,8 @@ function clean(d) {
   if (Array.isArray(d.tests)) b.tests = d.tests.filter(x => x && topicById(x.t) && isDay(x.d)).map(x => ({ t: x.t, d: x.d, s: num(x.s), n: num(x.n) || 20 }));
   if (d.week && topicById(d.week.topic) && isDay(d.week.start)) b.week = { topic: d.week.topic, start: d.week.start > today ? today : d.week.start, n: num(d.week.n) || 1, passed: !!d.week.passed, today: { d: isDay(obj(d.week.today).d) ? d.week.today.d : '', c: num(obj(d.week.today).c), t: num(obj(d.week.today).t), q: num(obj(d.week.today).q) } };
   Object.entries(obj(d.days)).forEach(([k, v]) => { if (isDay(k) && k <= today) b.days[k] = { c: num(obj(v).c), t: num(obj(v).t), q: num(obj(v).q), ...(GOALS.includes(obj(v).g) && v.g !== 5 ? { g: v.g } : {}) }; });
-  if (d.place && stepById(d.place.lvl) && isDay(d.place.d)) { const r = {}; STEPS.forEach(s => { const x = obj(obj(d.place.r)[s.id]); if (x.n) r[s.id] = { r: num(x.r), n: num(x.n), ok: x.ok === true }; }); b.place = { d: d.place.d > today ? today : d.place.d, lvl: d.place.lvl, full: d.place.full === true, r, weak: Array.isArray(d.place.weak) ? [...new Set(d.place.weak)].filter(id => GRAMMAR.some(g => g.id === id)) : [] }; }
+  const level = p => { if (!p || !stepById(p.lvl) || !isDay(p.d)) return null; const r = {}; STEPS.forEach(s => { const x = obj(obj(p.r)[s.id]); if (x.n) r[s.id] = { r: num(x.r), n: num(x.n), ok: x.ok === true }; }); return { d: p.d > today ? today : p.d, lvl: p.lvl, full: p.full === true, r, weak: Array.isArray(p.weak) ? [...new Set(p.weak)].filter(id => GRAMMAR.some(g => g.id === id)) : [] }; };
+  b.place = level(d.place); for (const k of ['ear', 'speak']) { const o = level(obj(d.oral)[k]); if (o) b.oral[k] = o; }
   const rm = obj(d.rem); b.rem = { on: rm.on === true, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.time) ? rm.time : '19:00' };
   const o = obj(d.opt);
   if (['auto', 'light', 'dark'].includes(o.theme)) b.opt.theme = o.theme;
@@ -317,10 +318,10 @@ function findVoice() {
   const v = speechSynthesis.getVoices().find(x => /^(nb|no|nn)([-_]|$)/i.test(x.lang));
   if (v && !voice) { voice = v; document.documentElement.classList.add('has-voice'); }
 }
-function speak(text) {
+function speak(text, rate) {
   if (!voice) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = S.opt.rate;
+  const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = rate || S.opt.rate;
   speechSynthesis.speak(u);
 }
 /* Всё объявлено: читаем сохранённый прогресс */

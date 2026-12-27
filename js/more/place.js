@@ -5,7 +5,7 @@ const PLACE = {
     ['Jeg ___ i Oslo.', 'bor', ['bo', 'bodd', 'å bo'], 'Настоящее время: bor', 'presens'],
     ['Hun har ___ bil.', 'en', ['et', 'den', 'ei'], 'Bil мужского рода: en bil', 'kjonn'],
     ['___ kommer du fra?', 'Hvor', ['Hva', 'Hvem', 'Når'], 'Откуда: hvor … fra', 'sporsmal'],
-    ['Jeg forstår ___.', 'ikke', ['ingen', 'nei', 'ikke noe som'], 'Отрицание при глаголе: ikke', 'sporsmal'],
+    ['Jeg forstår ___ spørsmålet.', 'ikke', ['ingen', 'nei', 'uten'], 'Отрицание при глаголе: ikke', 'sporsmal'],
     ['Vi har to ___.', 'barn', ['barnet', 'barna', 'barner'], 'Множественное от et barn: barn', 'flertall'],
     ['Kan du ___ meg?', 'hjelpe', ['hjelper', 'å hjelpe', 'hjalp'], 'После kan инфинитив без å', 'modal'],
     ['I dag ___ hjemme.', 'jobber jeg', ['jeg jobber', 'jobbe jeg', 'jeg jobbe'], 'Глагол на втором месте', 'v2'],
@@ -17,9 +17,9 @@ const PLACE = {
     ['Hun tror at han ___.', 'ikke kommer', ['kommer ikke', 'ikke komme', 'kommer nei'], 'В придаточном ikke перед глаголом', 'leddsetning'],
     ['Per vasker bilen ___. Bilen er hans egen.', 'sin', ['hans', 'sitt', 'seg'], 'Своя машина: bilen sin', 'eiendom'],
     ['___ jeg var liten, bodde vi på landet.', 'Da', ['Når', 'Hvis', 'At'], 'Один период в прошлом: da', 'leddsetning'],
-    ['Vi reiser ___ Norge til sommeren.', 'til', ['på', 'i', 'hos'], 'Направление: til', 'preposisjoner']
+    ['Vi flytter ___ Norge til sommeren.', 'til', ['på', 'i', 'hos'], 'Направление: til', 'preposisjoner']
   ], read: [
-    ['Hei, Lise! Jeg er syk i dag og kan ikke komme på jobb. Kan du ta vakten min klokka to? Hilsen Omar', 'О чём просит Умар?', 'Выйти вместо него на смену', ['Принести ему лекарство', 'Перенести встречу на два часа', 'Позвонить начальнику']],
+    ['Hei, Lise! Jeg er syk i dag og kan ikke komme på jobb. Kan du ta vakten min klokka to? Hilsen Jonas', 'О чём просит Йонас?', 'Выйти вместо него на смену', ['Принести ему лекарство', 'Перенести встречу на два часа', 'Позвонить начальнику']],
     ['Butikken er stengt på søndager. På lørdager har vi åpent fra ti til fire. Velkommen!', 'Когда магазин работает до четырёх?', 'В субботу', ['В воскресенье', 'Каждый день', 'В пятницу']],
     ['Mamma, jeg går en tur med hunden. Middagen står på komfyren. Du må bare varme den. Jeg er hjemme før åtte.', 'Что нужно сделать маме?', 'Разогреть ужин', ['Погулять с собакой', 'Приготовить ужин', 'Прийти домой до восьми']],
     ['Toget til Bergen er tjue minutter forsinket. Det går fra spor fire, ikke spor to.', 'Что изменилось?', 'Время и путь отправления', ['Только цена билета', 'Город прибытия', 'Только номер поезда']]
@@ -74,7 +74,7 @@ const PLACE = {
     ['Du har ___ ikke glemt at vi har møte?', 'vel', ['visst nok', 'jo at', 'ellers nok'], 'Просим подтвердить: vel', 'smaord'],
     ['Avtalen er bindende, ___ må begge parter følge den.', 'følgelig', ['ettersom', 'hvorvidt', 'enskjønt'], 'Следовательно: følgelig, дальше сразу глагол', 'formell'],
     ['Han nøyde seg ___ å riste på hodet.', 'med', ['av', 'til', 'om'], 'Nøye seg med: ограничиться чем-то', 'refleksiv'],
-    ['Forslaget er vel ___ viktig som det forrige.', 'så', ['like', 'enn', 'mer'], 'Vel så … som: не менее, чем', 'gradering']
+    ['Forslaget er vel ___ viktig som det forrige.', 'så', ['for', 'enn', 'mer'], 'Vel så … som: не менее, чем', 'gradering']
   ], read: [
     ['Det er fristende å lese dagbøkene som et vitnesbyrd om epoken. Men forfatteren skrev for ettertiden og visste det. Det hun utelater, er derfor minst like talende som det hun forteller.', 'На что обращает внимание автор?', 'Важно и то, о чём в дневниках умолчали', ['Дневники точно передают эпоху', 'Дневники написаны не для чужих глаз', 'Дневники слишком коротки для выводов']],
     ['Ministeren sa seg lei for at uttalelsen «kunne oppfattes» som nedlatende. Noen beklagelse av selve innholdet kom han derimot ikke med.', 'Что сделал министр?', 'Извинился за впечатление, но не за сами слова', ['Полностью признал свою вину', 'Отказался что-либо комментировать', 'Заявил, что таких слов не говорил']],

@@ -58,7 +58,7 @@ GRAMMAR.push(
 ['Det er mørkt. Kan du slå ___ lyset?', 'på', ['opp', 'med', 'til'], 'Slå på: включить'],
 ['Ikke gi ___! Du er snart i mål.', 'opp', ['av', 'ut', 'på'], 'Gi opp: сдаться'],
 ['Radioen er for høy. Slå ___, er du snill.', 'den av', ['av den', 'av det', 'av denne'], 'Местоимение перед частицей: slå den av'],
-['Husk å ta ___ varme klær.', 'med', ['av', 'ut', 'til'], 'Ta med: взять с собой']] },
+['Det blir kaldt på turen. Husk å ta ___ varme klær.', 'med', ['av', 'ut', 'til'], 'Ta med: взять с собой']] },
 { id: 'infinitiv', lvl: 'b1', group: 'Глаголы', title: 'Å, for å или ничего', about: 'Что стоит перед инфинитивом', body: `
 | После чего | Что нужно | Пример |
 | kan, må, vil, skal, bør | без å | Jeg må gå. |
@@ -90,7 +90,7 @@ GRAMMAR.push(
 - Bildet er malt av Munch. = Картину написал Мунк.
 ## Прошедшее на -s
 Встречается редко, обычно только у глаголов вроде *finnes: fantes* и *synes: syntes*. В остальных случаях говорят *ble*.
-! *Det snakkes norsk her* и русское «здесь говорят по-норвежски» решают одну задачу: исполнитель не важен. Слова «они» в норвежском переводе не нужно.`, quiz: [
+! *Det snakkes norsk her* и русское «здесь говорят по-норвежски» решают одну задачу: исполнитель не важен. Слово «они» в переводе не нужно.`, quiz: [
 ['Kirken ___ bygd i 1850.', 'ble', ['har', 'blitt', 'ville'], 'Событие в прошлом: ble bygd'],
 ['Skjemaet må ___ i dag.', 'sendes', ['sender', 'sendt', 'å sendes'], 'После må удобна форма на -s'],
 ['Sangen er skrevet ___ en ukjent forfatter.', 'av', ['fra', 'med', 'ved'], 'Исполнитель вводится словом av'],

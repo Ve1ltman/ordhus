@@ -203,7 +203,7 @@ en åpenhet|открытость|n|åpenheten|Saken krever full åpenhet.|Это
 en verdighet|достоинство|n|verdigheten|Alle har rett til en alderdom med verdighet.|У каждого есть право на достойную старость.
 en fordeling|распределение|n|fordelingen, fordelinger, fordelingene|Fordelingen av midlene er urettferdig.|Средства распределены несправедливо.
 et dilemma|дилемма|n|dilemmaet, dilemmaer, dilemmaene|Legen stod overfor et vanskelig dilemma.|Врач оказался перед трудной дилеммой.
-et hensyn|соображение, внимание к чему-то|n|hensynet, hensyn, hensynene|Hensynet til barnet går først.|Интересы ребёнка прежде всего.
+et hensyn|соображение, внимание к чему-то|n|hensynet, hensyn, hensynene|Hensynet til barnet kommer først.|Интересы ребёнка прежде всего.
 en overvåking|слежка, наблюдение|n|overvåkingen|Butikken har overvåking døgnet rundt.|В магазине круглосуточное наблюдение.
 en sensur|цензура|n|sensuren|Filmen ble stoppet av sensuren.|Фильм остановила цензура.
 en tillatelse|разрешение|n|tillatelsen, tillatelser, tillatelsene|Du må ha skriftlig tillatelse.|Нужно письменное разрешение.

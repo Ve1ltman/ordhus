@@ -5,6 +5,7 @@ const I = {
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', cards: '<rect x="4" y="7" width="12" height="13" rx="2"/><path d="M8 4h10a2 2 0 012 2v10"/>',
   texts: '<path d="M4 6h16M4 11h6M15 11h5M4 16h12"/><path d="M11 13h3" stroke-width="3"/>', test: '<path d="M5 4h14v16H5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   topics: '<path d="M3 20V11l4-4 4 4v9M11 20V8l5-5 5 5v12M2 20h20"/>', gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  bang: '<path d="M12 6v7M12 17v.5"/><circle cx="12" cy="12" r="9"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0013 0M12 17.500V21M8.500 21h7"/>',
   say: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 010 6"/>', back: '<path d="M14 6l-6 6 6 6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', no: '<path d="M7 7l10 10M17 7L7 17"/>',
   learn: '<path d="M4 3v4M4 5h15"/><path d="M8 5v4M16 5v4M6 9h12v9l-6 3-6-3z"/>', words: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/>', chart: '<path d="M4 20h16M6 20v-5M11 20V9M16 20V5"/>',
   pen: '<path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/>', key: '<path d="M4 18l4-12 4 12M5.5 14h5"/><path d="M20 12v6M20 15a2.6 3 0 11-5 0 2.6 3 0 015 0z"/>', forms: '<path d="M5 7h7M5 12h4M5 17h7"/><path d="M15 12h5M17.500 9.500L20 12l-2.500 2.500"/>', build: '<path d="M3 7h7v4H3zM13 7h8v4h-8zM6 14h8v4H6zM17 14h4v4h-4z"/>',
@@ -297,8 +298,9 @@ function vSettings() {
         ? `<button class="btn quiet" data-act="remoff">Выключить уведомления Ordhus</button><p class="muted gapped">${background ? 'Уведомления включены. Если фонарь не горит, приложение напомнит о себе днём. Час выбирает браузер.' : `Уведомления включены, но придут только пока приложение открыто в фоне. Чтобы оно напоминало и закрытым, установи его в Chrome или Edge и включи уведомления заново. На iPhone выручит календарь.`}</p>`
         : `<button class="btn quiet" data-act="remon">Включить уведомления Ordhus</button>${Notification.permission === 'denied' ? '<p class="muted gapped">Браузер запретил уведомления для этого сайта. Разреши их в настройках сайта и нажми кнопку ещё раз.</p>' : '<p class="muted gapped">Приложение само напомнит, если фонарь ещё не горит.</p>'}`}</div>` : ''}</section>
     <section class="set"><h2>Перенос на другое устройство</h2><p>Прогресс хранится в этом браузере. Чтобы продолжить на телефоне или планшете, сохрани файл здесь и загрузи его там.</p><div class="row"><button class="btn quiet" data-act="export">Сохранить в файл</button><label class="btn quiet file">Загрузить из файла<input type="file" accept=".json,application/json" data-change="import"></label></div>${incoming ? `<div role="status"><p class="gapped">В файле ${nWords(knownCount(incoming))} и тестов: ${incoming.tests.length}. Здесь сейчас ${nWords(knownCount(S))} и тестов: ${S.tests.length}. Прогресс из файла заменит здешний.</p><div class="row"><button class="btn quiet" data-act="cancel">Отмена</button><button class="btn" data-act="replace">Заменить</button></div></div>` : notice ? `<p role="status" class="gapped">${notice}</p>` : ''}</section>
-    <section class="set"><h2>Озвучка</h2><p class="v-on">Норвежский голос найден. Кнопка с динамиком прочитает слово вслух.</p><div class="v-on"><h3>Скорость речи</h3>${seg('rate', String(S.opt.rate), [['0.7', 'Медленно'], ['0.9', 'Спокойно'], ['1.05', 'Обычно']], 'Скорость речи')}<h3>Читать слова без нажатия</h3>${seg('auto', S.opt.auto ? '1' : '0', [['0', 'Нет'], ['1', 'Да']], 'Читать слова без нажатия')}</div><p class="v-off">На этом устройстве нет норвежского голоса. Добавь его в настройках речи системы, и рядом со словами появится кнопка с динамиком.</p></section>
+    <section class="set"><h2>Озвучка</h2><p class="v-on">Норвежский голос найден. Кнопка с динамиком прочитает слово вслух.</p><div class="v-on"><h3>Скорость речи</h3>${seg('rate', String(S.opt.rate), [['0.7', 'Медленно'], ['0.9', 'Спокойно'], ['1.05', 'Обычно']], 'Скорость речи')}<h3>Читать слова без нажатия</h3>${seg('auto', S.opt.auto ? '1' : '0', [['0', 'Нет'], ['1', 'Да']], 'Читать слова без нажатия')}</div><p class="v-off">На этом устройстве нет норвежского голоса. Добавь его в настройках речи системы, и рядом со словами появится кнопка с динамиком. На компьютере проще открыть сайт в Edge: там норвежские голоса встроены.</p></section>
     <section class="set"><h2>На экран устройства</h2><p>${matchMedia('(display-mode: standalone)').matches ? 'Приложение установлено и работает без интернета.' : installer ? 'Приложение можно поставить рядом с другими. Оно откроется в своём окне и будет работать без интернета.' : 'В меню браузера выбери «Установить» или «Добавить на главный экран». В Safari это кнопка «Поделиться», затем «На экран „Домой“».'}</p>${installer ? '<button class="btn quiet" data-act="install">Установить</button>' : ''}</section>
+    ${vDevice()}
     <section class="set"><h2>Начать заново</h2><p>Удалит выученные и свои слова, тексты, вехи и результаты тестов на этом устройстве. Отменить это нельзя.</p>${resetArmed ? '<div class="row"><button class="btn quiet" data-act="cancel">Отмена</button><button class="btn bad" data-act="reset">Точно удалить весь прогресс</button></div>' : '<button class="btn bad" data-act="arm">Удалить прогресс</button>'}</section></div>`;
 }
 
@@ -330,7 +332,7 @@ function render(moved) {
   const f = document.activeElement, act = f?.dataset?.act, val = f?.dataset?.v, inMain = main.contains(f), list = byKey && inMain && f.tagName === 'SELECT' && f.dataset.change;
   const shore = $('.shore'), sx = shore?.scrollLeft;
   main.innerHTML = view(); drawnDay = dayKey();
-  const a = NAMES[R[0]] || NAV.some(n => n[0] === R[0]) || (R[0] === 'drill' && X) ? R[0] : '', cur = a === 'drill' && X.kind === 'level' ? 'topics' : PART[a] || a, // незнакомый адрес открывает главную
+  const a = NAMES[R[0]] || NAV.some(n => n[0] === R[0]) || (R[0] === 'drill' && X) ? R[0] : '', cur = a === 'drill' && isTest(X) ? 'topics' : PART[a] || a, // незнакомый адрес открывает главную
      focus = a === 'drill' || (a === 'cards') || (a === 'test' && R[1] === 'run') || (a === 'texts' && R[2]);
   const link = on => ([h, name, icon]) => `<a href="#/${h}"${h === on ? ' aria-current="page"' : ''}>${ic(icon)}<span>${name}</span></a>`;
   $('#top').innerHTML = `<div class="wrap"><a class="brand" href="#/">${esc(APP_NAME)}</a><nav aria-label="Разделы">${[...NAV, ['grammar', 'Справочник', 'book']].map(link(cur)).join('')}</nav><a class="gear" href="#/settings" aria-label="Настройки"${cur === 'settings' ? ' aria-current="page"' : ''}>${ic('gear')}</a></div>`;
@@ -353,10 +355,10 @@ function route(first) {
   R = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (R[0] === 'texts' && old !== R.join('/')) E = null;
   if (R[0] === 'cards' && !old.startsWith('cards')) C = null;
-  const fresh = R[0] === 'drill' && old !== R.join('/'); if (R[0] !== 'drill' || fresh) X = null;
+  const fresh = R[0] === 'drill' && old !== R.join('/'); if (R[0] !== 'drill' || fresh) { X = null; stopRec(); }
   if (R[0] === 'topics' && old !== R.join('/')) W.open = null;
   if (R[0] === 'words' && !old.startsWith('words')) W = { ...W, open: null, add: false, n: 60 };
-  resetArmed = 0; notice = ''; incoming = null;
+  resetArmed = 0; notice = ''; incoming = null; dev = null; devSent = '';
   render(first === 'first' ? first : true);
   if (fresh) startX();
 }
@@ -410,7 +412,7 @@ const ACT = {
   auto(v) { S.opt.auto = v === '1'; save(); render(); },
   demoflip() { D.flip = !D.flip; render(); }, demopick(v) { D.ans = v; render(); },
   async install() { const p = installer; installer = null; await p?.prompt(); render(); },
-  ...DRILL_ACT, ...PAGE_ACT,
+  ...DRILL_ACT, ...PAGE_ACT, ...DEV_ACT,
   export: () => download(new Blob([JSON.stringify(S)], { type: 'application/json' }), `ordhus-${dayKey()}.json`),
   ics() { download(new Blob([icsFile()], { type: 'text/calendar' }), 'ordhus.ics'); say('Файл календаря сохранён. Открой его, чтобы добавить событие.'); },
   async remon() { await enableReminders(); render(); },

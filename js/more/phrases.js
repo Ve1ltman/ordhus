@@ -65,7 +65,7 @@ Jeg blir litt forsinket i dag.|Я сегодня немного опоздаю.
 Jeg er syk og kan ikke komme.|Я болею и не смогу прийти.
 Skal vi ta en pause?|Сделаем перерыв?
 Kan vi ta et møte i morgen?|Можем встретиться завтра?
-Kan du sende meg en e-post?|Можешь отправить мне письмо по почте?
+Kan du sende meg en e-post?|Можешь прислать мне электронное письмо?
 God helg!|Хороших выходных!|Так прощаются в пятницу.`);
 phrases('fritid', `
 Hva liker du å gjøre?|Чем ты любишь заниматься?
