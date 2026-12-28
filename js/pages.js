@@ -2,43 +2,40 @@
 
 /* Шапка внутренних страниц: то же небо и та же улица, что на главной, окна в домиках настоящие */
 function band(title, lead = '', o = {}) {
+  if (o.art) return `<header class="band"><div class="wrap"><div class="band-text">${o.up || ''}<h1${o.lang ? ` lang="${o.lang}"` : ''}>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${o.extra || ''}</div><div class="band-art" aria-hidden="true">${o.art.map(a => a.length < 2 ? `<b>${a}</b>` : art(a)).join('')}</div></div></header>`;
   let x = 0;
   const row = topicsOf(o.lvl || levelNow()).map(t => { const g = `<g transform="translate(${x} 170)">${houseShape(t.i, litOf(t), bestTest(t.id) >= PASS)}</g>`; x += SHAPE[t.i % 12][0] + 12; return g; }).join('');
-  return `<header class="band"><div class="wrap">${o.up || ''}<h1${o.lang ? ` lang="${o.lang}"` : ''}>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${o.extra || ''}</div><svg class="row-houses" viewBox="0 0 ${x - 12} 170" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${row}</svg></header>`;
+  return `<header class="band houses"><div class="wrap"><div class="band-text">${o.up || ''}<h1${o.lang ? ` lang="${o.lang}"` : ''}>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${o.extra || ''}</div></div><svg class="row-houses" viewBox="0 0 ${x - 12} 170" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${row}</svg></header>`;
 }
 const footer = () => `<div class="foot-pier" aria-hidden="true">${'<i></i>'.repeat(14)}</div><div class="wrap"><nav aria-label="Ещё"><a href="#/grammar">Справочник</a><a href="#/phrases">Фразы</a><a href="#/level">Уровни</a><a href="#/settings/remind">Напоминание</a><a href="#/settings">Настройки</a><a href="#/about">О&nbsp;приложении</a></nav><p>${esc(APP_NAME)}. Прогресс хранится только на этом устройстве.</p></div>`;
 
 /* ---------- занятия ---------- */
-/* Вывеска на кронштейне: у каждого занятия своя форма и краска с домиков */
-const BOARD = ['M10 20H54V54H10Z', 'M10 20H54V44Q54 56 32 60Q10 56 10 44Z', 'M32 17A21 21 0 1 0 32 59A21 21 0 1 0 32 17Z', 'M16 20H48L57 38 48 56H16L7 38Z', 'M10 20H54V50L32 60 10 50Z', 'M8 24Q8 20 12 20H52Q56 20 56 24V50Q56 54 52 54H12Q8 54 8 50Z'];
-const sign = (i, icon, paint) => `<svg class="sign-ic" viewBox="0 0 64 66" aria-hidden="true"><path d="M2 5H60M2 1V20M2 16Q12 16 14 5" class="iron"/><g class="swing"><path d="M20 5V20M44 5V20" class="iron thin"/><path d="${BOARD[i % 6]}" fill="${paint}" stroke="#fbf7ee" stroke-width="2.4"/><g transform="translate(20 26)" class="on-board">${I[icon]}</g></g></svg>`;
 function vLearn() {
   const t = topicNow(), rep = WORDS.filter(due).length, hd = WORDS.filter(hard).length, st = S.star.length, mine = MINE.words.length, fresh = freshCount(t), day = 'day/' + (t.id === S.week?.topic ? '' : t.id), left = t.words.length - knownIn(t), tx = t.texts.filter(x => S.texts[x.id]).length, b = bestTest(t.id);
-  const item = (i, href, icon, paint, name, sub) => `<li><a href="#/${href}">${sign(i, icon, paint)}<span><b>${name}</b><small>${sub}</small></span></a></li>`;
-  const P = { blue: '#44788f', red: '#a94f47', green: '#55774e', ochre: '#94641f', plum: '#96505a', sea: '#3f7381' };
-  return band('Занятия', 'Выбери тему и то, чем хочется заняться. Фонарь зажжёт любое занятие.') + `<div class="wrap learn"><div class="tools">${topicSelect('learn')}</div>
-    <a class="lesson" href="#/drill/${day}"><span class="lesson-lamp"><svg viewBox="-40 -112 80 116" aria-hidden="true">${lantern(0, 0, litDay(dayKey()))}</svg></span><span><b>Занятие дня</b><small>${[rep ? `повторить ${nWords(Math.min(8, rep))}` : '', fresh ? `новых слов: ${fresh}` : '', 'предложения и формы'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</small></span><span class="btn">${begunX(day) ? 'Продолжить' : 'Начать'}</span></a>
-    <h2>Слова и тексты</h2><ul class="signs">
-      ${item(5, 'cards/' + t.id, 'cards', P.blue, 'Карточки', left ? `Осталось выучить ${nWords(left)}` : 'Все слова темы выучены')}
-      ${item(0, 'texts/' + t.id, 'texts', P.green, 'Тексты с пропусками', `Пройдено ${tx} из ${t.texts.length}`)}
-      ${item(1, 'test/' + t.id, 'test', P.red, 'Недельный тест', b >= 0 ? `Лучший результат ${Math.round(b * 100)}%` : '20 вопросов по теме')}</ul>
+  const item = (i, href, pic, name, sub) => `<li><a href="#/${href}">${tile(pic, i)}<span><b>${name}</b><small>${sub}</small></span></a></li>`;
+  return band('Занятия', 'Выбери тему и то, чем хочется заняться. Фонарь зажжёт любое занятие.', { art: ['blyant', 'sekk', 'bok'] }) + `<div class="wrap learn"><div class="tools">${topicSelect('learn')}</div>
+    <a class="lesson" style="${paintOf(t.i)}" href="#/drill/${day}"><span class="lesson-lamp"><svg viewBox="-40 -112 80 116" aria-hidden="true">${lantern(0, 0, litDay(dayKey()))}</svg></span><span><b>Занятие дня</b><small>${[rep ? `повторить ${nWords(Math.min(8, rep))}` : '', fresh ? `новых слов: ${fresh}` : '', 'предложения и формы'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</small></span>${cluster(t, 'lesson-art')}<span class="btn">${begunX(day) ? 'Продолжить' : 'Начать'}</span></a>
+    <h2>Слова и тексты</h2><ul class="signs trio">
+      ${item(5, 'cards/' + t.id, 'ordbok', 'Карточки', left ? `Осталось выучить ${nWords(left)}` : 'Все слова темы выучены')}
+      ${item(3, 'texts/' + t.id, 'avis', 'Тексты с пропусками', `Пройдено ${tx} из ${t.texts.length}`)}
+      ${item(4, 'test/' + t.id, 'diplom', 'Недельный тест', b >= 0 ? `Лучший результат ${Math.round(b * 100)}%` : '20 вопросов по теме')}</ul>
     <h2>Упражнения</h2><ul class="signs">
-      ${item(4, 'drill/write/' + t.id, 'pen', P.ochre, ...DRILL.write)}
-      ${item(3, 'drill/art/' + t.id, 'key', P.sea, ...DRILL.art)}
-      ${item(5, 'drill/form/' + t.id, 'forms', P.plum, ...DRILL.form)}
-      ${item(0, 'drill/build/' + t.id, 'build', P.blue, ...DRILL.build)}
-      ${item(2, 'drill/pairs/' + t.id, 'pair', P.green, ...DRILL.pairs)}
-      ${voice ? item(2, 'drill/listen/' + t.id, 'say', P.red, ...DRILL.listen) : ''}
-      ${item(1, 'drill/aloud/' + t.id, 'mic', P.ochre, ...DRILL.aloud)}</ul>
+      ${item(0, 'drill/write/' + t.id, 'blyant', ...DRILL.write)}
+      ${item(8, 'drill/art/' + t.id, 'nøkkel', ...DRILL.art)}
+      ${item(5, 'drill/form/' + t.id, 'tannhjul', ...DRILL.form)}
+      ${item(10, 'drill/build/' + t.id, 'brikker', ...DRILL.build)}
+      ${item(3, 'drill/pairs/' + t.id, 'ski', ...DRILL.pairs)}
+      ${voice ? item(4, 'drill/listen/' + t.id, 'øre', ...DRILL.listen) : ''}
+      ${item(6, 'drill/aloud/' + t.id, 'ropert', ...DRILL.aloud)}</ul>
     <h2>Повторение по всем темам</h2><ul class="signs">
-      ${item(3, 'drill/rep', 'again', P.sea, 'Повторение', rep ? `Пора вспомнить ${nWords(rep)}` : 'На сегодня всё повторено')}
-      ${item(4, 'drill/hard', 'peak', P.red, 'Трудные слова', hd ? nWords(hd) : 'Пока таких нет')}
-      ${item(2, st ? 'cards/star' : 'words', 'star', P.ochre, 'Избранные', st ? nWords(st) : 'Отметь слова звёздочкой в словаре')}</ul>
+      ${item(0, 'drill/rep', 'klokke', 'Повторение', rep ? `Пора вспомнить ${nWords(rep)}` : 'На сегодня всё повторено')}
+      ${item(5, 'drill/hard', 'fjell', 'Трудные слова', hd ? nWords(hd) : 'Пока таких нет')}
+      ${item(3, st ? 'cards/star' : 'words', 'stjerne', 'Избранные', st ? nWords(st) : 'Отметь слова звёздочкой в словаре')}</ul>
     <h2>Ещё</h2><ul class="signs">
-      ${item(1, mine ? 'cards/mine' : 'words/add', 'plus', P.plum, 'Мои слова', mine ? nWords(mine) : 'Добавь слова, которые встретились тебе')}
-      ${item(0, 'phrases/' + t.id, 'chat', P.green, 'Фразы', 'Готовые реплики по теме')}
-      ${item(4, 'level', 'peak', P.ochre, 'Твой уровень', S.place ? `По тесту ${stepById(S.place.lvl).name}, можно проверить ещё раз` : 'Тест от A1 до C1')}
-      ${item(5, 'grammar', 'book', P.blue, 'Справочник', `Правил изучено: ${GRAMMAR.filter(g => S.rules[g.id]?.s === S.rules[g.id]?.n && S.rules[g.id]).length} из ${GRAMMAR.length}`)}</ul></div>`;
+      ${item(4, mine ? 'cards/mine' : 'words/add', 'penn', 'Мои слова', mine ? nWords(mine) : 'Добавь слова, которые встретились тебе')}
+      ${item(6, 'phrases/' + t.id, 'boble', 'Фразы', 'Готовые реплики по теме')}
+      ${item(11, 'level', 'trapp', 'Твой уровень', S.place ? `По тесту ${stepById(S.place.lvl).name}, можно проверить ещё раз` : 'Тест от A1 до C1')}
+      ${item(10, 'grammar', 'tavle', 'Справочник', `Правил изучено: ${GRAMMAR.filter(g => S.rules[g.id]?.s === S.rules[g.id]?.n && S.rules[g.id]).length} из ${GRAMMAR.length}`)}</ul></div>`;
 }
 
 /* ---------- словарь ---------- */
@@ -49,7 +46,7 @@ const dot = w => `<span class="dot ${known(w) ? 'on' : S.words[w.id] ? 'off' : '
 /* Одна строка словаря; раскрывается в карточку слова */
 function wordRow(w) {
   const open = W.open === w.id, f = open ? formRows(w) : [];
-  return `<li class="${open ? 'open' : ''}">${dot(w)}<button class="wopen" data-act="wopen" data-v="${esc(w.id)}" aria-expanded="${open}"><span class="w" lang="nb">${noHtml(w)}</span><span class="tr">${esc(w.ru)}</span></button>${sayBtn(w.no)}${starBtn(w)}
+  return `<li class="${open ? 'open' : ''}"><span class="mark">${thumb(w)}${dot(w)}</span><button class="wopen" data-act="wopen" data-v="${esc(w.id)}" aria-expanded="${open}"><span class="w" lang="nb">${noHtml(w)}</span><span class="tr">${esc(w.ru)}</span></button>${sayBtn(w.no)}${starBtn(w)}
     ${open ? `<div class="wmore">${f.length ? `<dl class="ftable">${f.map(x => `<div><dt>${x.name}</dt><dd lang="nb">${w.pos === 'v' && x.i === 2 ? 'har ' : ''}${esc(x.a)}</dd></div>`).join('')}</dl>` : ''}
       ${w.ex ? `<div class="wex"><p lang="nb">${esc(w.ex)} ${sayBtn(w.ex, 'Прослушать пример')}</p><p class="muted">${esc(w.exRu)}</p></div>` : ''}
       <p class="muted">${POS[w.pos][0].toUpperCase() + POS[w.pos].slice(1)}, ${w.topic === 'mine' ? 'добавлено тобой' : `тема <a href="#/topics/${w.topic}">«${esc(topicById(w.topic).ru)}»</a>`}. ${stageOf(w)}.</p>
@@ -75,7 +72,7 @@ function wordList() {
 }
 function vWords() {
   const cards = { star: S.star.length, hard: WORDS.filter(hard).length, due: WORDS.filter(due).length, mine: MINE.words.length }[W.f];
-  return band('Словарь', `${nWords(BASE.length)} из ${TOPICS.length} тем${MINE.words.length ? ` и ${MINE.words.length} своих` : ''}, с формами и примерами.`) + `<div class="wrap narrow dictpage">
+  return band('Словарь', `${nWords(BASE.length)} из ${TOPICS.length} тем${MINE.words.length ? ` и ${MINE.words.length} своих` : ''}, с формами и примерами.`, { art: ['Æ', 'Ø', 'Å'] }) + `<div class="wrap narrow dictpage">
     <div class="find"><label class="search">${ic('find')}<input type="search" id="wq" value="${esc(W.q)}" placeholder="Норвежское или русское слово" aria-label="Поиск по словарю" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>${KEYS}</div>
     <div class="chips" role="group" aria-label="Какие слова показать">${Object.entries(WF).map(([k, v]) => `<button data-act="wf" data-v="${k}" aria-pressed="${W.f === k}">${v[0]}</button>`).join('')}</div>
     <div class="tools"><label class="pick"><span>Тема</span><select aria-label="Тема" data-change="wt"><option value="all">Все</option>${topicOptions(W.t, s => `<option value="${s.id}"${s.id === W.t ? ' selected' : ''}>Весь уровень ${s.name}</option>`)}</select></label>
@@ -115,8 +112,8 @@ function vProgress() {
   const cal = calendar(), now = streak(), best = bestStreak(), today = dayKey();
   const soon = Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i); return [i ? fromKey(d).toLocaleDateString('ru', { weekday: 'short' }) : 'сегодня', k.filter(w => i ? S.words[w.id].d === d : due(w)).length, d]; }), top = Math.max(1, ...soon.map(x => x[1]));
   const hist = S.tests.slice().reverse().slice(0, 8), total = Object.values(S.days).reduce((a, d) => a + d.c, 0);
-  if (!Object.keys(S.words).length && !S.tests.length && !Object.keys(S.days).length) return band('Прогресс', 'Здесь появятся дни занятий, выученные слова и результаты тестов.') + `<div class="wrap"><div class="finish"><h2>Пока пусто</h2><p>Пройди первое занятие, и в этом доме загорится окно.</p>${cal.svg}<div class="row mid"><a class="btn" href="#/drill/day">Начать занятие</a><a class="btn quiet" href="#/level">Узнать свой уровень</a></div></div>${milestones()}</div>`;
-  return band('Прогресс', now > 1 ? `${plural(now, 'день', 'дня', 'дней')} подряд${best > now ? `, лучшая серия ${best}` : ', это твоя лучшая серия'}.` : best > 1 ? `Лучшая серия: ${plural(best, 'день', 'дня', 'дней')} подряд.` : 'Дни занятий, слова и тесты.') + `<div class="wrap prog">
+  if (!Object.keys(S.words).length && !S.tests.length && !Object.keys(S.days).length) return band('Прогресс', 'Здесь появятся дни занятий, выученные слова и результаты тестов.', { art: ['graf', 'diplom', 'krone'] }) + `<div class="wrap"><div class="finish"><h2>Пока пусто</h2><p>Пройди первое занятие, и в этом доме загорится окно.</p>${cal.svg}<div class="row mid"><a class="btn" href="#/drill/day">Начать занятие</a><a class="btn quiet" href="#/level">Узнать свой уровень</a></div></div>${milestones()}</div>`;
+  return band('Прогресс', now > 1 ? `${plural(now, 'день', 'дня', 'дней')} подряд${best > now ? `, лучшая серия ${best}` : ', это твоя лучшая серия'}.` : best > 1 ? `Лучшая серия: ${plural(best, 'день', 'дня', 'дней')} подряд.` : 'Дни занятий, слова и тесты.', { art: ['graf', 'diplom', 'krone'] }) + `<div class="wrap prog">
     <section><h2>Дни занятий</h2><p class="muted">Окно горит, если в этот день было занятие. За ${plural(cal.weeks, 'неделю', 'недели', 'недель')}: ${plural(cal.lit, 'день', 'дня', 'дней')}.</p><div class="calrow">${cal.svg}<dl><div><dt>Сейчас подряд</dt><dd>${plural(now, 'день', 'дня', 'дней')}</dd></div><div><dt>Лучшая серия</dt><dd>${plural(best, 'день', 'дня', 'дней')}</dd></div><div><dt>Всего дней с занятиями</dt><dd>${Object.keys(S.days).filter(litDay).length}</dd></div><div><dt>Всего ответов</dt><dd>${total}</dd></div></dl></div></section>
     <section class="two"><div><h2>Слова</h2><p class="total"><b>${k.length}</b> из ${WORDS.length} ты уже знаешь</p>
       <div class="stages" aria-hidden="true">${st.map(([, n], i) => n ? `<i class="s${i}" style="flex-grow:${n}"></i>` : '').join('')}</div><ul class="legend">${st.map(([n, c], i) => `<li><i class="s${i}"></i>${n}<b>${c}</b></li>`).join('')}</ul>
@@ -146,29 +143,29 @@ function ruleHtml(src) {
 function vGrammar(g) {
   if (g) {
     const i = GRAMMAR.indexOf(g), r = S.rules[g.id], prev = GRAMMAR[i - 1], next = GRAMMAR[i + 1];
-    return band(esc(g.title), esc(g.about), { up: `<a class="up" href="#/grammar">${ic('back')}Справочник</a>` }) + `<div class="wrap narrow"><article class="rule">${ruleHtml(g.body)}</article>
+    return band(esc(g.title), esc(g.about), { up: `<a class="up" href="#/grammar">${ic('back')}Справочник</a>`, art: ['tavle'] }) + `<div class="wrap narrow"><article class="rule">${ruleHtml(g.body)}</article>
       <section class="intro ruletest"><h2>Проверь себя</h2><p>${plural(g.quiz.length, 'вопрос', 'вопроса', 'вопросов')} по этому правилу.${r ? ` Лучший результат: ${r.s} из ${r.n}.` : ''}</p><div class="row"><a class="btn" href="#/drill/rule/${g.id}">${r ? 'Пройти ещё раз' : 'Начать проверку'}</a></div></section>
       <nav class="pager" aria-label="Соседние правила">${prev ? `<a href="#/grammar/${prev.id}"><small>Раньше</small>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#/grammar/${next.id}"><small>Дальше</small>${esc(next.title)}</a>` : ''}</nav></div>`;
   }
   const groups = [...new Set(GRAMMAR.map(x => x.group))];
-  return band('Справочник', `${plural(GRAMMAR.length, 'правило', 'правила', 'правил')} с примерами. После каждого короткая проверка.`) + `<div class="wrap gram">${groups.map(n => `<section><h2>${esc(n)}</h2><ul class="textlist">${GRAMMAR.filter(x => x.group === n).map(x => { const r = S.rules[x.id]; return `<li><a href="#/grammar/${x.id}"><span><b>${esc(x.title)}</b><small>${esc(x.about)}</small></span><span class="meta">${stepById(x.lvl || 'a').name}${r ? `<strong>${r.s} из ${r.n}</strong>` : ''}</span></a></li>`; }).join('')}</ul></section>`).join('')}</div>`;
+  return band('Справочник', `${plural(GRAMMAR.length, 'правило', 'правила', 'правил')} с примерами. После каждого короткая проверка.`, { art: ['brikker', 'tavle', 'penn'] }) + `<div class="wrap gram">${groups.map(n => `<section><h2>${esc(n)}</h2><ul class="textlist">${GRAMMAR.filter(x => x.group === n).map(x => { const r = S.rules[x.id]; return `<li><a href="#/grammar/${x.id}"><span><b>${esc(x.title)}</b><small>${esc(x.about)}</small></span><span class="meta">${stepById(x.lvl || 'a').name}${r ? `<strong>${r.s} из ${r.n}</strong>` : ''}</span></a></li>`; }).join('')}</ul></section>`).join('')}</div>`;
 }
 
 /* ---------- фразы ---------- */
 const phraseRow = p => `<li><div><p class="w" lang="nb">${esc(p.no)}</p><p class="tr">${esc(p.ru)}</p>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}</div>${sayBtn(p.no)}</li>`;
 function vPhrases(t) {
-  return band('Фразы', 'Реплики, которые пригодятся целиком: их проще запомнить готовыми.') + `<div class="wrap narrow"><div class="tools">${topicSelect('phrases')}<a class="btn" href="#/drill/phr/${t.id}">Потренировать</a></div><ul class="words phrases">${PHRASES[t.id].map(phraseRow).join('')}</ul></div>`;
+  return band('Фразы', 'Реплики, которые пригодятся целиком: их проще запомнить готовыми.', { art: ['snakk', 'boble', 'ropert'] }) + `<div class="wrap narrow"><div class="tools">${topicSelect('phrases')}<a class="btn" href="#/drill/phr/${t.id}">Потренировать</a></div><ul class="words phrases">${PHRASES[t.id].map(phraseRow).join('')}</ul></div>`;
 }
 /* Фраза дня одна и та же весь день, из тем своего уровня */
 const phraseOfDay = () => { const all = topicsOf(levelNow()).flatMap(t => PHRASES[t.id]), n = daysBetween('2026-01-01', dayKey()); return all[((n * 37) % all.length + all.length) % all.length]; };
 
 /* ---------- о приложении ---------- */
 const NEWS = [
-  ['Декабрь 2026', ['Начатые занятие, тест и текст ждут тебя, даже если приложение закрыть.', '«Не знаю» сначала показывает перевод и только потом убирает карточку.', 'В первой теме появились «hei», «takk» и другие слова, с которых начинают.', 'Поиск понимает слова без æ, ø и å: brod найдёт brød.', 'Проверка слуха и речи с отдельным уровнем для каждого и упражнение «Сказать вслух».', 'Проверка устройства в настройках: голос, уведомления, работа без интернета.', 'Тест уровня от A1 до C1. После него приложение предлагает тему, с которой стоит начать.', 'Программа для B1, B2 и C1: 18 тем, 540 слов, 36 текстов, 108 фраз и 12 правил.', 'Кнопка «Уже знаю» в занятии дня: знакомое слово сразу сменяется следующим.', 'Занятие дня, упражнения на артикли, формы, порядок слов и слух.', 'Словарь с поиском и формами, свои слова и избранное.', 'Справочник и готовые фразы по темам.', 'Страница прогресса: дни подряд, календарь, повторения на неделю.', 'На пристани появляются чайка, кот, маяк и другие вещи за успехи.', 'В темах A1–A2 теперь 36 слов вместо 24.']],
+  ['Декабрь 2026', ['Новый вид: у каждой темы свой цвет и плакат с подписанными предметами. Нажми на предмет, и увидишь перевод.', 'Рисунки у 384 слов: на обороте карточек, в словаре и в упражнениях.', 'Начатые занятие, тест и текст ждут тебя, даже если приложение закрыть.', '«Не знаю» сначала показывает перевод и только потом убирает карточку.', 'В первой теме появились «hei», «takk» и другие слова, с которых начинают.', 'Поиск понимает слова без æ, ø и å: brod найдёт brød.', 'Проверка слуха и речи с отдельным уровнем для каждого и упражнение «Сказать вслух».', 'Проверка устройства в настройках: голос, уведомления, работа без интернета.', 'Тест уровня от A1 до C1. После него приложение предлагает тему, с которой стоит начать.', 'Программа для B1, B2 и C1: 18 тем, 540 слов, 36 текстов, 108 фраз и 12 правил.', 'Кнопка «Уже знаю» в занятии дня: знакомое слово сразу сменяется следующим.', 'Занятие дня, упражнения на артикли, формы, порядок слов и слух.', 'Словарь с поиском и формами, свои слова и избранное.', 'Справочник и готовые фразы по темам.', 'Страница прогресса: дни подряд, календарь, повторения на неделю.', 'На пристани появляются чайка, кот, маяк и другие вещи за успехи.', 'В темах A1–A2 теперь 36 слов вместо 24.']],
   ['Первая версия', ['12 тем с карточками, текстами с пропусками и недельным тестом.', 'Напоминания: фонарь на пристани и событие в календаре.']]
 ];
 function vAbout() {
-  return band('О приложении', 'Название сложено из двух слов: ord, «слово», и hus, «дом».') + `<div class="wrap narrow about">
+  return band('О приложении', 'Название сложено из двух слов: ord, «слово», и hus, «дом».', { art: ['ordbok', 'hus'] }) + `<div class="wrap narrow about">
     <h2>Как здесь учатся</h2><p>На неделю выбирается одна тема. Каждый день понемногу: занятие дня, карточки или текст. В конце недели тест, для зачёта нужно 16 верных ответов из 20.</p>
     <h2>Уровни</h2><p>Темы разложены по четырём ступеням: A1–A2, B1, B2 и C1. <a href="#/level">Тест уровня</a> подбирает, с какой начать: чем больше верных ответов, тем труднее вопросы. Основная часть проверяет слова, грамматику и чтение, а слух и речь можно проверить отдельно. Результат приблизительный, экзамен он не заменяет. Перейти на другую ступень можно в любой день.</p>
     <h2>Когда возвращаются слова</h2><p>Слово, которое ты вспоминаешь, приходит на повторение всё реже: через 1, 3, 7, 14, 30 и 60 дней. Если не вспомнилось, путь начинается сначала.</p><ol class="gaps" aria-label="Дни между повторениями">${GAPS.slice(1).map(g => `<li><i style="height:${14 + Math.sqrt(g) * 6}px"></i>${g}</li>`).join('')}</ol>

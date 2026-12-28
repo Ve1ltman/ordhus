@@ -59,7 +59,7 @@ function vPlaceEnd() {
 function vLevel() {
   const p = S.place, now = levelNow(), done = !!S.week, half = Object.values(kept()).find(s => s.key.startsWith('level/') && !s.done);
   const start = (id, name, sub) => `<li><a href="#/drill/level/${id}" data-fresh><b>${name}</b><small>${sub}</small></a></li>`;
-  return band('Уровни', 'От первых слов до C1. Начни там, где для тебя заканчивается знакомое.') + `<div class="wrap narrow levelpage">
+  return band('Уровни', 'От первых слов до C1. Начни там, где для тебя заканчивается знакомое.', { art: ['trapp', 'fjell'] }) + `<div class="wrap narrow levelpage">
     <section class="intro"><h2>${p ? 'Проверить ещё раз' : 'Узнать свой уровень'}</h2><p>${p ? `В прошлый раз, ${dateRu(p.d)}, подошёл уровень ${stepById(p.lvl).name}. ` : ''}Тест подстраивается под тебя: верные ответы ведут к вопросам труднее. Обычно это от 10 до 40 вопросов, у начинающих меньше. С чего начать?</p>${half ? `<div class="row"><a class="btn" href="#/drill/${half.key}">Продолжить тест, вопрос ${half.n}</a></div>` : ''}
       <ul class="starts${done ? ' three' : ''}">${done ? '' : `<li><button data-act="week" data-v="${topicsOf('a')[0].id}"><b>Я начинаю с нуля</b><small>Без теста, сразу первая тема</small></button></li>`}
       ${start('a', 'Знаю немного', 'Отдельные слова и простые фразы')}${start('b1', 'Могу поговорить', 'О себе, работе и планах')}${start('b2', 'Говорю уверенно', 'Читаю новости и спорю')}</ul></section>

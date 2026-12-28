@@ -1,5 +1,7 @@
 /* Пристань: у каждой темы свой домик, окна загораются по мере изучения слов */
-const PAINT = ['#d8a349', '#b75c50', '#efe6d3', '#6793aa', '#84a27b', '#d08f72', '#c9b27c', '#a5545a', '#dfe5e2', '#4f7f8c', '#94a765', '#c97f5b'];
+const PAINT = ['#f5b52e', '#d3402b', '#ecd9ab', '#2d6db3', '#2a7a5b', '#f0978a', '#ec7b36', '#a92c49', '#b5d8e6', '#1b777c', '#a9c247', '#7a4775'];
+const TINT = ['#fde2a0', '#f9c7b8', '#f6ecd2', '#bfdcf0', '#c3e2cd', '#fbd6cd', '#fbd2ae', '#f1c3cc', '#dff0f6', '#b6dedc', '#e1ecb4', '#e0c9de'];
+const DARKTXT = [0, 2, 5, 6, 8, 10]; // на этих красках надписи тёмные
 const SHAPE = [[86, 128, 0], [80, 156, 1], [92, 118, 0], [78, 144, 0], [90, 164, 1], [84, 132, 0], [94, 150, 0], [78, 122, 1], [86, 158, 0], [92, 136, 0], [80, 124, 1], [88, 148, 0]];
 const LIGHT = i => i === 2 || i === 8;
 
@@ -85,4 +87,4 @@ function harbour(current) {
     <g transform="translate(0 ${2 * Y + 52}) scale(1 -1)" class="mirror" aria-hidden="true">${mirror}</g>
     ${posts}<rect x="-2000" y="${Y}" width="5200" height="27" class="pier"/>${signs}${lamp}${sea}${boat}</svg>`;
 }
-const HILLS = `<svg class="hills" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 170L90 110 170 140 300 40 400 110 480 80 610 150 720 60 830 120 930 70 1060 140 1200 60V260H0Z"/><path class="h2" d="M0 210L140 160 260 190 420 130 560 190 700 165 860 200 1000 140 1200 195V260H0Z"/></svg>`;
+const HILLS = `<svg class="hills" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 170L90 110 170 140 300 40 400 110 480 80 610 150 720 60 830 120 930 70 1060 140 1200 60V260H0Z"/><path class="cap" d="M300 40L345 71 322 68 300 82 282 66 258 72ZM720 60L755 79 736 78 722 92 706 78 686 88ZM930 70L962 87 944 88 930 98 912 86 896 91Z"/><path class="h2" d="M0 210L140 160 260 190 420 130 560 190 700 165 860 200 1000 140 1200 195V260H0Z"/></svg>`;
