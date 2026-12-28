@@ -89,7 +89,7 @@ Dette reiser et nytt spørsmål.|Это поднимает новый вопро
 Det er grunn til å tro det.|Есть основания так считать.
 Som nevnt er tallene usikre.|Как уже сказано, цифры ненадёжны.
 Det lar seg vanskelig måle.|Это трудно измерить.|Lar seg måle: поддаётся измерению.
-I likhet med tidligere studier fant vi ingen forskjell.|Как и прежние исследования, мы не нашли разницы.`);
+I likhet med tidligere studier fant vi ingen forskjell.|Как и в прежних исследованиях, разницы мы не нашли.`);
 phrases('sprak', `
 Hva mener du egentlig med det?|Что ты, собственно, хочешь этим сказать?
 For å si det rett ut er det feil.|Говоря прямо, это неверно.

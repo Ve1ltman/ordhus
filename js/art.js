@@ -253,11 +253,13 @@ function cluster(t, cls = 'cover') {
 }
 /* Школьный плакат: предметы с подписями по-норвежски, нажатие показывает перевод */
 /* Длинное слово на узком плакате уменьшаем, чтобы оно не рвалось посередине */
-function fitWords(els = document.querySelectorAll('.chart b, .pl-name b')) {
+function fitWords(els = document.querySelectorAll('.chart b, .pl-name b, .hero h1.wide')) {
   els = [...els]; els.forEach(e => { e.style.fontSize = ''; e.classList.remove('brk'); });
   els.map(e => [e, e.clientWidth, e.scrollWidth, parseFloat(getComputedStyle(e).fontSize)]).forEach(([e, w, s, f]) => { if (!w || s <= w) return; const to = f * w / s * .97; e.style.fontSize = Math.max(11.5, to).toFixed(1) + 'px'; e.classList.toggle('brk', to < 11.5); });
 }
-document.fonts?.ready.then(() => fitWords()); let fitW = innerWidth; addEventListener('resize', () => { if (innerWidth !== fitW) { fitW = innerWidth; fitWords(); } });
+/* Пять слов в ряд не поместились: раскладываем три и два */
+function fitChart() { fitWords(); const ul = document.querySelector('.hero .chart ul:not(.two)'); if (ul?.querySelector('.brk')) { ul.classList.add('two'); fitWords(); } }
+document.fonts?.ready.then(() => fitChart()); let fitW = innerWidth; addEventListener('resize', () => { if (innerWidth !== fitW) { fitW = innerWidth; fitChart(); } });
 const chart = t => `<div class="chart" style="${paintOf(t.i)}"><p class="chart-name" lang="nb">${esc(t.no)}</p><ul>${posterWords(t).map(w => `<li><button data-act="peek" data-v="${esc(w.id)}">${art(picOf(w))}<b lang="nb">${noHtml(w)}</b><span class="sr">, показать перевод</span></button></li>`).join('')}</ul></div>`;
 /* Знак: дом, внутри которого буква å */
 const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 17L20 3l17 14v20H3z" fill="#d3402b"/><path d="M1 18L20 2l19 16" fill="none" stroke="#14263b" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="14" r="2.600" fill="none" stroke="#fffaf0" stroke-width="2.200"/><path d="M26 33V22M26 27.500a6 5.700 0 1 1-12 0 6 5.700 0 0 1 12 0z" fill="none" stroke="#fffaf0" stroke-width="3.600" stroke-linecap="round"/></svg>';

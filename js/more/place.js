@@ -19,7 +19,7 @@ const PLACE = {
     ['___ jeg var liten, bodde vi på landet.', 'Da', ['Når', 'Hvis', 'At'], 'Один период в прошлом: da', 'leddsetning'],
     ['Vi flytter ___ Norge til sommeren.', 'til', ['på', 'i', 'hos'], 'Направление: til', 'preposisjoner']
   ], read: [
-    ['Hei, Lise! Jeg er syk i dag og kan ikke komme på jobb. Kan du ta vakten min klokka to? Hilsen Jonas', 'О чём просит Йонас?', 'Выйти вместо него на смену', ['Принести ему лекарство', 'Перенести встречу на два часа', 'Позвонить начальнику']],
+    ['Hei, Lise! Jeg er syk i dag og kan ikke komme på jobb. Kan du ta vakten min klokka to? Hilsen Jonas', 'О чём просит Юнас?', 'Выйти вместо него на смену', ['Принести ему лекарство', 'Перенести встречу на два часа', 'Позвонить начальнику']],
     ['Butikken er stengt på søndager. På lørdager har vi åpent fra ti til fire. Velkommen!', 'Когда магазин работает до четырёх?', 'В субботу', ['В воскресенье', 'Каждый день', 'В пятницу']],
     ['Mamma, jeg går en tur med hunden. Middagen står på komfyren. Du må bare varme den. Jeg er hjemme før åtte.', 'Что нужно сделать маме?', 'Разогреть ужин', ['Погулять с собакой', 'Приготовить ужин', 'Прийти домой до восьми']],
     ['Toget til Bergen er tjue minutter forsinket. Det går fra spor fire, ikke spor to.', 'Что изменилось?', 'Время и путь отправления', ['Цена билета и номер поезда', 'Город прибытия', 'Число вагонов']]
@@ -35,7 +35,7 @@ const PLACE = {
     ['Mannen ___ bor ved siden av, er pilot.', 'som', ['hvem', 'at', 'han'], 'Который: som', 'leddsetning'],
     ['Jo mer jeg øver, ___ bedre blir jeg.', 'jo', ['så', 'enn', 'mer'], 'Чем … тем: jo … jo', 'gradering'],
     ['Han er redd ___ å fly.', 'for', ['av', 'til', 'på'], 'Redd for å: бояться чего-то', 'infinitiv'],
-    ['Jeg har bodd her ___ 2019.', 'siden', ['fra', 'for', 'i'], 'С какого-то момента и до сих пор: siden', 'preposisjoner'],
+    ['Jeg har bodd her ___ 2019.', 'siden', ['om', 'for', 'i'], 'С какого-то момента и до сих пор: siden', 'preposisjoner'],
     ['Det er den ___ filmen jeg har sett.', 'beste', ['best', 'bedre', 'god'], 'После den превосходная степень на -e', 'gradering']
   ], read: [
     ['Hei! Vi må dessverre avlyse kurset på torsdag fordi læreren er syk. Dere som har betalt, får pengene tilbake eller kan ta kurset i mai i stedet.', 'Что могут выбрать те, кто заплатил?', 'Вернуть деньги или прийти в мае', ['Прийти в четверг к другому учителю', 'Заниматься дома самостоятельно', 'Получить скидку на следующий курс']],
@@ -71,7 +71,7 @@ const PLACE = {
     ['Hun har ord på ___ for å være streng.', 'seg', ['henne', 'sin', 'selv'], 'Ha ord på seg for: иметь репутацию', 'refleksiv'],
     ['Spørsmålet er ___ tiltaket faktisk virker.', 'hvorvidt', ['hvilket', 'hvoretter', 'dersom'], 'Ли, книжное: hvorvidt', 'formell'],
     ['Han ble ___ og stirre ut av vinduet.', 'sittende', ['sitte', 'sittet', 'sittes'], 'Bli + форма на -ende', 'laseg'],
-    ['Du har ___ ikke glemt at vi har møte?', 'vel', ['heller', 'jo at', 'ellers nok'], 'Просим подтвердить: vel', 'smaord'],
+    ['Du har ___ ikke glemt at vi har møte?', 'vel', ['vel om', 'jo at', 'ellers nok'], 'Просим подтвердить: vel', 'smaord'],
     ['Avtalen er bindende, ___ må begge parter følge den.', 'følgelig', ['ettersom', 'hvorvidt', 'enskjønt'], 'Следовательно: følgelig, дальше сразу глагол', 'formell'],
     ['Han nøyde seg ___ å riste på hodet.', 'med', ['av', 'til', 'om'], 'Nøye seg med: ограничиться чем-то', 'refleksiv'],
     ['Forslaget er vel ___ viktig som det forrige.', 'så', ['for', 'enn', 'mer'], 'Vel så … som: не менее, чем', 'gradering']

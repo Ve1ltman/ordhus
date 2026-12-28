@@ -89,13 +89,18 @@ const bare = s => norm(s).replace(/^(en|ei|et|aa) (?=.)/, '');
 const ALSO_EI = new Set(['adresse', 'leilighet', 'grønnsak', 'frukt', 'potet', 'regning', 'klasse', 'lønn', 'erfaring', 'fritid', 'ski', 'helg', 'krone', 'kvittering', 'grense', 'nyhet', 'gave', 'oppgave', 'setning', 'side', 'bygning', 'vare', 'tann', 'årstid', 'historie',
   'tillit', 'sorg', 'løgn', 'husleie', 'glede', 'utgift', 'inntekt', 'gjeld', 'forsikring', 'overnatting', 'severdighet', 'mulighet', 'rute', 'ulykke', 'avis', 'overskrift', 'ferge', 'melding', 'mening', 'forurensning', 'endring', 'løsning', 'tørke', 'art', 'avling', 'stilling', 'utdanning', 'ferdighet', 'rettighet', 'fagforening', 'overtid', 'plikt', 'regjering', 'myndighet', 'velferd', 'likestilling', 'ulikhet', 'forskning', 'utvikling', 'programvare', 'celle', 'utstilling', 'forestilling', 'novelle', 'handling', 'straff', 'bot', 'klage', 'rettssak', 'behandling', 'bivirkning', 'henvisning', 'avhengighet', 'påkjenning', 'uenighet', 'enighet', 'holdning', 'ulempe', 'årsak', 'avhandling', 'problemstilling', 'forutsetning', 'drøfting', 'slutning', 'tilnærming', 'avgrensning', 'gyldighet', 'betydning', 'rettskriving', 'formulering', 'målgruppe', 'omsetning', 'investering', 'avkastning', 'råvare', 'forhandling', 'omveltning', 'rente', 'selvstendighet', 'utvandring', 'nød', 'ettertid', 'samtid', 'atferd', 'bevissthet', 'selvtillit', 'samvittighet', 'skam', 'forventning', 'tilbøyelighet', 'utholdenhet', 'nysgjerrighet', 'makt', 'ytringsfrihet', 'åpenhet', 'verdighet', 'fordeling', 'overvåking']);
 /* Равноправные написания и синонимы на ту же букву: в тесте верны и они */
-const ALT = { bru: ['bro'], 'rett fram': ['rett frem'], 'trøtt': ['trett'], 'hånd': ['hand'], bad: ['baderom'], mor: ['mamma'], far: ['pappa'], syk: ['sjuk'], sykehus: ['sjukehus'], sykepleier: ['sjukepleier'], melk: ['mjølk'], ren: ['rein'], 'høy': ['høg'],
+const ALT = { bru: ['bro'], 'nærmest': ['nesten'], 'drøfte': ['diskutere'], bygning: ['et bygg'], 'rett fram': ['rett frem'], 'trøtt': ['trett'], 'hånd': ['hand'], bad: ['baderom'], mor: ['mamma'], far: ['pappa'], syk: ['sjuk'], sykehus: ['sjukehus'], sykepleier: ['sjukepleier'], melk: ['mjølk'], ren: ['rein'], 'høy': ['høg'],
   'ligne': ['likne'], 'leke': ['leike'], 'lete': ['leite'], 'vei': ['veg'], 'bein': ['ben'], 'gulv': ['golv'], 'skog': ['skau'], 'ferge': ['ferje'], 'forurensning': ['forurensing'], 'fremføre': ['framføre'], 'atferd': ['adferd'], 'antakelse': ['antagelse'], 'rettskriving': ['rettskrivning'], 'overvåking': ['overvåkning'], 'utdanning': ['utdannelse'], 'avgrensning': ['avgrensing'], 'avkastning': ['avkasting'], 'omveltning': ['omvelting'], 'forskning': ['forsking'], 'drøfting': ['drøftelse'], 'anmeldelse': ['anmelding'], 'sykdom': ['sjukdom'], 'tyv': ['tjuv'], 'steke': ['steike'], 'spill': ['spell'], 'spille': ['spelle'], 'selvstendig': ['sjølstendig'], 'leietaker': ['leietager'], 'uventet': ['uventa'], 'utmattet': ['utmatta'], 'overskudd': ['overskott'], 'underskudd': ['underskott'] };
 const artOk = (w, a) => a === w.art || (w.art === 'ei' && a === 'en') || (a === 'ei' && ALSO_EI.has(w.base));
 function wordMatches(w, input) {
   if (!input.trim()) return false;
   const m = norm(input).match(/^(en|ei|et|aa) (?=.)/), art = m && m[1].replace('aa', 'å'); // артикль можно не писать, но неверный не засчитываем
-  return WORDS.some(x => (x === w || (x.ru === w.ru && x.pos === w.pos)) && [x.base, ...(ALT[x.base] || [])].some(b => bare(b) === bare(input)) && (!art || artOk(x, art)));
+  return WORDS.some(x => (x === w || (x.ru === w.ru && x.pos === w.pos)) && [x.base, ...(ALT[x.base] || [])].some(b => bare(b) === bare(input) && (!art || (/^(en|ei|et) /.test(b) ? b.startsWith(art + ' ') : artOk(x, art)))));
+}
+/* Другое слово приложения с общим переводом: «говорить» это и å snakke, и å si */
+function twinOf(w, input) {
+  const ru = x => x.ru.split(/,\s*/).map(s => s.replace(/\s*\(.*?\)/g, '').trim()), mine = ru(w);
+  return WORDS.find(x => x !== w && x.pos === w.pos && ru(x).some(r => mine.includes(r)) && wordMatches(x, input));
 }
 
 /* ---------- прогресс ---------- */
@@ -148,7 +153,7 @@ const GAPS = [0, 1, 3, 7, 14, 30, 60]; // через сколько дней п�
 const known = w => (S.words[w.id]?.b || 0) > 0;
 let horizon = ['', '']; // дальше 61 дня срок не бывает: значит, часы сбивались, и слово пора спросить
 const isDue = d => { const t = dayKey(); if (horizon[0] !== t) horizon = [t, addDays(t, 61)]; return d <= t || d > horizon[1]; };
-const due = w => known(w) && isDue(S.words[w.id].d);
+const due = w => !!S.words[w.id] && isDue(S.words[w.id].d); // забытое слово (b: 0) тоже ждёт повторения, даже если его тема уже пройдена
 const knownIn = t => t.words.filter(known).length;
 function mark(w, ok, repeated) {
   const cur = S.words[w.id] || { b: 0, d: dayKey() }, m = (cur.m || 0) + (ok ? 0 : 1), keep = m ? { m } : {}; // m: сколько раз слово не вспомнилось
@@ -187,7 +192,7 @@ const foggy = () => !!S.week && !S.week.passed && !litDay(dayKey()) && missed() 
    localStorage из sw.js не видно, поэтому кладём туда короткую сводку через Cache Storage */
 const MEMO = 'norsk-memo', MEMO_URL = 'memo.json';
 const memo = () => ({ on: S.rem.on, last: lastLit(), lit: litDay(dayKey()) ? dayKey() : '', topic: S.week ? topicById(S.week.topic).ru : '', passed: !!S.week?.passed,
-  testDay: S.week ? addDays(S.week.start, 6) : '', due: WORDS.filter(known).map(w => S.words[w.id].d) });
+  testDay: S.week ? addDays(S.week.start, 6) : '', due: WORDS.filter(w => S.words[w.id]).map(w => S.words[w.id].d) });
 let memoTimer = 0;
 async function writeMemo() {
   clearTimeout(memoTimer); memoTimer = 0;
@@ -320,7 +325,7 @@ function isRight(q, a) {
   if (q.kind === 'mean') return a === q.w.ru;
   if (q.kind === 'art') return artOk(q.w, a);
   if (q.kind === 'gap') return a === q.g.a;
-  return wordMatches(q.w, a);
+  return wordMatches(q.w, a) || (bare(a)[0] === bare(q.w.base)[0] && !!twinOf(q.w, a)); // синоним на ту же букву тоже верен
 }
 
 /* ---------- озвучка (если в системе есть норвежский голос) ---------- */

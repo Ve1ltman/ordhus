@@ -14,9 +14,9 @@ GRAMMAR.push(
 | Мы пересказываем | Han sa at han skulle komme. |
 ! По-русски мы говорим «он сказал, что болен» в настоящем времени. По-норвежски нужно прошедшее: *Han sa at han var syk.*`, quiz: [
 ['Da jeg kom hjem, ___ de allerede spist.', 'hadde', ['har', 'er', 'ble'], 'Поели раньше, чем я пришёл: hadde spist'],
-['Hun sa at hun ___ trøtt.', 'var', ['er', 'være', 'har'], 'После sa время сдвигается: var'],
+['Hun sa at hun ___ trøtt.', 'var', ['vært', 'være', 'har'], 'После sa время сдвигается: var'],
 ['Vi kunne ikke betale fordi vi hadde ___ lommeboka.', 'glemt', ['glemte', 'glemmer', 'glemme'], 'После hadde та же форма, что после har'],
-['Han lovet at han ___ ringe.', 'skulle', ['skal', 'har', 'skullet'], 'Skal в пересказе прошлого становится skulle']] },
+['Han lovet at han ___ ringe.', 'skulle', ['skulle å', 'har', 'skullet'], 'Skal в пересказе прошлого становится skulle']] },
 { id: 'refleksiv', lvl: 'b1', group: 'Глаголы', title: 'Глаголы с seg', about: 'Føle seg, glede seg, sette seg', body: `
 Русское «-ся» прирастает к глаголу и не меняется. В норвежском это отдельное слово, и оно меняется по лицам.
 | jeg | gleder meg |

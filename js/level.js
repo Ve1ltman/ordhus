@@ -40,7 +40,7 @@ function placeTopic(l, items = []) {
   return (zero ? null : open.find(t => bad.includes(t.id))) || open[0] || list[0];
 }
 const placeRows = p => `<ol class="ladder">${STEPS.map(s => { const r = p.r[s.id], i = STEPS.indexOf(s), at = STEPS.findIndex(x => x.id === p.lvl), here = s.id === p.lvl; return `<li class="${here ? 'here' : r?.ok || i < at ? 'ok' : ''}"><b>${s.name}</b><span>${r ? `верно ${r.r} из ${r.n}` : i < at ? 'проще, не спрашивали' : 'до него тест не дошёл'}</span><em>${here ? (p.full ? 'получается' : 'учить отсюда') : r?.ok || i < at ? 'уже знаешь' : 'впереди'}</em></li>`; }).join('')}</ol>`;
-const weakRules = p => { const l = p.weak.map(id => GRAMMAR.find(g => g.id === id)).filter(Boolean); return l.length ? `<h2 class="gapped">Правила, которые стоит подтянуть</h2><ul class="textlist">${l.map(g => `<li><a href="#/grammar/${g.id}"><span><b>${esc(g.title)}</b><small>${esc(g.about)}</small></span></a></li>`).join('')}</ul>` : ''; };
+const weakRules = p => { const l = p.weak.map(id => GRAMMAR.find(g => g.id === id)).filter(g => g && STEPS.findIndex(s => s.id === (g.lvl || 'a')) <= STEPS.findIndex(s => s.id === p.lvl)); return l.length ? `<h2 class="gapped">Правила, которые стоит подтянуть</h2><ul class="textlist">${l.map(g => `<li><a href="#/grammar/${g.id}"><span><b>${esc(g.title)}</b><small>${esc(g.about)}</small></span></a></li>`).join('')}</ul>` : ''; };
 
 function vPlaceEnd() {
   const p = S.place, s = stepById(p.lvl), t = placeTopic(p.lvl, X.items), bad = X.items.filter(q => !q.ok), sum = (n, f) => { const l = X.items.filter(f); return l.length ? `<li><span>${n}</span><b>${l.filter(q => q.ok).length} из ${l.length}</b></li>` : ''; };

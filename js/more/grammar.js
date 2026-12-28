@@ -43,7 +43,7 @@ const GRAMMAR = [
 - Jeg drikker kaffe. = Я пью кофе.
 ! *Hun er en lege* звучит неестественно. Артикль вернётся, если добавить описание: *Hun er en flink lege.*`, quiz: [
 ['Jeg har ___ hus.', 'et', ['en', 'ei'], 'Hus среднего рода: et hus'],
-['Han er ___.', 'lærer', ['en lærer', 'læreren'], 'Перед профессией артикль не ставят'],
+['Han er ___.', 'lærer', ['en lærer', 'et lærer'], 'Перед профессией артикль не ставят'],
 ['Какой вариант тоже верен для ei bok?', 'en bok', ['et bok', 'bok en'], 'Женский род допускает en'],
 ['Vi har ___ bil.', 'en', ['et', 'ei'], 'Bil мужского рода: en bil']] },
 { id: 'bestemt', group: 'Существительные', title: 'Определённая форма', about: 'Артикль, который приклеивается к концу слова', body: `

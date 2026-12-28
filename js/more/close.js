@@ -21,5 +21,5 @@ nedgang, underskudd, konkurs | aksje, investering, eiendom | råvare, vare | ett
 ettertid, samtid, århundre | selvstendighet, åpenhet | arv, opprinnelse | undertrykke, erobre, krenke | nød, sorg | seier, nederlag | okkupasjon, motstand | varig, fast | utbredt, kjent, rådende | forfader, bestefar | prege, påvirke
 trang, behov, tilbøyelighet, lengsel, forventning | bevissthet, erkjennelse | skam, samvittighet | bekymre seg, grue seg, angre | unnskylde, tilgi, rettferdiggjøre | medfølelse, hensyn | beherske, fortrenge | utholdenhet, selvtillit
 målbevisst, egenrådig, selvstendig | likegyldig, forutinntatt | misbruke, krenke | overgrep, korrupsjon, forbrytelse | overvåking, sensur | verdighet, åpenhet, ytringsfrihet | ivareta, forvalte, ta hensyn til, beskytte | makt, tillatelse
-rettsstat, demokrati | mangfold, åpenhet | øke, utvikle | redusere, svekke | trygg, pålitelig | månedlig, årlig | anbefale, foreslå, tilby | planlegge, organisere | forebygge, unngå, beskytte | frykt, fare
+rettsstat, demokrati | mangfold, åpenhet | øke, utvikle | redusere, svekke | trygg, pålitelig | imidlertid, ikke desto mindre | gutt, kjæreste, venn | kamp, spill, konkurranse | avtale, møte, time | månedlig, årlig | anbefale, foreslå, tilby | planlegge, organisere | forebygge, unngå, beskytte | frykt, fare
 `.trim().split(/[|\n]/).map(g => g.trim().split(/,\s*/));

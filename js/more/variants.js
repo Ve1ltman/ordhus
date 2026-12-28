@@ -422,6 +422,11 @@ const VARIANTS = {
   "å forplikte seg": "|forplikta seg|forplikta seg",
   "å tilpasse seg": "|tilpassa seg|tilpassa seg",
   "å grue seg": "|grua seg,grudde seg|grua seg,grudd seg",
+  "et låneord": "||låneorda",
+  "å gifte seg": "|gifta seg|gifta seg",
+  "å slappe av": "|slappa av|slappa av",
+  "skuffet": "|skuffete",
+  "forsinket": "|forsinkete",
   "å bekymre seg": "|bekymra seg|bekymra seg",
   "å fraskrive seg": "|fraskreiv seg|"
 };

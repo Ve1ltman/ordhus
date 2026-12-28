@@ -555,3 +555,11 @@ h1 { letter-spacing: -.005em; } h2 { font-weight: 800; }
 @media (max-width: 767px) { .textpage > .cover { margin-top: -16px; } }
 @media (max-width: 480px) { .topic-head .chart ul { grid-template-columns: repeat(6, 1fr); gap: 6px; } .topic-head .chart li { grid-column: span 2; } .topic-head .chart li:nth-child(4) { grid-column: 2 / span 2; } .topic-head .chart .art-svg { width: 58px; height: 58px; } }
 .chart b.brk { hyphens: auto; }
+.twin { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--multe-bg); }
+.xdock .verdict.nope { box-shadow: inset 0 0 0 2px var(--lingon); } .xdock .verdict.yes { box-shadow: inset 0 0 0 2px var(--moss); }
+.hero h1.wide:not(#_) { max-width: 15ch; overflow-wrap: normal; } @media (max-width: 767px) { .hero h1.wide:not(#_) { max-width: 100%; } .chart ul.two { grid-template-columns: repeat(6, 1fr); } .chart ul.two li { grid-column: span 2; } .chart ul.two li:nth-child(4) { grid-column: 2 / span 2; } }
+/* текст с пропусками на низком экране: ответы и «Проверить» всегда помещаются по ширине */
+@media (max-height: 500px) { .panel { grid-template-columns: auto minmax(0, 1fr) auto; } .opts { flex-wrap: wrap; gap: 6px; } }
+@media (max-height: 500px) and (max-width: 767px) { .panel { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; } .ask { grid-column: 1 / -1; max-width: none; } .panel .check { min-height: 44px; padding-inline: 14px; } }
+@media (max-height: 500px) and (max-width: 520px) { .opts { display: grid; grid-template-columns: 1fr 1fr; grid-column: 1 / -1; } .opts ~ .check { grid-column: 1 / -1; } .panel .letters { gap: 6px; } .panel .letters button { min-width: 44px; padding-inline: 6px; } }
+.focus .finish .btn.quiet { background: var(--bg); }

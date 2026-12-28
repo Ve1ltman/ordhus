@@ -22,7 +22,7 @@ function oralBlock(kind, l, used) {
   return [...s.map((x, i) => Q.speak(x, voice && i % 2 ? 'echo' : 'read', l)), ...pick(ORAL[l].talk, 1, x => x[0]).map(e => Q.talk(e, l))];
 }
 function startOral(kind, id, t) {
-  if (kind === 'ear' && !voice) return { items: [] };
+  if (kind === 'ear' && !voice) return { back: 'level', items: [] };
   if (kind === 'aloud') { const l = t.lvl || 'a', all = sayable(t.words, l); return { items: all.length ? [{ k: 'ready' }, ...shuffle(all).slice(0, 8).map((s, i) => Q.speak(s, voice && i % 2 ? 'echo' : 'read', l))] : [] }; }
   const cur = stepById(id) ? id : S.place?.lvl || 'a', P = { cur, res: {}, used: new Set() };
   return { P, back: 'level', sub: '', items: [{ k: 'ready' }, ...oralBlock(kind, cur, P.used)] };
@@ -84,8 +84,8 @@ const ORAL_VIEW = {
   speak(it) {
     const show = it.mode === 'read' || it.open || it.done, on = !!rec, self = X.mic !== 'rec';
     const body = `${show ? `<p class="sentence" lang="nb">${esc(it.no)}</p>` : '<p class="sentence blankline">Текст появится после ответа</p>'}${it.done || X.kind === 'aloud' || it.open ? `<p class="muted">${esc(it.ru)}</p>` : ''}
-      ${it.done ? '' : `<div class="hear">${(it.mode === 'echo' || it.open) && voice ? `<button class="btn quiet" data-act="oplay"${on ? ' disabled' : ''}>${ic('say')} Прослушать</button>` : ''}${self ? '' : `<button class="btn mic${on ? ' on' : ''}" data-act="omic" aria-pressed="${on}">${ic('mic')} ${on ? 'Слушаю, говори' : 'Говорить'}</button>`}</div>${it.msg ? `<p class="heard" role="status">${esc(it.msg)}</p>` : ''}${self ? `<p class="muted">${it.open ? 'Похоже получилось?' : 'Скажи вслух, потом сравни с образцом.'}</p>` : ''}`}`;
-    const foot = it.done ? '' : `${it.open ? '<button class="btn quiet" data-act="oself" data-v="0">Не похоже</button><button class="btn" data-act="oself" data-v="1">Похоже</button>' : `<button class="btn quiet" data-act="xskip">Не получается</button>${self ? '<button class="btn" data-act="oopen">Сравнить</button>' : ''}`}`;
+      ${it.done ? '' : `<div class="hear">${(it.mode === 'echo' || it.open) && voice ? `<button class="btn quiet" data-act="oplay"${on ? ' disabled' : ''}>${ic('say')} Прослушать</button>` : ''}${self ? '' : `<button class="btn mic${on ? ' on' : ''}" data-act="omic" aria-pressed="${on}">${ic('mic')} ${on ? 'Слушаю, говори' : 'Говорить'}</button>`}</div>${it.msg ? `<p class="heard" role="status">${esc(it.msg)}</p>` : ''}${self ? `<p class="muted">${!voice ? (it.open ? 'Получилось прочитать без запинок?' : 'Прочитай вслух, потом оцени себя.') : it.open ? 'Похоже получилось?' : 'Скажи вслух, потом сравни с образцом.'}</p>` : ''}`}`;
+    const foot = it.done ? '' : `${it.open ? `<button class="btn quiet" data-act="oself" data-v="0">${voice ? 'Не похоже' : 'Пока нет'}</button><button class="btn" data-act="oself" data-v="1">${voice ? 'Похоже' : 'Получилось'}</button>` : `<button class="btn quiet" data-act="xskip">Не получается</button>${self ? '<button class="btn" data-act="oopen">' + (voice ? 'Сравнить' : 'Оценить') + '</button>' : ''}`}`;
     return { ask: it.mode === 'echo' ? 'Послушай и повтори' : 'Прочитай вслух', body, foot };
   },
   talk(it, opts) { return { ask: 'Ответь вслух своими словами', body: `<p class="sentence" lang="nb">${esc(it.no)}</p>${sayBtn(it.no)}<p class="muted">${esc(it.ru)}</p><p class="gapped">${{ a: 'Хватит двух коротких предложений.', b1: 'Говори примерно полминуты.', b2: 'Говори около минуты, приведи довод.', c1: 'Говори около минуты, возрази сам себе.' }[it.lvl]} Как получилось?</p>${opts()}`, foot: it.done ? '' : '<button class="btn quiet" data-act="xskip">Пропустить</button>' }; }

@@ -51,7 +51,7 @@ function vHome() {
     const t = topicById(w.topic), d = weekToday(), did = litDay(dayKey()) && (d.c >= goalNow() || d.t || d.q), half = begunX('day/'), lesson = cls => `<a class="btn${cls}" href="#/drill/day">${half ? 'Продолжить занятие' : did ? 'Ещё одно занятие' : 'Начать занятие дня'}</a>`, quiz = cls => `<a class="btn${cls}" href="#/test/${t.id}">Сдать тест</a>`;
     if (w.passed) {
       const n = nextTopic(), up = n.lvl !== t.lvl;
-      head = `<h1>${up ? `Уровень ${stepById(t.lvl).name} пройден` : `Тема «${esc(t.ru)}» сдана`}</h1><p>${up ? `Дальше ${stepById(n.lvl).name}, первая тема «${esc(n.ru)}».` : `Дальше по пристани: «${esc(n.ru)}». Можно выбрать и любой другой домик.`}</p>
+      head = `<h1 class="wide">${up ? `Уровень ${stepById(t.lvl).name} пройден` : `Тема «${esc(t.ru)}» сдана`}</h1><p>${up ? `Дальше ${stepById(n.lvl).name}, первая тема «${esc(n.ru)}».` : `Дальше по пристани: «${esc(n.ru)}». Можно выбрать и любой другой домик.`}</p>
         <div class="row"><button class="btn" data-act="week" data-v="${n.id}">Начать «${esc(n.ru)}»</button><a class="btn quiet" href="#/topics">Все темы</a></div>`;
     } else {
       head = `<p class="when">Неделя ${w.n}, ${day < 7 ? `день ${day} из 7` : day === 7 ? 'день 7 из 7, сегодня тест' : 'пора сдавать тест'}</p><h1>${esc(t.ru)}</h1>${weekStrip(w)}<p class="lamp">${lampLine()}</p>
@@ -153,11 +153,13 @@ function vCards() {
   }
   return `<div class="wrap narrow cards"><div class="xhead"><a class="xclose" href="#/${C.t.set ? 'words' : 'learn'}" aria-label="Выйти из карточек">${ic('no')}</a><h1>Карточки</h1></div><div class="tools">${topicSelect('cards')}${dirSelect()}${seg('deck', C.mode, [['learn', `Учить ${un}`], ['rep', `Повторить ${rep}`], ['all', 'Все']], 'Колода')}</div>${body}</div>`;
 }
+let cardAt = 0; // когда ответили на прошлую карточку
+const hasty = () => Date.now() - cardAt < 360;
 function answerCard(ok) {
   const w = C.q[0]; if (!w || C.busy) return;
   if (C.reveal) { if (Date.now() - C.reveal < 400) return; ok = false; } // перевод уже показан, это «Дальше»
   else if (!ok && !C.flipped) return reveal();
-  C.reveal = 0;
+  C.reveal = 0; cardAt = Date.now();
   C.hist.push({ q: C.q.slice(), prev: S.words[w.id], missed: new Set(C.missed), w });
   mark(w, ok, C.missed.has(w)); logDay('c', w.topic); save();
   C.busy = true;
@@ -283,7 +285,7 @@ function vRun() {
 const balance = s => { const o = (s.match(/«/g) || []).length, c = (s.match(/»/g) || []).length; return o > c ? s + '»' : o < c ? '«' + s : s; };
 function finishTest() {
   T.done = true; T.score = T.q.filter((q, i) => isRight(q, T.ans[i])).length;
-  T.q.forEach((q, i) => { if (q.w && !isRight(q, T.ans[i])) mark(q.w, false); });
+  T.q.forEach((q, i) => { if (!q.w) return; if (!isRight(q, T.ans[i])) mark(q.w, false); else if (q.kind === 'write' && !known(q.w)) markKnown(q.w); }); // написал сам, значит знает
   S.tests.push({ t: T.t.id, d: dayKey(), s: T.score, n: T.q.length });
   if (S.week?.topic === T.t.id && T.score / T.q.length >= PASS) S.week.passed = true;
   logDay('q', T.t.id); save(); saveTest(T); go('test/result');
@@ -291,7 +293,7 @@ function finishTest() {
 function vResult() {
   const ok = T.score / T.q.length >= PASS, bad = T.q.map((q, i) => [q, T.ans[i]]).filter(([q, a]) => !isRight(q, a)), nw = bad.filter(([q]) => q.w).length, passed = S.week?.passed && S.week.topic === T.t.id, n = passed && nextTopic();
   const right = q => q.kind === 'gap' ? q.g.a : q.kind === 'mean' ? q.w.ru : q.w.no;
-  return `<div class="wrap narrow"><div class="score">${houseIcon(T.t)}<div><h1>${T.score} из ${T.q.length}</h1><p>${ok ? `Тема «${esc(T.t.ru)}» сдана.` : `Для зачёта нужно ${Math.ceil(PASS * T.q.length)}. Повтори слова и попробуй снова.`}</p></div></div>
+  return `<div class="wrap narrow"><div class="score">${houseIcon(T.t)}<div><h1>${T.score} из ${T.q.length}</h1><p>${ok ? `Тема «${esc(T.t.ru)}» сдана.` : `Для зачёта нужно ${Math.ceil(PASS * T.q.length)}. ${bestTest(T.t.id) >= PASS ? 'Но тема уже сдана раньше, и это не изменится.' : 'Повтори слова и попробуй снова.'}`}</p></div></div>
     <div class="row">${ok && n ? `<button class="btn" data-act="week" data-v="${n.id}">Начать тему «${esc(n.ru)}»</button>` : ok ? `<a class="btn" href="#/topics/${T.t.lvl}">Выбрать следующую тему</a>` : `<a class="btn" href="#/cards/${T.t.id}/learn">Повторить слова</a>`}<button class="btn quiet" data-act="starttest" data-v="${T.t.id}">Пройти ещё раз</button></div>
     ${bad.length ? `<h2>Ошибки</h2>${nw ? `<p class="muted">${nw === 1 ? 'Слово из этого списка вернулось' : 'Слова из этого списка вернулись'} в карточки как «не знаю».</p>` : ''}<ul class="errors">${bad.map(([q, a]) => `<li><p${q.kind === 'gap' ? ' lang="nb"' : ''}>${q.kind === 'gap' ? esc(balance(plain(q.s))) : q.kind === 'mean' ? `<span lang="nb">${esc(q.w.no)}</span>` : esc(q.w.ru)}</p><p>${a?.trim() ? `<s>${esc(a)}</s>` : '<span class="muted">нет ответа:</span>'} <b>${esc(right(q))}</b></p>${q.kind === 'gap' ? `<p class="muted">${esc(q.g.note)}</p>` : ''}</li>`).join('')}</ul>` : '<p class="lead">Ни одной ошибки.</p>'}</div>`;
 }
@@ -367,7 +369,7 @@ function render(moved) {
   $('#foot').innerHTML = focus ? '' : footer(); document.documentElement.classList.toggle('focus', !!focus);
   const page = a === 'drill' && X ? X.title : a === 'topics' && topicById(R[1]) ? topicById(R[1]).ru : a === 'topics' ? `Темы ${(stepById(R[1]) || stepById(levelNow())).name}` : a === 'texts' && R[2] && E ? E.x.no : a === 'phrases' ? `Фразы: ${topicNow().ru}` : a === 'test' && T && (R[1] === 'run' || R[1] === 'result') ? `${R[1] === 'run' ? 'Тест' : 'Результат теста'}: ${T.t.ru}` : a === 'grammar' && R[1] ? GRAMMAR.find(g => g.id === R[1])?.title || NAMES.grammar : NAMES[a] || NAV.find(n => n[0] === a && a)?.[1] || '';
   document.title = page ? page + ' | ' + APP_NAME : APP_NAME + ': норвежский по темам';
-  bindSwipe(); fitWords(); showGot();
+  bindSwipe(); fitChart(); showGot();
   const s = $('.shore');
   if (s) { const h = s.querySelector('a.now'); if (!moved && sx != null) s.scrollLeft = sx; else if (h) { const r = h.getBoundingClientRect(), q = s.getBoundingClientRect(); s.scrollLeft += r.left - q.left - q.width / 2 + r.width / 2; } }
   const again = list && main.querySelector(`select[data-change="${list}"]`); // список листают стрелками: фокус остаётся в нём
@@ -416,12 +418,12 @@ const ACT = {
   /* Предмет на плакате: нажал, и подпись сменилась на перевод */
   peek(v) { const w = wordById(v), b = [...document.querySelectorAll('[data-act=peek]')].find(x => x.dataset.v === v), l = b.querySelector('b'), ru = l.lang === 'nb'; l.lang = ru ? 'ru' : 'nb'; l.innerHTML = ru ? esc(w.ru) : noHtml(w); fitWords([l]); b.classList.toggle('seen', ru); b.querySelector('.sr').textContent = ru ? ', показать слово' : ', показать перевод'; if (ru) { say(w.ru); speak(w.no); } },
   week(v) { startWeek(v); dropX('day/'); sel = v; go(''); },
-  flip, know: v => answerCard(v === '1'),
+  flip() { if (!hasty()) flip(); }, know(v) { if (!hasty()) answerCard(v === '1'); },
   deck(v) { newCards(SETS[C.t.id] ? deckById(C.t.id) : topicNow(), v); C.manual = true; render(); focusCard(); },
-  undo() { if (C.busy) return; const h = C.hist.pop(); if (!h) return; C.reveal = 0; if (h.prev) S.words[h.w.id] = h.prev; else delete S.words[h.w.id]; if (S.days[dayKey()]) logDay('c', h.w.topic, -1); C.q = h.q; C.missed = h.missed; C.flipped = false; save(); render(); focusCard(); },
+  undo() { if (C.busy || hasty()) return; const h = C.hist.pop(); if (!h) return; C.reveal = 0; if (h.prev) S.words[h.w.id] = h.prev; else delete S.words[h.w.id]; if (S.days[dayKey()]) logDay('c', h.w.topic, -1); C.q = h.q; C.missed = h.missed; C.flipped = false; save(); render(); focusCard(); },
   gap(v) { E.at = +v; render(); showGap(); },
   opt(v) { E.ans[E.at] = v; const n = E.ans.findIndex((a, i) => !a && i > E.at), m = E.ans.findIndex(a => !a); if (n >= 0) E.at = n; else if (m >= 0) E.at = m; saveDraft(E); render(); showGap(); },
-  input(v) { S.opt.input = E.input = v; save(); render(); },
+  input(v) { S.opt.input = E.input = v; E.ans = E.ans.map(a => a.trim()); save(); render(); },
   tr() { E.tr = !E.tr; render(); },
   check() {
     const gap = E.ans.findIndex(a => !a.trim());
