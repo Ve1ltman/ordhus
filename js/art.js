@@ -1,6 +1,7 @@
 /* Рисунки предметов для плакатов, карточек и словаря. Поле 100 на 100, плоские краски, тень справа */
 const INK = '#14263b', RED = '#d8432e', SUN = '#f8bd3c', PINE = '#2b8260', SEA = '#2d6db3', SKY = '#a6d5ea', ROSE = '#f5ab9c', PAPER = '#fffaf0', WOOD = '#8b5a3a', FLAME = '#ee7e3a', FOG = '#8fa2ae', SAND = '#eed9b0', LEAF = '#8cb84a', PLUM = '#7d4a78';
-const ART = (() => {
+/* Перья: из этих заготовок составлены все рисунки, см. ещё art2.js */
+const PEN = (() => {
   const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, e = (x, y, a, b, f) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
   const r = (x, y, w, h, f, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`, p = (d, f) => `<path d="${d}" fill="${f}"/>`;
   const l = (d, s, w = 3) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, s = d => `<path d="${d}" fill="${INK}" opacity=".15"/>`, hi = d => `<path d="${d}" fill="#fff" opacity=".32"/>`;
@@ -8,6 +9,10 @@ const ART = (() => {
   const body = (f, x = 50) => p(`M${x - 29} 98q0-28 29-28t29 28z`, f) + s(`M${x} 70q29 0 29 28h-29z`);
   const SK = '#f6cba6', SK2 = '#dca27a', wheel = (x, y, q = 9) => c(x, y, q, INK) + c(x, y, q * .42, PAPER);
   const bubble = (f, d = 'M10 20h64v40H40L26 76V60H10z') => p(d, f);
+  return { c, e, r, p, l, s, hi, face, body, SK, SK2, wheel, bubble };
+})();
+const ART = (() => {
+  const { c, e, r, p, l, s, hi, face, body, SK, SK2, wheel, bubble } = PEN;
   return {
     /* еда */
     brød: p('M12 62q-6-30 20-32h40q24 4 18 32v14H12z', '#d08a45') + p('M12 62q-6-30 20-32h8q-18 6-14 32v14H12z', '#b56f31') + l('M42 40l8 12M56 38l8 12M70 40l8 12', SAND, 4) + s('M12 68h78v8H12z'),
@@ -237,7 +242,7 @@ const PICS = Object.fromEntries(Object.entries({
 }).map(([t, s]) => [t, Object.fromEntries(s.split(' ').map(x => { const [w, a] = x.split('>'); return [w, a || w]; }))]));
 
 const art = (id, cls = '') => `<svg class="art-svg${cls ? ' ' + cls : ''}" viewBox="0 0 100 100" aria-hidden="true">${ART[id]}</svg>`;
-const picOf = w => w && w.pos === 'n' && PICS[w.topic]?.[w.base];
+const picOf = w => w && PICS[w.topic]?.[w.base];
 /* Краски темы: полная, светлая и цвет надписи поверх полной. Ими же покрашен домик */
 const paintOf = i => `--tp:${PAINT[i % 12]};--tt:${TINT[i % 12]};--on:${DARKTXT.includes(i % 12) ? INK : '#fff'}`;
 /* Плитка с рисунком: в списках занятий и в словаре */

@@ -162,10 +162,11 @@ function mark(w, ok, repeated) {
 }
 /* Слово знакомо до занятий: первый раз спросим через неделю */
 function markKnown(w) { if (known(w)) mark(w, true); else S.words[w.id] = { b: 3, d: addDays(dayKey(), GAPS[3]) }; }
+const later = w => S.words[w.id]?.b === 0; // отложено: слово встречалось, но пока не запомнилось
 const hard = w => (S.words[w.id]?.m || 0) >= 2; // не вспомнилось дважды и ещё не закрепилось
 const starred = w => S.star.includes(w.id);
 /* Подборки, которые собираются из всех тем */
-const SETS = { due: ['Пора повторить', due], hard: ['Трудные слова', hard], star: ['Избранные', starred], mine: ['Мои слова', w => w.topic === 'mine'] };
+const SETS = { due: ['Пора повторить', due], later: ['Отложенные', later], hard: ['Трудные слова', hard], star: ['Избранные', starred], mine: ['Мои слова', w => w.topic === 'mine'] };
 const deckById = id => topicById(id) || (SETS[id] ? { id, ru: SETS[id][0], short: SETS[id][0], words: WORDS.filter(SETS[id][1]), texts: [], set: true } : null);
 const zero = () => ({ c: 0, t: 0, q: 0 });
 const setGoal = d => { if (S.opt.goal === 5) delete d.g; else d.g = S.opt.goal; }; // дневная цель запоминается вместе с днём

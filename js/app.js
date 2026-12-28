@@ -124,14 +124,16 @@ function vTopic(t) {
 }
 
 /* ---------- карточки ---------- */
+/* Стопки темы: новые слова, отложенные (нажато «Не знаю»), те, которым пора на повторение, и все сразу */
+const piles = t => ({ learn: t.words.filter(w => !S.words[w.id]), later: t.words.filter(later), rep: t.words.filter(t.id === 'due' ? due : w => due(w) && !later(w)), all: t.words });
 function newCards(t, mode) {
-  const pick = { learn: t.words.filter(w => !known(w)), rep: t.words.filter(due), all: t.words };
-  mode ||= t.set ? (t.id === 'due' ? 'rep' : 'all') : pick.learn.length ? 'learn' : pick.rep.length ? 'rep' : 'all';
+  const pick = piles(t);
+  mode ||= t.set ? ({ due: 'rep', later: 'later' }[t.id] || 'all') : ['learn', 'later', 'rep'].find(m => pick[m].length) || 'all';
   const q = shuffle(pick[mode]).slice(0, S.opt.deck || undefined);
   C = { t, mode, q, all: q.slice(), more: pick[mode].length - q.length, total: q.length, missed: new Set(), hist: [], flipped: false };
 }
 const UNDO = '<button class="link" data-act="undo">Вернуть прошлую карточку</button>';
-const answerBtns = () => C.reveal ? '<button class="btn" data-act="know" data-v="0">Дальше</button>' : `<button class="btn bad" data-act="know" data-v="0">${ic('no')}Не знаю</button><button class="btn good" data-act="know" data-v="1">${ic('ok')}Знаю</button>`;
+const answerBtns = () => C.reveal ? '<button class="btn" data-act="know" data-v="0">Отложить</button>' : `<button class="btn bad" data-act="know" data-v="0">${ic('no')}Не знаю</button><button class="btn good" data-act="know" data-v="1">${ic('ok')}Знаю</button>`;
 const BACK = '<button class="link undo" data-act="undo" aria-label="Вернуть прошлую карточку">Вернуть</button>'; // в шапке: под кнопками ответа по ней попадали случайно
 function cardFaces(w) {
   const no = `<p class="big" lang="nb">${noHtml(w)}</p>`, ru = `<p class="big ru">${esc(w.ru)}</p>`, a = picOf(w), pic = a ? art(a, 'cardpic') : '', ghost = `<span class="ghost" lang="nb" aria-hidden="true">${esc(letterOf(w))}</span>`, fwd = S.opt.dir === 'no';
@@ -154,27 +156,28 @@ function fitCards() {
 document.fonts?.ready.then(() => fitCards()); addEventListener('resize', () => fitCards());
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => fitCards()); // с голосом на карточке больше кнопок, и она выше
 function vCards() {
-  const t = C.t, w = C.q[0], n = C.total - C.q.length, rep = t.words.filter(due).length, un = t.words.filter(x => !known(x)).length;
+  const t = C.t, w = C.q[0], n = C.total - C.q.length, { learn, later: put, rep } = piles(t), know = C.total - C.missed.size;
+  const some = l => Math.min(l.length, S.opt.deck || l.length), left = t.id === 'due' ? rep.filter(x => !later(x)) : rep, more = C.mode === 'learn' && learn.length ? ['learn', `Ещё ${plural(some(learn), 'новое слово', 'новых слова', 'новых слов')}`] : C.mode === 'rep' && left.length ? ['rep', `Повторить ещё ${nWords(some(left))}`] : null;
   let body;
   if (!w) {
-    body = C.total ? `<div class="finish"><h2>Колода пройдена</h2><p>С первого раза: ${nWords(C.total - C.missed.size)} из ${C.total}.${C.missed.size ? ' Слова, которые не вспомнились, вернутся завтра.' : ''}</p>
+    body = C.total ? `<div class="finish"><h2>Колода пройдена</h2><p>Знаешь ${nWords(know)} из ${C.total}.${C.missed.size ? C.missed.size === 1 ? ' Одна карточка лежит в «Отложенных».' : ` ${plural(C.missed.size, 'карточка лежит', 'карточки лежат', 'карточек лежат')} в «Отложенных».` : ''}</p>
       ${C.missed.size ? `<ul class="missed">${[...C.missed].map(x => `<li><b lang="nb">${noHtml(x)}</b> ${esc(x.ru)}</li>`).join('')}</ul>` : ''}
-      <div class="row mid">${C.mode === 'learn' && un ? `<button class="btn" data-act="deck" data-v="learn">Ещё ${nWords(Math.min(un, S.opt.deck || un))}</button>` : C.mode === 'rep' && rep ? `<button class="btn" data-act="deck" data-v="rep">Повторить ещё ${nWords(Math.min(rep, S.opt.deck || rep))}</button>` : ''}${t.set ? '<a class="btn quiet" href="#/learn">К занятиям</a>' : `<a class="btn${(C.mode === 'learn' && un) || (C.mode === 'rep' && rep) ? ' quiet' : ''}" href="#/texts/${t.id}">Перейти к текстам</a>`}<button class="btn quiet" data-act="deck" data-v="all">Пройти все слова</button></div>${C.hist.length ? UNDO : ''}</div>`
-      : !t.words.length ? `<div class="finish plain"><h2>${esc(t.ru)}: пока пусто</h2><p>${{ due: 'На сегодня всё повторено.', hard: 'Сюда попадают слова, которые не вспомнились дважды.', star: 'Отметь слова звёздочкой в словаре, и они соберутся здесь.', mine: 'Добавь свои слова в словаре, и они появятся здесь.' }[t.id] || ''}</p><div class="row mid"><a class="btn" href="#/words">Открыть словарь</a></div></div>`
-      : `<div class="finish${C.mode === 'learn' ? '' : ' plain'}"><h2>${C.mode === 'learn' ? 'Все слова темы выучены' : 'Сегодня повторять нечего'}</h2><p>${C.mode === 'learn' ? 'Можно пройти всю колоду ещё раз или взять другую тему.' : 'Слова вернутся сюда, когда придёт срок повторения.'}</p><div class="row mid"><button class="btn" data-act="deck" data-v="all">Пройти все слова</button></div></div>`;
+      <div class="row mid">${more ? `<button class="btn" data-act="deck" data-v="${more[0]}">${more[1]}</button>` : ''}${put.length ? `<button class="btn${more ? ' quiet' : ''}" data-act="deck" data-v="later">Пройти отложенные: ${some(put)}</button>` : ''}${t.set ? '<a class="btn quiet" href="#/learn">К занятиям</a>' : `<a class="btn${more || put.length ? ' quiet' : ''}" href="#/texts/${t.id}">Перейти к текстам</a>`}<button class="btn quiet" data-act="deck" data-v="all">Пройти все слова</button></div>${C.hist.length ? UNDO : ''}</div>`
+      : !t.words.length ? `<div class="finish plain"><h2>${esc(t.ru)}: пока пусто</h2><p>${{ due: 'На сегодня всё повторено.', later: 'Сюда ложатся карточки, на которых ты нажимаешь «Не знаю».', hard: 'Сюда попадают слова, которые не вспомнились дважды.', star: 'Отметь слова звёздочкой в словаре, и они соберутся здесь.', mine: 'Добавь свои слова в словаре, и они появятся здесь.' }[t.id] || ''}</p><div class="row mid"><a class="btn" href="#/words">Открыть словарь</a></div></div>`
+      : `<div class="finish${C.mode === 'learn' ? '' : ' plain'}"><h2>${{ learn: put.length ? 'Новых слов больше нет' : 'Все слова темы выучены', later: 'Отложенных слов нет' }[C.mode] || 'Сегодня повторять нечего'}</h2><p>${{ learn: put.length ? 'Остались только отложенные.' : 'Можно пройти всю колоду ещё раз или взять другую тему.', later: 'Сюда ложатся карточки, на которых ты нажимаешь «Не знаю».' }[C.mode] || 'Слова вернутся сюда, когда придёт срок повторения.'}</p><div class="row mid">${put.length ? `<button class="btn" data-act="deck" data-v="later">Пройти отложенные: ${some(put)}</button>` : ''}<button class="btn${put.length ? ' quiet' : ''}" data-act="deck" data-v="all">Пройти все слова</button></div></div>`;
   } else {
-    body = `<div class="bar" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="${C.total}" aria-valuenow="${n}"><i style="width:${n / C.total * 100}%"></i></div><p class="count">${n} из ${C.total}</p>
+    body = `<div class="bar" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="${C.total}" aria-valuenow="${n}"><i style="width:${n / C.total * 100}%"></i></div><p class="count">${n} из ${C.total}${C.missed.size ? `, отложено ${C.missed.size}` : ''}</p>
     <div class="deck"><div class="card${C.flipped ? ' flipped' : ''}" id="card">${cardFaces(w)}</div></div>
     <div class="answer">${answerBtns()}</div>
-    <p class="keys">Пробел переворачивает, стрелки влево и вправо отвечают</p><p class="swipes">Карточку можно смахнуть: вправо «знаю», влево «не знаю»</p>`;
+    <p class="keys">Пробел переворачивает, стрелки влево и вправо отвечают</p><p class="swipes">Карточку можно смахнуть: вправо «знаю», влево «отложить»</p>`;
   }
-  return `<div class="wrap narrow cards"><div class="xhead"><a class="xclose" href="#/${C.t.set ? 'words' : 'learn'}" aria-label="Выйти из карточек">${ic('no')}</a><h1>Карточки</h1>${w && C.hist.length ? BACK : ''}</div><div class="tools">${topicSelect('cards')}${dirSelect()}${seg('deck', C.mode, [['learn', `Учить ${un}`], ['rep', `Повторить ${rep}`], ['all', 'Все']], 'Колода')}</div>${body}</div>`;
+  return `<div class="wrap narrow cards"><div class="xhead"><a class="xclose" href="#/${C.t.set ? 'words' : 'learn'}" aria-label="Выйти из карточек">${ic('no')}</a><h1>Карточки</h1>${w && C.hist.length ? BACK : ''}</div><div class="tools">${topicSelect('cards')}${dirSelect()}${seg('deck', C.mode, [['learn', `Новые ${learn.length}`], ['later', `Отложенные ${put.length}`], ['rep', `Повтор ${rep.length}`], ['all', 'Все']], 'Колода')}</div>${body}</div>`;
 }
 let cardAt = 0; // когда ответили на прошлую карточку
 const hasty = () => Date.now() - cardAt < 360;
 function answerCard(ok) {
   const w = C.q[0]; if (!w || C.busy) return;
-  if (C.reveal) { if (Date.now() - C.reveal < 400) return; ok = false; } // перевод уже показан, это «Дальше»
+  if (C.reveal) { if (Date.now() - C.reveal < 400) return; ok = false; } // перевод уже показан, это «Отложить»
   else if (!ok && !C.flipped) return reveal();
   C.reveal = 0; cardAt = Date.now(); hush();
   C.hist.push({ q: C.q.slice(), prev: S.words[w.id], missed: new Set(C.missed), w });
@@ -182,7 +185,7 @@ function answerCard(ok) {
   C.busy = true;
   const deck = C; // за время анимации можно успеть открыть другую колоду
   const done = () => {
-    deck.q.shift(); if (!ok) { deck.missed.add(w); deck.q.splice(Math.min(4, deck.q.length), 0, w); }
+    deck.q.shift(); if (!ok) deck.missed.add(w); // отложенная карточка в эту колоду не возвращается
     deck.flipped = false; deck.busy = false;
     if (R[0] !== 'cards' || C !== deck) return;
     render();
@@ -353,7 +356,7 @@ function view() {
   if (a === 'phrases') { if (topicById(b)) sel = b; return vPhrases(topicNow()); }
   if (a === 'about') return vAbout();
   if (a === 'drill' && DRILL[b]) { const key = b + '/' + (c || ''); if (!X || X.key !== key) X = takeX(key) || makeDrill(b, c); return vDrill(); }
-  if (a === 'cards') { if (topicById(b)) sel = b; const t = SETS[b] ? (C?.t.id === b ? C.t : deckById(b)) : topicNow(); if (!C || C.t.id !== t.id || (c && C.mode !== c && !C.manual)) newCards(t, ['learn', 'rep', 'all'].includes(c) ? c : undefined); return vCards(); }
+  if (a === 'cards') { if (topicById(b)) sel = b; const t = SETS[b] ? (C?.t.id === b ? C.t : deckById(b)) : topicNow(); if (!C || C.t.id !== t.id || (c && C.mode !== c && !C.manual)) newCards(t, ['learn', 'later', 'rep', 'all'].includes(c) ? c : undefined); return vCards(); }
   if (a === 'texts') { if (topicById(b)) sel = b; const t = topicNow(); if (b === t.id && /^\d+$/.test(c) && t.texts[c]) { if (!E || E.t !== t || E.i !== +c) newText(t, +c); return vText(); } return vTexts(t); }
   if (a === 'test') { if (b === 'run' && T && !T.done) return vRun(); if (b === 'result' && T?.done) return vResult(); if (topicById(b)) sel = b; return vTest(topicNow()); }
   if (a === 'settings') return vSettings();

@@ -11,7 +11,7 @@ const footer = () => `<div class="foot-pier" aria-hidden="true">${'<i></i>'.repe
 
 /* ---------- занятия ---------- */
 function vLearn() {
-  const t = topicNow(), rep = WORDS.filter(due).length, hd = WORDS.filter(hard).length, st = S.star.length, mine = MINE.words.length, fresh = freshCount(t), day = 'day/' + (t.id === S.week?.topic ? '' : t.id), left = t.words.length - knownIn(t), tx = t.texts.filter(x => S.texts[x.id]).length, b = bestTest(t.id);
+  const t = topicNow(), rep = WORDS.filter(due).length, hd = WORDS.filter(hard).length, put = WORDS.filter(later).length, st = S.star.length, mine = MINE.words.length, fresh = freshCount(t), day = 'day/' + (t.id === S.week?.topic ? '' : t.id), left = t.words.length - knownIn(t), tx = t.texts.filter(x => S.texts[x.id]).length, b = bestTest(t.id);
   const item = (i, href, pic, name, sub) => `<li><a href="#/${href}">${tile(pic, i)}<span><b>${name}</b><small>${sub}</small></span></a></li>`;
   return band('Занятия', 'Выбери тему и то, чем хочется заняться. Фонарь зажжёт любое занятие.', { art: ['blyant', 'sekk', 'bok'] }) + `<div class="wrap learn"><div class="tools">${topicSelect('learn')}</div>
     <a class="lesson" style="${paintOf(t.i)}" href="#/drill/${day}"><span class="lesson-lamp"><svg viewBox="-40 -112 80 116" aria-hidden="true">${lantern(0, 0, litDay(dayKey()))}</svg></span><span><b>Занятие дня</b><small>${[rep ? `повторить ${nWords(dayRep(rep))}` : '', fresh ? `новых слов: ${fresh}` : '', 'предложения и формы'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</small></span>${cluster(t, 'lesson-art')}<span class="btn">${begunX(day) ? 'Продолжить' : 'Начать'}</span></a>
@@ -29,6 +29,7 @@ function vLearn() {
       ${item(6, 'drill/aloud/' + t.id, 'ropert', ...DRILL.aloud)}</ul>
     <h2>Повторение по всем темам</h2><ul class="signs">
       ${item(0, 'drill/rep', 'klokke', 'Повторение', rep ? `Пора вспомнить ${nWords(rep)}` : 'На сегодня всё повторено')}
+      ${item(8, put ? 'cards/later' : 'cards/' + t.id, 'sekk', 'Отложенные', put ? nWords(put) : 'Сюда ложатся карточки с ответом «Не знаю»')}
       ${item(5, 'drill/hard', 'fjell', 'Трудные слова', hd ? nWords(hd) : 'Пока таких нет')}
       ${item(3, st ? 'cards/star' : 'words', 'stjerne', 'Избранные', st ? nWords(st) : 'Отметь слова звёздочкой в словаре')}</ul>
     <h2>Ещё</h2><ul class="signs">
@@ -52,7 +53,7 @@ function wordRow(w) {
       <p class="muted">${POS[w.pos][0].toUpperCase() + POS[w.pos].slice(1)}, ${w.topic === 'mine' ? 'добавлено тобой' : `тема <a href="#/topics/${w.topic}">«${esc(topicById(w.topic).ru)}»</a>`}. ${stageOf(w)}.</p>
       <div class="row">${known(w) ? `<button class="btn quiet" data-act="wforget" data-v="${esc(w.id)}">Учить заново</button>` : `<button class="btn quiet" data-act="wknow" data-v="${esc(w.id)}">Уже знаю</button>`}${w.topic === 'mine' ? `<button class="btn bad" data-act="wdel" data-v="${esc(w.id)}">${W.del === w.id ? 'Точно удалить' : 'Удалить'}</button>` : ''}</div></div>` : ''}</li>`;
 }
-const WF = { all: ['Все', () => true], new: ['Новые', w => !known(w)], known: ['Знаю', known], due: ['Повторить', due], hard: ['Трудные', hard], star: ['Избранные', starred], mine: ['Мои', w => w.topic === 'mine'] };
+const WF = { all: ['Все', () => true], new: ['Новые', w => !known(w)], known: ['Знаю', known], later: ['Отложенные', later], due: ['Повторить', due], hard: ['Трудные', hard], star: ['Избранные', starred], mine: ['Мои', w => w.topic === 'mine'] };
 const latin = (s, ae = 'a') => s.normalize('NFC').toLowerCase().trim().replace(/\s+/g, ' ').replace(/å/g, 'a').replace(/ø/g, 'o').replace(/æ/g, ae);
 function findWords() {
   const q = norm(W.q), easy = /[æøå]/i.test(W.q) ? '' : latin(W.q).replace(/^(en|ei|et|a) (?=.)/, ''), rq = W.q.trim().toLowerCase().replace(/ё/g, 'е'), ru = /[а-яё]/i.test(W.q);
@@ -67,11 +68,11 @@ function findWords() {
   return list.map(w => [rank(w), w]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].base.localeCompare(b[1].base, 'nb')).map(x => x[1]);
 }
 function wordList() {
-  const l = findWords(), none = W.f === 'mine' && !MINE.words.length ? 'Своих слов пока нет. Добавь первое кнопкой выше.' : W.f === 'star' && !S.star.length ? 'Избранных пока нет. Нажми звёздочку рядом со словом.' : W.f === 'hard' ? 'Трудных слов нет. Они появятся, если слово дважды не вспомнится.' : W.f === 'due' ? 'Сегодня повторять нечего.' : W.f === 'known' ? 'Здесь появятся слова, которые ты выучишь.' : W.q ? 'Ничего не нашлось. Проверь написание или добавь слово в свои.' : 'Все слова выучены.';
+  const l = findWords(), none = W.f === 'mine' && !MINE.words.length ? 'Своих слов пока нет. Добавь первое кнопкой выше.' : W.f === 'star' && !S.star.length ? 'Избранных пока нет. Нажми звёздочку рядом со словом.' : W.f === 'hard' ? 'Трудных слов нет. Они появятся, если слово дважды не вспомнится.' : W.f === 'due' ? 'Сегодня повторять нечего.' : W.f === 'later' ? 'Отложенных слов нет. Они появятся, если нажать «Не знаю» на карточке.' : W.f === 'known' ? 'Здесь появятся слова, которые ты выучишь.' : W.q ? 'Ничего не нашлось. Проверь написание или добавь слово в свои.' : 'Все слова выучены.';
   return `<p class="count" role="status">${l.length ? nWords(l.length) : ''}</p>${l.length ? `<ul class="words dict">${l.slice(0, W.n).map(wordRow).join('')}</ul>${l.length > W.n ? `<div class="row mid"><button class="btn quiet" data-act="wmore">Показать ещё ${Math.min(60, l.length - W.n)}</button></div>` : ''}` : `<div class="finish"><p>${none}</p></div>`}`;
 }
 function vWords() {
-  const cards = { star: S.star.length, hard: WORDS.filter(hard).length, due: WORDS.filter(due).length, mine: MINE.words.length }[W.f];
+  const cards = { star: S.star.length, hard: WORDS.filter(hard).length, due: WORDS.filter(due).length, later: WORDS.filter(later).length, mine: MINE.words.length }[W.f];
   return band('Словарь', `${nWords(BASE.length)} из ${TOPICS.length} тем${MINE.words.length ? ` и ${MINE.words.length} ${MINE.words.length % 10 === 1 && MINE.words.length % 100 !== 11 ? 'своё' : 'своих'}` : ''}, с формами и примерами.`, { art: ['Æ', 'Ø', 'Å'] }) + `<div class="wrap narrow dictpage">
     <div class="find"><label class="search">${ic('find')}<input type="search" id="wq" value="${esc(W.q)}" placeholder="Норвежское или русское слово" aria-label="Поиск по словарю" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>${KEYS}</div>
     <div class="chips" role="group" aria-label="Какие слова показать">${Object.entries(WF).map(([k, v]) => `<button data-act="wf" data-v="${k}" aria-pressed="${W.f === k}">${v[0]}</button>`).join('')}</div>
@@ -168,7 +169,7 @@ function vAbout() {
   return band('О приложении', 'Название сложено из двух слов: ord, «слово», и hus, «дом».', { art: ['ordbok', 'hus'] }) + `<div class="wrap narrow about">
     <h2>Как здесь учатся</h2><p>На неделю выбирается одна тема. Каждый день понемногу: занятие дня, карточки или текст. В конце недели тест, для зачёта нужно 16 верных ответов из 20.</p>
     <h2>Уровни</h2><p>Темы разложены по четырём ступеням: A1–A2, B1, B2 и C1. <a href="#/level">Тест уровня</a> подбирает, с какой начать: чем больше верных ответов, тем труднее вопросы. Основная часть проверяет слова, грамматику и чтение, а слух и речь можно проверить отдельно. Результат приблизительный, экзамен он не заменяет. Перейти на другую ступень можно в любой день.</p>
-    <h2>Когда возвращаются слова</h2><p>Слово, которое ты вспоминаешь, приходит на повторение всё реже: через 1, 3, 7, 14, 30 и 60 дней. Если не вспомнилось, путь начинается сначала.</p><ol class="gaps" aria-label="Дни между повторениями">${GAPS.slice(1).map(g => `<li><i style="height:${14 + Math.sqrt(g) * 6}px"></i>${g}</li>`).join('')}</ol>
+    <h2>Когда возвращаются слова</h2><p>Слово, которое ты вспоминаешь, приходит на повторение всё реже: через 1, 3, 7, 14, 30 и 60 дней. Если не вспомнилось, путь начинается сначала, а карточка ложится в «Отложенные»: пройти их можно, когда захочешь.</p><ol class="gaps" aria-label="Дни между повторениями">${GAPS.slice(1).map(g => `<li><i style="height:${14 + Math.sqrt(g) * 6}px"></i>${g}</li>`).join('')}</ol>
     <h2>Откуда слова</h2><p>Все слова из норвежского букмола. Формы сверены со словарём <a href="https://ordbokene.no/" target="_blank" rel="noopener">ordbokene.no</a>. Равноправные варианты вроде «boka» и «boken» упражнения принимают оба.</p>
     <h2>Кто читает слова</h2><p>${nWords(REC.size)} прочитал Telaneo для проекта <a href="https://lingualibre.org/" target="_blank" rel="noopener">Lingua Libre</a>. Записи лежат на <a href="https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-nor" target="_blank" rel="noopener">Викискладе</a> с лицензией CC0. Остальные слова и предложения читает голос твоего устройства.</p>
     <h2>Что хранится и где</h2><p>Прогресс лежит только в этом браузере. Регистрации нет, статистика никуда не отправляется. Шрифты приходят с серверов Google. Микрофон включается только в заданиях на речь и только с твоего согласия: звук разбирает служба браузера (в Chrome это Google, в Edge Microsoft, в Safari Apple), Ordhus его не получает и не хранит. Если очистить данные браузера, прогресс пропадёт, поэтому время от времени <a href="#/settings">сохраняй его в файл</a>.</p>
