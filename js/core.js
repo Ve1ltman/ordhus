@@ -339,13 +339,25 @@ function findVoice() {
   voice = all[0]; spare = all.find(v => v.localService !== false) || null;
   document.documentElement.classList.add('has-voice');
 }
-const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+/* Слово, записанное человеком: имя файла в sound/ или пустая строка */
+const recOf = text => { const w = String(text).replace(/^(en|ei|et|å) /, ''); return REC.has(w) ? w.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e').replace(/[^a-z0-9]+/g, '-') : ''; };
+const canSay = text => !!voice || !!recOf(text);
+let player = null, take = 0;
+const hush = () => { take++; player?.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 function speak(text, rate, v) {
+  hush();
+  const rec = v ? '' : recOf(text); if (!rec) return speakVoice(text, rate, v);
+  const mine = take, back = () => { if (mine === take) { take++; speakVoice(text, rate); } }; // файл не пришёл: читает голос устройства
+  player = player || new Audio(); player.onerror = back; player.src = `sound/${rec}.mp3`;
+  player.defaultPlaybackRate = player.playbackRate = (rate || S.opt.rate) < .8 ? .75 : 1;
+  player.play()?.catch(e => { if (!['AbortError', 'NotAllowedError'].includes(e.name)) back(); });
+}
+function speakVoice(text, rate, v) {
   if (!voice) return;
   v = v || (navigator.onLine === false && spare) || voice;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = rate || S.opt.rate;
-  if (spare && v !== spare) u.onerror = e => { if (!['canceled', 'interrupted', 'not-allowed'].includes(e.error)) speak(text, rate, spare); };
+  if (spare && v !== spare) u.onerror = e => { if (!['canceled', 'interrupted', 'not-allowed'].includes(e.error)) speakVoice(text, rate, spare); };
   speechSynthesis.speak(u);
 }
 /* Всё объявлено: читаем сохранённый прогресс */

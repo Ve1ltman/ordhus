@@ -27,7 +27,7 @@ const topicNow = () => topicById(sel) || topicById(S.week?.topic) || topicsOf(le
 const topicOptions = (cur, first = () => '') => STEPS.map(s => `<optgroup label="${s.name}">${first(s)}${topicsOf(s.id).map(t => `<option value="${t.id}"${t.id === cur ? ' selected' : ''}>${esc(t.ru)}</option>`).join('')}</optgroup>`).join('');
 const go = h => { if (location.hash === '#/' + h) render(true); else location.hash = '#/' + h; };
 const say = t => { $('#live').textContent = t; };
-const sayBtn = (text, label = 'Прослушать: ' + text) => `<button class="say" data-act="say" data-v="${esc(text)}" aria-label="${esc(label)}">${ic('say')}</button>`;
+const sayBtn = (text, label = 'Прослушать: ' + text) => `<button class="say${recOf(text) ? ' rec' : ''}" data-act="say" data-v="${esc(text)}" aria-label="${esc(label)}">${ic('say')}</button>`;
 const noHtml = w => (w.art ? `<span class="art ${w.pos === 'n' ? 'g-' + w.art : ''}">${w.art}</span> ` : '') + esc(w.base);
 /* Формы с подписями: «navnet» без пояснения новичку ничего не говорит */
 const formsLine = w => { const f = formRows(w); return f.length ? `<p class="forms named" lang="nb">${f.map(x => `<span><small lang="ru">${x.name.toLowerCase()}</small>${w.pos === 'v' && x.i === 2 ? 'har ' : ''}${esc(x.a)}</span>`).join('')}</p>` : ''; };
@@ -318,7 +318,7 @@ function vSettings() {
         ? `<button class="btn quiet" data-act="remoff">Выключить уведомления Ordhus</button><p class="muted gapped">${background ? 'Уведомления включены. Если фонарь не горит, приложение напомнит о себе днём. Час выбирает браузер.' : `Уведомления включены, но придут только пока приложение открыто в фоне. Чтобы оно напоминало и закрытым, установи его в Chrome или Edge и включи уведомления заново. На iPhone выручит календарь.`}</p>`
         : `<button class="btn quiet" data-act="remon">Включить уведомления Ordhus</button>${Notification.permission === 'denied' ? '<p class="muted gapped">Браузер запретил уведомления для этого сайта. Разреши их в настройках сайта и нажми кнопку ещё раз.</p>' : '<p class="muted gapped">Приложение само напомнит, если фонарь ещё не горит.</p>'}`}</div>` : ''}</section>
     <section class="set"><h2>Перенос на другое устройство</h2><p>Прогресс хранится в этом браузере. Чтобы продолжить на телефоне или планшете, сохрани файл здесь и загрузи его там.</p><div class="row"><button class="btn quiet" data-act="export">Сохранить в файл</button><label class="btn quiet file">Загрузить из файла<input type="file" accept=".json,application/json" data-change="import"></label></div>${incoming ? `<div role="status"><p class="gapped">В файле ${inside(incoming)}.<br>Здесь сейчас ${inside(S)}.<br>Прогресс из файла заменит здешний.</p><div class="row"><button class="btn quiet" data-act="cancel">Отмена</button><button class="btn" data-act="replace">Заменить</button></div></div>` : notice ? `<p role="status" class="gapped">${notice}</p>` : ''}</section>
-    <section class="set"><h2>Озвучка</h2><p class="v-on">Норвежский голос найден. Кнопка с динамиком прочитает слово вслух.</p><div class="v-on"><h3>Скорость речи</h3>${seg('rate', String(S.opt.rate), [['0.7', 'Медленно'], ['0.9', 'Спокойно'], ['1.05', 'Обычно']], 'Скорость речи')}<h3>Читать слова без нажатия</h3>${seg('auto', S.opt.auto ? '1' : '0', [['0', 'Нет'], ['1', 'Да']], 'Читать слова без нажатия')}</div><p class="v-off">На этом устройстве нет норвежского голоса. Добавь его в настройках речи системы, и рядом со словами появится кнопка с динамиком. На компьютере проще открыть сайт в Edge: там норвежские голоса встроены.</p></section>
+    <section class="set"><h2>Озвучка</h2><p>Живой человек читает слов: ${REC.size}. Они слышны на любом устройстве.</p><p class="v-on gapped">Остальное читает норвежский голос этого устройства.</p><p class="v-off gapped">Для предложений и остальных слов нужен норвежский голос, на этом устройстве его нет. Добавь его в настройках речи системы. На компьютере проще открыть сайт в Edge: там норвежские голоса встроены.</p><div><h3>Скорость речи</h3>${seg('rate', String(S.opt.rate), [['0.7', 'Медленно'], ['0.9', 'Спокойно'], ['1.05', 'Обычно']], 'Скорость речи')}<h3>Читать слова без нажатия</h3>${seg('auto', S.opt.auto ? '1' : '0', [['0', 'Нет'], ['1', 'Да']], 'Читать слова без нажатия')}</div></section>
     <section class="set"><h2>На экран устройства</h2><p>${matchMedia('(display-mode: standalone)').matches ? 'Приложение установлено и работает без интернета.' : installer ? 'Приложение можно поставить рядом с другими. Оно откроется в своём окне и будет работать без интернета.' : 'В меню браузера выбери «Установить» или «Добавить на главный экран». В Safari это кнопка «Поделиться», затем «На экран „Домой“».'}</p>${installer ? '<button class="btn quiet" data-act="install">Установить</button>' : ''}</section>
     ${vDevice()}
     <section class="set"><h2>Начать заново</h2><p>Удалит выученные и свои слова, тексты, результаты тестов и всё, что появилось на пристани. Отменить это нельзя.</p>${resetArmed ? '<div class="row"><button class="btn quiet" data-act="cancel">Отмена</button><button class="btn bad" data-act="reset">Точно удалить весь прогресс</button></div>' : '<button class="btn bad" data-act="arm">Удалить прогресс</button>'}</section></div>`;
@@ -442,7 +442,7 @@ const ACT = {
   size(v) { S.opt.size = v; save(); applyTheme(); render(); },
   goal(v) { S.opt.goal = +v; const d = S.days[dayKey()]; if (d && !litDay(dayKey())) setGoal(d); save(); render(); },
   decksize(v) { S.opt.deck = +v; save(); render(); },
-  rate(v) { S.opt.rate = +v; save(); render(); speak('Hei! Hvordan går det?'); },
+  rate(v) { S.opt.rate = +v; save(); render(); speak(voice ? 'Hei! Hvordan går det?' : 'telefonnummer'); },
   auto(v) { S.opt.auto = v === '1'; save(); render(); },
   demoflip() { D.flip = !D.flip; render(); }, demopick(v) { D.ans = v; render(); },
   async install() { const p = installer; installer = null; await p?.prompt(); render(); },
@@ -539,7 +539,15 @@ if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschang
 const wake = () => { if (document.visibilityState === 'visible' && drawnDay !== dayKey() && calm()) render(); };
 document.addEventListener('visibilitychange', wake); addEventListener('focus', wake);
 applyTheme(); route('first'); tellWorker();
-setInterval(() => { checkTime(); wake(); }, 60000);
+/* Записи слов открытой темы скачиваются заранее, чтобы звучали и без интернета */
+let soundsOf = '';
+async function keepSounds() {
+  const t = topicNow(); if (soundsOf === t.id || navigator.onLine === false || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return;
+  soundsOf = t.id;
+  for (const w of t.words) { const f = recOf(w.no); if (f) try { await fetch(`sound/${f}.mp3`); } catch { soundsOf = ''; return; } }
+}
+setTimeout(keepSounds, 5000);
+setInterval(() => { checkTime(); wake(); keepSounds(); }, 60000);
 
 /* ---------- обновление сайта ----------
    sw.js скачивает новую версию целиком и ждёт. Включаем её при открытии или когда к приложению вернулись, но не посреди занятия */

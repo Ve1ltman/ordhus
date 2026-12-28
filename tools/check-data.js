@@ -63,5 +63,7 @@ for (const l in SIZE) {
   p.gap.forEach(q => { place++; if (q.length !== 5 || !q[0].includes('___') || q[2].length !== 3 || new Set([q[1], ...q[2]]).size !== 4 || !q[3] || !GR.some(g => g.id === q[4])) err('вопрос уровня', l, q[0]); });
   p.read.forEach(q => { place++; if (q.length !== 4 || q[3].length !== 3 || new Set([q[2], ...q[3]]).size !== 4 || /[а-яё]/i.test(q[0]) || !/[а-яё]/i.test(q[1])) err('чтение', l, q[1]); });
 }
-console.log({ phrases, place, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
+const RC = (0, eval)(more('sounds.js') + ';REC');
+for (const w of RC) { const f = w.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e').replace(/[^a-z0-9]+/g, '-'); if (!fs.existsSync(path.join(__dirname, '../sound', f + '.mp3'))) err('нет записи', w); }
+console.log({ sounds: RC.size, phrases, place, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
 process.exit(bad ? 1 : 0);

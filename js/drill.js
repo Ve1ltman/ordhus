@@ -74,7 +74,7 @@ function makeDrill(kind, id) {
   if (kind === 'art') d.items = some(pool.filter(w => w.pos === 'n'), 12).map(w => Q.art(w));
   if (kind === 'form') d.items = some(pool.filter(w => formRows(w).length), 10).map(w => Q.form(w));
   if (kind === 'build') d.items = some([...sentencesOf(pool), ...(t ? phrasesOf(t.id) : [])], 8).map(s => Q.build(s));
-  if (kind === 'listen') d.items = voice ? some(pool, 10).map(w => Q.listen(w)) : [];
+  if (kind === 'listen') d.items = some(pool.filter(w => canSay(w.no)), 10).map(w => Q.listen(w));
   if (kind === 'pairs') { const ws = shuffle(pool), groups = [[], [], []]; for (const w of ws) { const g = groups.find(x => x.length < 5 && !x.some(y => parts(y).some(p => parts(w).includes(p)) || y.no === w.no)); if (g) g.push(w); } d.items = groups.filter(g => g.length === 5).map(Q.pairs); }
   if (kind === 'phr') { const p = PHRASES[t ? t.id : topicNow().id]; d.items = shuffle(p).slice(0, 8).map(x => buildable(x.no) ? Q.build(x) : Q.say(x)); d.back = 'phrases/' + (t ? t.id : topicNow().id); }
   if (kind === 'rule') { const g = GRAMMAR.find(x => x.id === id); if (g) { d.items = g.quiz.map(q => Q.quiz(q)); d.sub = g.title; d.back = 'grammar/' + id; } }
@@ -83,7 +83,7 @@ function makeDrill(kind, id) {
   return { ...d, key: kind + '/' + (id || ''), i: 0, right: 0, bad: [], count: d.items.filter(x => x.k !== 'intro' && x.k !== 'ready').length, was: litDay(dayKey()), done: false };
 }
 
-const EMPTY = { rep: 'Сегодня повторять нечего. Слова вернутся, когда придёт их срок.', hard: 'Трудных слов пока нет. Сюда попадают слова, которые не вспомнились дважды.', listen: 'На этом устройстве нет норвежского голоса. Добавь его в настройках речи системы и открой приложение заново.', rule: 'Такого правила в справочнике нет.' };
+const EMPTY = { rep: 'Сегодня повторять нечего. Слова вернутся, когда придёт их срок.', hard: 'Трудных слов пока нет. Сюда попадают слова, которые не вспомнились дважды.', listen: 'Для этих слов нет записи, а норвежского голоса на этом устройстве нет. Добавь его в настройках речи системы и открой приложение заново.', rule: 'Такого правила в справочнике нет.' };
 const again = it => { const o = { re: true }; return it.k === 'build' ? Q.build({ no: it.no, ru: it.ru, w: it.w, topic: it.topic }, o) : it.k === 'quiz' ? Q.quiz([it.q, it.a, it.opts.filter(x => x !== it.a), it.note], o) : it.k === 'say' ? Q.say(it.p, o) : it.k === 'form' ? Q.form(it.w, { ...o, r: it.r }) : it.k === 'speak' ? Q.speak(it, it.mode, it.lvl, o) : Q[it.k](it.w, { ...o, soft: it.soft }); };
 
 /* Ответ принят: считаем, запоминаем, показываем разбор */

@@ -1,28 +1,37 @@
 /* Офлайн-режим и уведомления.
    Каждая версия хранится целиком в своём кэше, поэтому старые и новые файлы не смешиваются.
    VERSION ставит node tools/stamp.js, его надо запускать перед публикацией */
-const VERSION = '367a2d653e';
+const VERSION = '78f70178b5';
 importScripts('js/remind.js');
-const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts';
+const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts', SOUNDS = 'ordhus-lyd-1';
 const LOCAL = location.hostname === 'localhost'; // при разработке сначала сервер, чтобы правки были видны сразу
-const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/art.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/level.js', 'js/oral.js', 'js/device.js', 'js/more/phrases.js', 'js/more/phrases2.js', 'js/more/grammar.js', 'js/more/grammar2.js', 'js/more/variants.js', 'js/more/orders.js', 'js/more/place.js', 'js/more/ear.js', 'js/more/close.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
+const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/art.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/level.js', 'js/oral.js', 'js/device.js', 'js/more/phrases.js', 'js/more/phrases2.js', 'js/more/grammar.js', 'js/more/grammar2.js', 'js/more/variants.js', 'js/more/orders.js', 'js/more/sounds.js', 'js/more/place.js', 'js/more/ear.js', 'js/more/close.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
   ...['01-hilsen', '02-familie', '03-hus', '04-mat', '05-skole', '06-jobb', '07-fritid', '08-by', '09-butikk', '10-helse', '11-natur', '12-verden', '13-b1', '14-b2', '15-c1'].map(f => `js/data/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
   const r = await fetch(`${f}?v=${VERSION}`, { cache: 'reload' });
   if (!r.ok) throw new Error(f + ' ' + r.status); // не скачалось всё: остаётся прежняя версия
   await c.put(f, r);
 })))));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ordhus-') && x !== CACHE && x !== FONTS).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ordhus-') && x !== CACHE && x !== FONTS && x !== SOUNDS).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
-  e.respondWith(url.origin === location.origin ? ownFile(req, url) : font(req, url));
+  e.respondWith(url.origin !== location.origin ? font(req, url) : /\/sound\/[\w-]+\.mp3$/.test(url.pathname) ? sound(req, url) : ownFile(req, url));
 });
 async function ownFile(req, url) {
   const home = req.mode === 'navigate' && url.pathname.replace(/index\.html$/, '') === new URL(self.registration.scope).pathname;
   const copy = await (await caches.open(CACHE)).match(home ? 'index.html' : req, { ignoreSearch: true });
   if (copy && !LOCAL) return copy;
   return fetch(req).catch(() => copy || Response.error());
+}
+/* Запись слова сохраняется при первом прослушивании. Плеер просит кусок файла (Range), Safari без ответа 206 молчит */
+async function sound(req, url) {
+  const c = await caches.open(SOUNDS), key = url.origin + url.pathname; let r = await c.match(key);
+  if (!r) { r = await fetch(key); if (r.status !== 200) return r; await c.put(key, r.clone()).catch(() => {}); }
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || ''); if (!m) return r;
+  const b = await r.arrayBuffer(), from = +m[1], to = Math.min(m[2] ? +m[2] : Infinity, b.byteLength - 1);
+  if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${b.byteLength}` } });
+  return new Response(b.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${from}-${to}/${b.byteLength}`, 'Content-Length': to - from + 1 } });
 }
 async function font(req, url) {
   if (!/(^|\.)(googleapis|gstatic)\.com$/.test(url.hostname)) return fetch(req);
