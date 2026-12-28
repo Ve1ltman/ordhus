@@ -149,7 +149,7 @@ function near1(a, b) {
 }
 
 /* Задание на слух, которое сейчас нечем прочитать: голос пропал или нет сети */
-const isDeaf = it => !!it && !it.done && ((it.k === 'listen' && !canSay(it.w.no)) || (it.k === 'ear' && !voice));
+const isDeaf = it => !!it && !it.done && ((it.k === 'listen' && !canSay(it.w.no)) || (it.k === 'ear' && !canSay(it.text)));
 function vDrill() {
   const head = `<div class="xhead"><a class="xclose" href="#/${X.back}" aria-label="Закончить и выйти">${ic('no')}</a>`;
   if (!X.items.length) return `<div class="wrap narrow drill">${head}</div><div class="finish plain"><h1>${X.title}</h1><p>${EMPTY[X.kind] || 'Для этого упражнения пока мало слов.'}</p><div class="row mid"><a class="btn" href="#/${X.back}">${X.back === 'level' ? 'К уровням' : X.back ? 'К занятиям' : 'На пристань'}</a></div></div></div>`;
@@ -190,7 +190,7 @@ function vDrill() {
     note = `<div class="verdict ${it.ok ? 'yes' : it.k === 'pairs' ? 'part' : 'nope'}" role="status">${ic(it.ok || it.k === 'pairs' ? 'ok' : 'no')}<div><p><b>${it.ok ? 'Верно' : almost ? 'Почти, ошибка в одной букве' : it.k === 'pairs' ? 'Все пары найдены, но не сразу' : it.ans == null ? 'Запомни' : 'Неверно'}</b>${it.ok || it.k === 'pairs' ? (other ? '. ' + other : '') : `<span class="was">Правильно: <b${it.k === 'mean' || it.k === 'say' ? '' : ' lang="nb"'}>${esc(right)}</b></span>`}</p>${more ? `<p class="why">${more}</p>` : ''}</div>${noOf(it) ? sayBtn(noOf(it)) : ''}</div>`;
   }
   const deaf = isDeaf(it);
-  if (deaf) { ask = 'Звука пока нет'; body = `<p class="lede">${it.k === 'ear' ? 'На этом устройстве не нашёлся норвежский голос, а без него слух не проверить. Ответы сохранены, проверку можно продолжить позже.' : online() ? 'Норвежский голос на этом устройстве пропал, а записи этого слова нет.' : 'Без интернета это слово не прозвучит.'}</p>`; }
+  if (deaf) { ask = 'Звука пока нет'; body = `<p class="lede">${it.k === 'ear' ? voice ? 'Без интернета голос не прочитает фразу. Ответы сохранены, проверку можно продолжить позже.' : 'На этом устройстве не нашёлся норвежский голос, а без него слух не проверить. Ответы сохранены, проверку можно продолжить позже.' : online() ? 'Норвежский голос на этом устройстве пропал, а записи этого слова нет.' : 'Без интернета это слово не прозвучит.'}</p>`; }
   const typed = it.k === 'write' || it.k === 'form', full = it.k === 'build' && it.put.length === it.bank.length;
   const foot = deaf ? (it.k === 'ear' ? '<a class="btn" href="#/level">К уровням</a>' : '<button class="btn" data-act="xdrop">Пропустить слово</button>') : it.k === 'intro' ? '<button class="btn quiet" data-act="xknow">Уже знаю</button><button class="btn" data-act="xnext">Понятно</button>' : it.done ? `<button class="btn" data-act="xnext">${X.i === X.items.length - 1 ? 'Закончить' : 'Дальше'}</button>`
     : oral ? oral.foot : it.k === 'pairs' ? '' : `<button class="btn quiet" data-act="xskip">Не знаю</button>${typed || it.k === 'build' ? `<button class="btn" data-act="xcheck"${typed ? (it.ans?.trim() ? '' : ' disabled') : full ? '' : ' disabled'}>Проверить</button>` : ''}`;

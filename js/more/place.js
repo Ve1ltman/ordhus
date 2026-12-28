@@ -29,7 +29,7 @@ const PLACE = {
     ['Jeg sparer penger ___ kjøpe hus.', 'for å', ['å', 'til', 'for at'], 'Цель: for å', 'infinitiv'],
     ['Vi gleder ___ til ferien.', 'oss', ['seg', 'vi', 'vår'], 'Vi … oss', 'refleksiv'],
     ['Lyset er på. Kan du slå ___?', 'det av', ['av det', 'av den', 'den av'], 'Местоимение перед частицей: slå det av', 'partikkel'],
-    ['Da vi kom fram, ___ butikken allerede stengt.', 'hadde', ['har', 'ble', 'er'], 'Раньше другого события в прошлом: hadde stengt', 'hadde'],
+    ['Da vi kom fram, ___ butikken allerede stengt.', 'hadde', ['har', 'blir', 'er'], 'Раньше другого события в прошлом: hadde stengt', 'hadde'],
     ['Hun sa at hun ___ ringe neste dag.', 'skulle', ['har', 'skulle å', 'ble'], 'В пересказе прошлого skal становится skulle', 'hadde'],
     ['Selv om det ___, gikk vi ut.', 'regnet', ['regne', 'har å regne', 'regnende'], 'Selv om вводит придаточное с личной формой', 'leddsetning'],
     ['Mannen ___ bor ved siden av, er pilot.', 'som', ['hvem', 'at', 'han'], 'Который: som', 'leddsetning'],

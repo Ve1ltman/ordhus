@@ -71,7 +71,7 @@ function endSpeak(it, ok) {
   save(); render(); say(ok ? 'Засчитано' : 'Не совпало'); $('[data-act=xnext]')?.focus({ preventScroll: true });
 }
 /* Что прозвучит, когда задание открылось */
-const cue = it => !voice ? 0 : it.k === 'ear' ? speak(it.text, RATE[it.lvl]) : it.k === 'speak' && it.mode === 'echo' ? speak(it.no, RATE[it.lvl]) : 0;
+const cue = it => { const s = it.k === 'ear' ? it.text : it.k === 'speak' && it.mode === 'echo' ? it.no : ''; if (s && voice && canSay(s)) speak(s, RATE[it.lvl]); };
 
 /* ---------- экраны ---------- */
 const ORAL_VIEW = {
@@ -82,7 +82,7 @@ const ORAL_VIEW = {
   },
   ear(it, opts) { return { ask: esc(it.q), body: `<div class="hear">${it.plays < 2 ? `<button class="btn quiet" data-act="oplay">${ic('say')} Прослушать ещё раз</button>` : '<p class="muted">Больше прослушать нельзя.</p>'}</div>${opts()}`, foot: '<button class="btn quiet" data-act="xskip">Не знаю</button>' }; },
   speak(it) {
-    if (!voice && it.mode === 'echo') it = { ...it, mode: 'read' }; // повторять не за кем
+    if (!it.done && !(voice && canSay(it.no)) && it.mode === 'echo') it = { ...it, mode: 'read' }; // повторять не за кем
     const show = it.mode === 'read' || it.open || it.done, on = !!rec, self = X.mic !== 'rec';
     const body = `${show ? `<p class="sentence" lang="nb">${esc(it.no)}</p>` : '<p class="sentence blankline">Текст появится после ответа</p>'}${it.done || X.kind === 'aloud' || it.open ? `<p class="muted">${esc(it.ru)}</p>` : ''}
       ${it.done ? '' : `<div class="hear">${(it.mode === 'echo' || it.open) && voice ? `<button class="btn quiet" data-act="oplay"${on ? ' disabled' : ''}>${ic('say')} Прослушать</button>` : ''}${self ? '' : `<button class="btn mic${on ? ' on' : ''}" data-act="omic" aria-pressed="${on}">${ic('mic')} ${on ? 'Слушаю, говори' : 'Говорить'}</button>`}</div>${it.msg ? `<p class="heard" role="status">${esc(it.msg)}</p>` : ''}${self ? `<p class="muted">${!voice ? (it.open ? 'Получилось прочитать без запинок?' : 'Прочитай вслух, потом оцени себя.') : it.open ? 'Похоже получилось?' : 'Скажи вслух, потом сравни с образцом.'}</p>` : ''}`}`;

@@ -128,7 +128,7 @@ function newCards(t, mode) {
   const pick = { learn: t.words.filter(w => !known(w)), rep: t.words.filter(due), all: t.words };
   mode ||= t.set ? (t.id === 'due' ? 'rep' : 'all') : pick.learn.length ? 'learn' : pick.rep.length ? 'rep' : 'all';
   const q = shuffle(pick[mode]).slice(0, S.opt.deck || undefined);
-  C = { t, mode, q, more: pick[mode].length - q.length, total: q.length, missed: new Set(), hist: [], flipped: false };
+  C = { t, mode, q, all: q.slice(), more: pick[mode].length - q.length, total: q.length, missed: new Set(), hist: [], flipped: false };
 }
 const UNDO = '<button class="link" data-act="undo">Вернуть прошлую карточку</button>';
 const answerBtns = () => C.reveal ? '<button class="btn" data-act="know" data-v="0">Дальше</button>' : `<button class="btn bad" data-act="know" data-v="0">${ic('no')}Не знаю</button><button class="btn good" data-act="know" data-v="1">${ic('ok')}Знаю</button>`;
@@ -139,17 +139,20 @@ function cardFaces(w) {
   return `<div class="face front"${C.flipped ? ' inert' : ''}>${fwd ? ghost : ''}<span class="pos">${POS[w.pos]}</span>${starBtn(w, fwd ? w.no : w.ru)}<button class="flip" data-act="flip" aria-label="Перевернуть карточку"></button>${fwd ? no + sayBtn(w.no) : pic + ru}<span class="hint">Нажми, чтобы увидеть перевод</span></div>
       <div class="face back"${C.flipped ? '' : ' inert'}><span class="pos">${POS[w.pos]}</span>${starBtn(w)}<button class="flip" data-act="flip" aria-label="Перевернуть обратно"></button>${pic}${fwd ? ru + `<p class="small" lang="nb">${noHtml(w)}</p>` : no + `<p class="small">${esc(w.ru)}</p>` + sayBtn(w.no)}${det}</div>`;
 }
+/* В большой колоде меряем только самые длинные карточки, иначе на слабом телефоне заметна задержка */
+const tallest = q => q.length <= 60 ? q : q.map(w => [(w.ex + w.exRu + w.ru + w.no).length + (picOf(w) ? 40 : 0) + formsLine(w).length / 4, w]).sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]);
 /* Высота одна на всю колоду, по самой высокой карточке: кнопки ответа остаются под пальцем */
 function fitCards() {
   const deck = $('.deck'); if (!deck || !C?.q.length) return;
-  const key = [innerWidth, innerHeight, S.opt.dir, getComputedStyle(document.documentElement).fontSize, document.fonts?.status].join();
+  const key = [innerWidth, innerHeight, S.opt.dir, getComputedStyle(document.documentElement).fontSize, document.fonts?.status, !!voice].join();
   if (C.hKey !== key) {
-    const m = document.createElement('div'); m.className = 'card measure'; m.inert = true; m.innerHTML = C.q.slice(0, 80).map(cardFaces).join('');
+    const m = document.createElement('div'); m.className = 'card measure'; m.inert = true; m.innerHTML = tallest(C.all).map(cardFaces).join('');
     deck.append(m); C.h = Math.ceil(m.offsetHeight); C.hKey = key; m.remove();
   }
   deck.style.setProperty('--h', C.h + 'px');
 }
 document.fonts?.ready.then(() => fitCards()); addEventListener('resize', () => fitCards());
+if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => fitCards()); // с голосом на карточке больше кнопок, и она выше
 function vCards() {
   const t = C.t, w = C.q[0], n = C.total - C.q.length, rep = t.words.filter(due).length, un = t.words.filter(x => !known(x)).length;
   let body;
@@ -563,7 +566,7 @@ async function keepSounds() {
 let soundsAt = 0;
 const soonSounds = () => { clearTimeout(soundsAt); soundsAt = setTimeout(keepSounds, 2500); };
 soonSounds(); addEventListener('online', soonSounds);
-if ('caches' in window) caches.open('ordhus-lyd-2').then(c => c.keys()).then(k => { k.forEach(r => haveSounds.add(r.url.split('/').pop().replace('.mp3', ''))); if (!online()) soundsBack(); }).catch(() => {});
+if ('caches' in window) caches.open('ordhus-lyd-3').then(c => c.keys()).then(k => { k.forEach(r => haveSounds.add(r.url.split('/').pop().replace('.mp3', ''))); if (!online()) soundsBack(); }).catch(() => {});
 setInterval(() => { checkTime(); wake(); soonSounds(); }, 60000);
 
 /* ---------- обновление сайта ----------

@@ -13,7 +13,7 @@ GRAMMAR.push(
 | Он говорит | Jeg skal komme. |
 | Мы пересказываем | Han sa at han skulle komme. |
 ! По-русски мы говорим «он сказал, что болен» в настоящем времени. По-норвежски нужно прошедшее: *Han sa at han var syk.*`, quiz: [
-['Da jeg kom hjem, ___ de allerede spist.', 'hadde', ['har', 'er', 'ble'], 'Поели раньше, чем я пришёл: hadde spist'],
+['Da jeg kom hjem, ___ de allerede spist.', 'hadde', ['har', 'er', 'blir'], 'Поели раньше, чем я пришёл: hadde spist'],
 ['Hun sa at hun ___ trøtt.', 'var', ['vært', 'være', 'har'], 'После sa время сдвигается: var'],
 ['Vi kunne ikke betale fordi vi hadde ___ lommeboka.', 'glemt', ['glemte', 'glemmer', 'glemme'], 'После hadde та же форма, что после har'],
 ['Han lovet at han ___ ringe.', 'skulle', ['skulle å', 'har', 'skullet'], 'Skal в пересказе прошлого становится skulle']] },
@@ -58,7 +58,7 @@ GRAMMAR.push(
 ['Det er mørkt. Kan du slå ___ lyset?', 'på', ['opp', 'med', 'til'], 'Slå på: включить'],
 ['Ikke gi ___! Du er snart i mål.', 'opp', ['av', 'ut', 'på'], 'Gi opp: сдаться'],
 ['Radioen er for høy. Slå ___, er du snill.', 'den av', ['av den', 'av det', 'av denne'], 'Местоимение перед частицей: slå den av'],
-['Det blir kaldt på turen. Husk å ta ___ varme klær.', 'med', ['av', 'ut', 'til'], 'Ta med: взять с собой']] },
+['Det blir kaldt på turen. Husk å ta ___ varme klær.', 'med', ['av', 'fra', 'til'], 'Ta med: взять с собой']] },
 { id: 'infinitiv', lvl: 'b1', group: 'Глаголы', title: 'Å, for å или ничего', about: 'Что стоит перед инфинитивом', body: `
 | После чего | Что нужно | Пример |
 | kan, må, vil, skal, bør | без å | Jeg må gå. |
@@ -181,7 +181,7 @@ GRAMMAR.push(
 *Nok* успокаивает: говорящий почти уверен. *Vel* просит подтвердить.
 ! С ударением эти слова значат другое: *Jeg har nok* это «мне хватает», а *Jo!* это ответ на вопрос с отрицанием.`, quiz: [
 ['Ikke bekymre deg. Det går ___ bra.', 'nok', ['aldri', 'jo ikke', 'vel ikke'], 'Успокаиваем: nok'],
-['Du har ___ ikke glemt nøkkelen?', 'vel', ['visst nok', 'jo', 'da nok'], 'Просим подтвердить: vel'],
+['Du har ___ ikke glemt nøkkelen?', 'vel', ['visst nok', 'jo da', 'da nok'], 'Просим подтвердить: vel'],
 ['Han er ___ syk, sier de på jobben.', 'visst', ['vel ikke', 'da', 'jo da'], 'Знаем с чужих слов: visst'],
 ['Vi kan ikke gå inn. Det er ___ stengt på søndager, det vet du.', 'jo', ['vel', 'visst', 'nok ikke'], 'Собеседник и сам это знает: jo']] },
 { id: 'formell', lvl: 'c1', group: 'Стиль', title: 'Книжный и разговорный', about: 'Одна мысль в письме и в речи', body: `
