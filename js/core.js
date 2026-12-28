@@ -329,17 +329,23 @@ function isRight(q, a) {
 }
 
 /* ---------- озвучка (если в системе есть норвежский голос) ---------- */
-let voice = null;
+let voice = null, spare = null; // spare: голос с самого устройства, на случай без интернета
+/* Лучше всего звучат естественные голоса Edge, но им нужен интернет. Нюношк берём, только когда нет букмола. */
+const voiceRank = v => (/^nn/i.test(v.lang) ? 0 : 8) + (/natural|premium|enhanced/i.test(v.name) ? 4 : 0) + (/pernille|nora/i.test(v.name) ? 1 : 0);
 function findVoice() {
   if (!('speechSynthesis' in window)) return;
-  const v = speechSynthesis.getVoices().find(x => /^(nb|no|nn)([-_]|$)/i.test(x.lang));
-  if (v && !voice) { voice = v; document.documentElement.classList.add('has-voice'); }
+  const all = speechSynthesis.getVoices().filter(x => /^(nb|no|nn)([-_]|$)/i.test(x.lang)).sort((a, b) => voiceRank(b) - voiceRank(a));
+  if (!all.length) return;
+  voice = all[0]; spare = all.find(v => v.localService !== false) || null;
+  document.documentElement.classList.add('has-voice');
 }
 const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
-function speak(text, rate) {
+function speak(text, rate, v) {
   if (!voice) return;
+  v = v || (navigator.onLine === false && spare) || voice;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = rate || S.opt.rate;
+  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = rate || S.opt.rate;
+  if (spare && v !== spare) u.onerror = e => { if (!['canceled', 'interrupted', 'not-allowed'].includes(e.error)) speak(text, rate, spare); };
   speechSynthesis.speak(u);
 }
 /* Всё объявлено: читаем сохранённый прогресс */
