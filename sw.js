@@ -1,9 +1,9 @@
 /* Офлайн-режим и уведомления.
    Каждая версия хранится целиком в своём кэше, поэтому старые и новые файлы не смешиваются.
    VERSION ставит node tools/stamp.js, его надо запускать перед публикацией */
-const VERSION = '78f70178b5';
+const VERSION = '5eaf9e24ac';
 importScripts('js/remind.js');
-const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts', SOUNDS = 'ordhus-lyd-1';
+const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts', SOUNDS = 'ordhus-lyd-2';
 const LOCAL = location.hostname === 'localhost'; // при разработке сначала сервер, чтобы правки были видны сразу
 const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/art.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/level.js', 'js/oral.js', 'js/device.js', 'js/more/phrases.js', 'js/more/phrases2.js', 'js/more/grammar.js', 'js/more/grammar2.js', 'js/more/variants.js', 'js/more/orders.js', 'js/more/sounds.js', 'js/more/place.js', 'js/more/ear.js', 'js/more/close.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
   ...['01-hilsen', '02-familie', '03-hus', '04-mat', '05-skole', '06-jobb', '07-fritid', '08-by', '09-butikk', '10-helse', '11-natur', '12-verden', '13-b1', '14-b2', '15-c1'].map(f => `js/data/${f}.js`)];
@@ -26,8 +26,9 @@ async function ownFile(req, url) {
 }
 /* Запись слова сохраняется при первом прослушивании. Плеер просит кусок файла (Range), Safari без ответа 206 молчит */
 async function sound(req, url) {
-  const c = await caches.open(SOUNDS), key = url.origin + url.pathname; let r = await c.match(key);
-  if (!r) { r = await fetch(key); if (r.status !== 200) return r; await c.put(key, r.clone()).catch(() => {}); }
+  const key = url.origin + url.pathname, good = r => r?.status === 200 && /^audio\//.test(r.headers.get('content-type') || ''); // вход в чужой Wi-Fi отвечает страницей
+  const c = await caches.open(SOUNDS).catch(() => null); let r = await c?.match(key).catch(() => null);
+  if (!good(r)) { r = await fetch(key); if (!good(r)) return r.ok ? new Response(null, { status: 502 }) : r; await c?.put(key, r.clone()).catch(() => {}); }
   const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || ''); if (!m) return r;
   const b = await r.arrayBuffer(), from = +m[1], to = Math.min(m[2] ? +m[2] : Infinity, b.byteLength - 1);
   if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${b.byteLength}` } });

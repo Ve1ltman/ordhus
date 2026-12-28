@@ -65,7 +65,7 @@ const PLACE = {
   c1: { gap: [
     ['Det var hun ___ tok ordet først.', 'som', ['der', 'hvem', 'at'], 'Выделено подлежащее: det var … som', 'utbrytning'],
     ['Slike uttrykk lar seg sjelden ___ ordrett.', 'oversette', ['oversettes', 'oversatt', 'å oversette'], 'La seg + инфинитив без å', 'laseg'],
-    ['Han fikk endelig ___ avhandlingen.', 'levert', ['levere', 'leverte', 'å levere'], 'Få + форма как после har: довёл до конца', 'laseg'],
+    ['Han fikk endelig ___ avhandlingen.', 'levert', ['leverende', 'leverte', 'å levere'], 'Få + форма как после har: довёл до конца', 'laseg'],
     ['___ markedet falle, vil mange tape penger.', 'Skulle', ['Hvis', 'Dersom', 'Om'], 'Условие без hvis: Skulle … falle', 'betingelse'],
     ['Rapporten tar ikke høyde ___ usikkerheten.', 'for', ['til', 'på', 'av'], 'Ta høyde for: учитывать', 'formell'],
     ['Hun har ord på ___ for å være streng.', 'seg', ['henne', 'sin', 'selv'], 'Ha ord på seg for: иметь репутацию', 'refleksiv'],

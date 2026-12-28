@@ -132,6 +132,24 @@ function newCards(t, mode) {
 }
 const UNDO = '<button class="link" data-act="undo">Вернуть прошлую карточку</button>';
 const answerBtns = () => C.reveal ? '<button class="btn" data-act="know" data-v="0">Дальше</button>' : `<button class="btn bad" data-act="know" data-v="0">${ic('no')}Не знаю</button><button class="btn good" data-act="know" data-v="1">${ic('ok')}Знаю</button>`;
+const BACK = '<button class="link undo" data-act="undo" aria-label="Вернуть прошлую карточку">Вернуть</button>'; // в шапке: под кнопками ответа по ней попадали случайно
+function cardFaces(w) {
+  const no = `<p class="big" lang="nb">${noHtml(w)}</p>`, ru = `<p class="big ru">${esc(w.ru)}</p>`, a = picOf(w), pic = a ? art(a, 'cardpic') : '', ghost = `<span class="ghost" lang="nb" aria-hidden="true">${esc(letterOf(w))}</span>`, fwd = S.opt.dir === 'no';
+  const det = `${formsLine(w)}${w.ex ? `<div class="ex"><p lang="nb">${esc(w.ex)} ${sayBtn(w.ex, 'Прослушать пример')}</p><p>${esc(w.exRu)}</p></div>` : ''}`;
+  return `<div class="face front"${C.flipped ? ' inert' : ''}>${fwd ? ghost : ''}<span class="pos">${POS[w.pos]}</span>${starBtn(w, fwd ? w.no : w.ru)}<button class="flip" data-act="flip" aria-label="Перевернуть карточку"></button>${fwd ? no + sayBtn(w.no) : pic + ru}<span class="hint">Нажми, чтобы увидеть перевод</span></div>
+      <div class="face back"${C.flipped ? '' : ' inert'}><span class="pos">${POS[w.pos]}</span>${starBtn(w)}<button class="flip" data-act="flip" aria-label="Перевернуть обратно"></button>${pic}${fwd ? ru + `<p class="small" lang="nb">${noHtml(w)}</p>` : no + `<p class="small">${esc(w.ru)}</p>` + sayBtn(w.no)}${det}</div>`;
+}
+/* Высота одна на всю колоду, по самой высокой карточке: кнопки ответа остаются под пальцем */
+function fitCards() {
+  const deck = $('.deck'); if (!deck || !C?.q.length) return;
+  const key = [innerWidth, innerHeight, S.opt.dir, getComputedStyle(document.documentElement).fontSize, document.fonts?.status].join();
+  if (C.hKey !== key) {
+    const m = document.createElement('div'); m.className = 'card measure'; m.inert = true; m.innerHTML = C.q.slice(0, 80).map(cardFaces).join('');
+    deck.append(m); C.h = Math.ceil(m.offsetHeight); C.hKey = key; m.remove();
+  }
+  deck.style.setProperty('--h', C.h + 'px');
+}
+document.fonts?.ready.then(() => fitCards()); addEventListener('resize', () => fitCards());
 function vCards() {
   const t = C.t, w = C.q[0], n = C.total - C.q.length, rep = t.words.filter(due).length, un = t.words.filter(x => !known(x)).length;
   let body;
@@ -142,16 +160,12 @@ function vCards() {
       : !t.words.length ? `<div class="finish plain"><h2>${esc(t.ru)}: пока пусто</h2><p>${{ due: 'На сегодня всё повторено.', hard: 'Сюда попадают слова, которые не вспомнились дважды.', star: 'Отметь слова звёздочкой в словаре, и они соберутся здесь.', mine: 'Добавь свои слова в словаре, и они появятся здесь.' }[t.id] || ''}</p><div class="row mid"><a class="btn" href="#/words">Открыть словарь</a></div></div>`
       : `<div class="finish${C.mode === 'learn' ? '' : ' plain'}"><h2>${C.mode === 'learn' ? 'Все слова темы выучены' : 'Сегодня повторять нечего'}</h2><p>${C.mode === 'learn' ? 'Можно пройти всю колоду ещё раз или взять другую тему.' : 'Слова вернутся сюда, когда придёт срок повторения.'}</p><div class="row mid"><button class="btn" data-act="deck" data-v="all">Пройти все слова</button></div></div>`;
   } else {
-    const no = `<p class="big" lang="nb">${noHtml(w)}</p>`, ru = `<p class="big ru">${esc(w.ru)}</p>`, a = picOf(w), pic = a ? art(a, 'cardpic') : '', ghost = `<span class="ghost" lang="nb" aria-hidden="true">${esc(letterOf(w))}</span>`;
-    const det = `${formsLine(w)}${w.ex ? `<div class="ex"><p lang="nb">${esc(w.ex)} ${sayBtn(w.ex, 'Прослушать пример')}</p><p>${esc(w.exRu)}</p></div>` : ''}`;
-    const fwd = S.opt.dir === 'no';
     body = `<div class="bar" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="${C.total}" aria-valuenow="${n}"><i style="width:${n / C.total * 100}%"></i></div><p class="count">${n} из ${C.total}</p>
-    <div class="deck"><div class="card${C.flipped ? ' flipped' : ''}" id="card"><div class="face front"${C.flipped ? ' inert' : ''}>${fwd ? ghost : ''}<span class="pos">${POS[w.pos]}</span>${starBtn(w)}<button class="flip" data-act="flip" aria-label="Перевернуть карточку"></button>${fwd ? no + sayBtn(w.no) : pic + ru}<span class="hint">Нажми, чтобы увидеть перевод</span></div>
-      <div class="face back"${C.flipped ? '' : ' inert'}><span class="pos">${POS[w.pos]}</span>${starBtn(w)}<button class="flip" data-act="flip" aria-label="Перевернуть обратно"></button>${pic}${fwd ? ru + `<p class="small" lang="nb">${noHtml(w)}</p>` : no + `<p class="small">${esc(w.ru)}</p>` + sayBtn(w.no)}${det}</div></div></div>
+    <div class="deck"><div class="card${C.flipped ? ' flipped' : ''}" id="card">${cardFaces(w)}</div></div>
     <div class="answer">${answerBtns()}</div>
-    <p class="keys">Пробел переворачивает, стрелки влево и вправо отвечают</p>${C.hist.length ? UNDO : '<p class="swipes">Карточку можно смахнуть: вправо «знаю», влево «не знаю»</p>'}`;
+    <p class="keys">Пробел переворачивает, стрелки влево и вправо отвечают</p><p class="swipes">Карточку можно смахнуть: вправо «знаю», влево «не знаю»</p>`;
   }
-  return `<div class="wrap narrow cards"><div class="xhead"><a class="xclose" href="#/${C.t.set ? 'words' : 'learn'}" aria-label="Выйти из карточек">${ic('no')}</a><h1>Карточки</h1></div><div class="tools">${topicSelect('cards')}${dirSelect()}${seg('deck', C.mode, [['learn', `Учить ${un}`], ['rep', `Повторить ${rep}`], ['all', 'Все']], 'Колода')}</div>${body}</div>`;
+  return `<div class="wrap narrow cards"><div class="xhead"><a class="xclose" href="#/${C.t.set ? 'words' : 'learn'}" aria-label="Выйти из карточек">${ic('no')}</a><h1>Карточки</h1>${w && C.hist.length ? BACK : ''}</div><div class="tools">${topicSelect('cards')}${dirSelect()}${seg('deck', C.mode, [['learn', `Учить ${un}`], ['rep', `Повторить ${rep}`], ['all', 'Все']], 'Колода')}</div>${body}</div>`;
 }
 let cardAt = 0; // когда ответили на прошлую карточку
 const hasty = () => Date.now() - cardAt < 360;
@@ -159,7 +173,7 @@ function answerCard(ok) {
   const w = C.q[0]; if (!w || C.busy) return;
   if (C.reveal) { if (Date.now() - C.reveal < 400) return; ok = false; } // перевод уже показан, это «Дальше»
   else if (!ok && !C.flipped) return reveal();
-  C.reveal = 0; cardAt = Date.now();
+  C.reveal = 0; cardAt = Date.now(); hush();
   C.hist.push({ q: C.q.slice(), prev: S.words[w.id], missed: new Set(C.missed), w });
   mark(w, ok, C.missed.has(w)); logDay('c', w.topic); save();
   C.busy = true;
@@ -318,7 +332,7 @@ function vSettings() {
         ? `<button class="btn quiet" data-act="remoff">Выключить уведомления Ordhus</button><p class="muted gapped">${background ? 'Уведомления включены. Если фонарь не горит, приложение напомнит о себе днём. Час выбирает браузер.' : `Уведомления включены, но придут только пока приложение открыто в фоне. Чтобы оно напоминало и закрытым, установи его в Chrome или Edge и включи уведомления заново. На iPhone выручит календарь.`}</p>`
         : `<button class="btn quiet" data-act="remon">Включить уведомления Ordhus</button>${Notification.permission === 'denied' ? '<p class="muted gapped">Браузер запретил уведомления для этого сайта. Разреши их в настройках сайта и нажми кнопку ещё раз.</p>' : '<p class="muted gapped">Приложение само напомнит, если фонарь ещё не горит.</p>'}`}</div>` : ''}</section>
     <section class="set"><h2>Перенос на другое устройство</h2><p>Прогресс хранится в этом браузере. Чтобы продолжить на телефоне или планшете, сохрани файл здесь и загрузи его там.</p><div class="row"><button class="btn quiet" data-act="export">Сохранить в файл</button><label class="btn quiet file">Загрузить из файла<input type="file" accept=".json,application/json" data-change="import"></label></div>${incoming ? `<div role="status"><p class="gapped">В файле ${inside(incoming)}.<br>Здесь сейчас ${inside(S)}.<br>Прогресс из файла заменит здешний.</p><div class="row"><button class="btn quiet" data-act="cancel">Отмена</button><button class="btn" data-act="replace">Заменить</button></div></div>` : notice ? `<p role="status" class="gapped">${notice}</p>` : ''}</section>
-    <section class="set"><h2>Озвучка</h2><p>Живой человек читает слов: ${REC.size}. Они слышны на любом устройстве.</p><p class="v-on gapped">Остальное читает норвежский голос этого устройства.</p><p class="v-off gapped">Для предложений и остальных слов нужен норвежский голос, на этом устройстве его нет. Добавь его в настройках речи системы. На компьютере проще открыть сайт в Edge: там норвежские голоса встроены.</p><div><h3>Скорость речи</h3>${seg('rate', String(S.opt.rate), [['0.7', 'Медленно'], ['0.9', 'Спокойно'], ['1.05', 'Обычно']], 'Скорость речи')}<h3>Читать слова без нажатия</h3>${seg('auto', S.opt.auto ? '1' : '0', [['0', 'Нет'], ['1', 'Да']], 'Читать слова без нажатия')}</div></section>
+    <section class="set"><h2>Озвучка</h2><p>${nWords(REC.size)} читает живой человек, их слышно на любом устройстве. Без интернета звучат слова открытой темы и те, что ты уже слушал.</p><p class="v-on gapped">Остальное читает норвежский голос ${voice?.localService === false ? `браузера, ему нужен интернет.${spare ? ' Без интернета читает голос устройства.' : ''}` : 'этого устройства.'}</p><p class="v-off gapped">Для предложений и остальных слов нужен норвежский голос, на этом устройстве его нет. Добавь его в настройках речи системы. На компьютере проще открыть сайт в Edge: там норвежские голоса встроены.</p><div><h3>Скорость речи</h3>${seg('rate', String(S.opt.rate), [['0.7', 'Медленно'], ['0.9', 'Спокойно'], ['1.05', 'Обычно']], 'Скорость речи')}<h3>Читать слова без нажатия</h3>${seg('auto', S.opt.auto ? '1' : '0', [['0', 'Нет'], ['1', 'Да']], 'Читать слова без нажатия')}</div></section>
     <section class="set"><h2>На экран устройства</h2><p>${matchMedia('(display-mode: standalone)').matches ? 'Приложение установлено и работает без интернета.' : installer ? 'Приложение можно поставить рядом с другими. Оно откроется в своём окне и будет работать без интернета.' : 'В меню браузера выбери «Установить» или «Добавить на главный экран». В Safari это кнопка «Поделиться», затем «На экран „Домой“».'}</p>${installer ? '<button class="btn quiet" data-act="install">Установить</button>' : ''}</section>
     ${vDevice()}
     <section class="set"><h2>Начать заново</h2><p>Удалит выученные и свои слова, тексты, результаты тестов и всё, что появилось на пристани. Отменить это нельзя.</p>${resetArmed ? '<div class="row"><button class="btn quiet" data-act="cancel">Отмена</button><button class="btn bad" data-act="reset">Точно удалить весь прогресс</button></div>' : '<button class="btn bad" data-act="arm">Удалить прогресс</button>'}</section></div>`;
@@ -369,7 +383,7 @@ function render(moved) {
   $('#foot').innerHTML = focus ? '' : footer(); document.documentElement.classList.toggle('focus', !!focus);
   const page = a === 'drill' && X ? X.title : a === 'topics' && topicById(R[1]) ? topicById(R[1]).ru : a === 'topics' ? `Темы ${(stepById(R[1]) || stepById(levelNow())).name}` : a === 'texts' && R[2] && E ? E.x.no : a === 'phrases' ? `Фразы: ${topicNow().ru}` : a === 'test' && T && (R[1] === 'run' || R[1] === 'result') ? `${R[1] === 'run' ? 'Тест' : 'Результат теста'}: ${T.t.ru}` : a === 'grammar' && R[1] ? GRAMMAR.find(g => g.id === R[1])?.title || NAMES.grammar : NAMES[a] || NAV.find(n => n[0] === a && a)?.[1] || '';
   document.title = page ? page + ' | ' + APP_NAME : APP_NAME + ': норвежский по темам';
-  bindSwipe(); fitChart(); showGot();
+  fitCards(); bindSwipe(); fitChart(); showGot();
   const s = $('.shore');
   if (s) { const h = s.querySelector('a.now'); if (!moved && sx != null) s.scrollLeft = sx; else if (h) { const r = h.getBoundingClientRect(), q = s.getBoundingClientRect(); s.scrollLeft += r.left - q.left - q.width / 2 + r.width / 2; } }
   const again = list && main.querySelector(`select[data-change="${list}"]`); // список листают стрелками: фокус остаётся в нём
@@ -389,7 +403,7 @@ function route(first) {
   if (R[0] === 'words' && !old.startsWith('words')) W = { ...W, open: null, add: false, n: 60, form: {} };
   if (R[0] === 'words' && R[1] === 'add') { W.add = true; W.msg = ''; }
   resetArmed = 0; notice = ''; incoming = null; dev = null; devSent = '';
-  render(first === 'first' ? first : true);
+  render(first === 'first' ? first : true); if (first !== 'first') soonSounds();
   if (fresh) startX();
 }
 
@@ -414,7 +428,7 @@ function stepTest(d) { if (d > 0 && T.i === T.q.length - 1) { if (Date.now() - s
 const ACT = {
   skip() { main.focus(); },
   past() { const t = $('#today') || $('.welcome'); t.tabIndex = -1; t.focus(); },
-  say(v) { if (!C?.dragged) speak(v); },
+  say(v) { if (C?.dragged) return; speak(v); if (!byKey && ['cards', 'drill'].includes(R[0]) && document.activeElement?.dataset.act === 'say') document.activeElement.blur(); }, // после щелчка пробел и Enter снова про задание
   /* Предмет на плакате: нажал, и подпись сменилась на перевод */
   peek(v) { const w = wordById(v), b = [...document.querySelectorAll('[data-act=peek]')].find(x => x.dataset.v === v), l = b.querySelector('b'), ru = l.lang === 'nb'; l.lang = ru ? 'ru' : 'nb'; l.innerHTML = ru ? esc(w.ru) : noHtml(w); fitWords([l]); b.classList.toggle('seen', ru); b.querySelector('.sr').textContent = ru ? ', показать слово' : ', показать перевод'; if (ru) { say(w.ru); speak(w.no); } },
   week(v) { startWeek(v); dropX('day/'); sel = v; go(''); },
@@ -540,14 +554,17 @@ const wake = () => { if (document.visibilityState === 'visible' && drawnDay !== 
 document.addEventListener('visibilitychange', wake); addEventListener('focus', wake);
 applyTheme(); route('first'); tellWorker();
 /* Записи слов открытой темы скачиваются заранее, чтобы звучали и без интернета */
-let soundsOf = '';
+const soundsOf = new Set();
 async function keepSounds() {
-  const t = topicNow(); if (soundsOf === t.id || navigator.onLine === false || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return;
-  soundsOf = t.id;
-  for (const w of t.words) { const f = recOf(w.no); if (f) try { await fetch(`sound/${f}.mp3`); } catch { soundsOf = ''; return; } }
+  const t = topicById(R[1]) || topicById(R[2]) || topicNow(); if (soundsOf.has(t.id) || !online() || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return;
+  soundsOf.add(t.id);
+  for (const w of t.words) { const f = recOf(w.no); if (f && !haveSounds.has(f)) try { const r = await fetch(`sound/${f}.mp3`); if (r.ok) haveSounds.add(f); else soundsOf.delete(t.id); } catch { soundsOf.delete(t.id); return; } }
 }
-setTimeout(keepSounds, 5000);
-setInterval(() => { checkTime(); wake(); keepSounds(); }, 60000);
+let soundsAt = 0;
+const soonSounds = () => { clearTimeout(soundsAt); soundsAt = setTimeout(keepSounds, 2500); };
+soonSounds(); addEventListener('online', soonSounds);
+if ('caches' in window) caches.open('ordhus-lyd-2').then(c => c.keys()).then(k => { k.forEach(r => haveSounds.add(r.url.split('/').pop().replace('.mp3', ''))); if (!online()) soundsBack(); }).catch(() => {});
+setInterval(() => { checkTime(); wake(); soonSounds(); }, 60000);
 
 /* ---------- обновление сайта ----------
    sw.js скачивает новую версию целиком и ждёт. Включаем её при открытии или когда к приложению вернулись, но не посреди занятия */

@@ -6,7 +6,7 @@ const within = (p, ms, other) => Promise.race([Promise.resolve(p).catch(() => ot
 async function checkDevice() {
   const out = [], add = (name, ok, text) => out.push({ name, ok, text }), apple = isApple(), inst = installed(); // ok: 1 работает, 0 нет, -1 работает не полностью
   findVoice();
-  add('Норвежский голос', voice ? 1 : 0, voice ? voice.name : apple ? 'Нет. Настройки, Универсальный доступ, Устный контент, Голоса: загрузи норвежский.' : /Android/.test(navigator.userAgent) ? 'Нет. В настройках телефона найди «Синтез речи» и загрузи норвежский букмол.' : 'Нет. В Edge норвежские голоса встроены, в Windows голос можно добавить в параметрах речи.');
+  add('Норвежский голос', voice ? 1 : 0, voice ? voice.name + (voice.localService === false ? spare ? `. Без интернета читает ${spare.name}.` : '. Ему нужен интернет.' : '') : apple ? 'Нет. Настройки, Универсальный доступ, Устный контент, Голоса: загрузи норвежский.' : /Android/.test(navigator.userAgent) ? 'Нет. В настройках телефона найди «Синтез речи» и загрузи норвежский букмол.' : 'Нет. В Edge норвежские голоса встроены, в Windows голос можно добавить в параметрах речи.');
   add('Распознавание речи', SR ? 1 : 0, SR ? 'Есть. Работу микрофона покажет проверка речи.' : 'Нет. В заданиях на речь оценивать придётся самому.');
   let kept = false, full = false; try { localStorage.setItem('ordhus-probe', '1'); kept = localStorage.getItem('ordhus-probe') === '1'; localStorage.removeItem('ordhus-probe'); } catch { try { full = localStorage.length > 0; } catch { /* хранилище закрыто */ } }
   const firm = kept && navigator.storage?.persist ? await within(navigator.storage.persist(), 3000, false) : false;

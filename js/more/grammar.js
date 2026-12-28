@@ -327,7 +327,7 @@ const GRAMMAR = [
 - være glad i = любить, дорожить
 - lete etter nøklene = искать ключи
 ! *Hjemme* значит «дома», *hjem* «домой»: *Jeg er hjemme*, но *Jeg går hjem*. То же с *ute* и *ut*, *her* и *hit*.`, quiz: [
-['Hun er ___ jobb.', 'på', ['i', 'til', 'ved'], 'Устойчиво: på jobb'],
+['Hun er ___ jobb.', 'på', ['av', 'til', 'ved'], 'Устойчиво: på jobb'],
 ['Vi reiser ___ to uker. (через две недели)', 'om', ['i', 'for', 'på'], 'Через какое-то время: om'],
 ['Jeg venter ___ deg.', 'på', ['for', 'til', 'etter'], 'Vente på: ждать кого-то'],
 ['Klokka er ti, jeg går ___.', 'hjem', ['hjemme', 'i hjem', 'til hjemme'], 'Домой: hjem, дома: hjemme']] },

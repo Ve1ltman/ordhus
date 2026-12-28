@@ -65,5 +65,7 @@ for (const l in SIZE) {
 }
 const RC = (0, eval)(more('sounds.js') + ';REC');
 for (const w of RC) { const f = w.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e').replace(/[^a-z0-9]+/g, '-'); if (!fs.existsSync(path.join(__dirname, '../sound', f + '.mp3'))) err('нет записи', w); }
+const lyd = f => (fs.readFileSync(path.join(__dirname, '..', f), 'utf8').match(/ordhus-lyd-\d+/) || [])[0];
+if (lyd('sw.js') !== lyd('js/app.js')) err('разные номера ordhus-lyd в sw.js и js/app.js');
 console.log({ sounds: RC.size, phrases, place, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
 process.exit(bad ? 1 : 0);

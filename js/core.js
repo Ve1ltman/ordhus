@@ -89,7 +89,7 @@ const bare = s => norm(s).replace(/^(en|ei|et|aa) (?=.)/, '');
 const ALSO_EI = new Set(['adresse', 'leilighet', 'grønnsak', 'frukt', 'potet', 'regning', 'klasse', 'lønn', 'erfaring', 'fritid', 'ski', 'helg', 'krone', 'kvittering', 'grense', 'nyhet', 'gave', 'oppgave', 'setning', 'side', 'bygning', 'vare', 'tann', 'årstid', 'historie',
   'tillit', 'sorg', 'løgn', 'husleie', 'glede', 'utgift', 'inntekt', 'gjeld', 'forsikring', 'overnatting', 'severdighet', 'mulighet', 'rute', 'ulykke', 'avis', 'overskrift', 'ferge', 'melding', 'mening', 'forurensning', 'endring', 'løsning', 'tørke', 'art', 'avling', 'stilling', 'utdanning', 'ferdighet', 'rettighet', 'fagforening', 'overtid', 'plikt', 'regjering', 'myndighet', 'velferd', 'likestilling', 'ulikhet', 'forskning', 'utvikling', 'programvare', 'celle', 'utstilling', 'forestilling', 'novelle', 'handling', 'straff', 'bot', 'klage', 'rettssak', 'behandling', 'bivirkning', 'henvisning', 'avhengighet', 'påkjenning', 'uenighet', 'enighet', 'holdning', 'ulempe', 'årsak', 'avhandling', 'problemstilling', 'forutsetning', 'drøfting', 'slutning', 'tilnærming', 'avgrensning', 'gyldighet', 'betydning', 'rettskriving', 'formulering', 'målgruppe', 'omsetning', 'investering', 'avkastning', 'råvare', 'forhandling', 'omveltning', 'rente', 'selvstendighet', 'utvandring', 'nød', 'ettertid', 'samtid', 'atferd', 'bevissthet', 'selvtillit', 'samvittighet', 'skam', 'forventning', 'tilbøyelighet', 'utholdenhet', 'nysgjerrighet', 'makt', 'ytringsfrihet', 'åpenhet', 'verdighet', 'fordeling', 'overvåking']);
 /* Равноправные написания и синонимы на ту же букву: в тесте верны и они */
-const ALT = { bru: ['bro'], 'nærmest': ['nesten'], 'drøfte': ['diskutere'], bygning: ['et bygg'], 'rett fram': ['rett frem'], 'trøtt': ['trett'], 'hånd': ['hand'], bad: ['baderom'], mor: ['mamma'], far: ['pappa'], syk: ['sjuk'], sykehus: ['sjukehus'], sykepleier: ['sjukepleier'], melk: ['mjølk'], ren: ['rein'], 'høy': ['høg'],
+const ALT = { nettsted: ['en nettside', 'ei nettside'], arbeidsledig: ['arbeidsløs'], riktig: ['rett'], forfader: ['forfar'], signere: ['skrive under'], sint: ['sinna'], skje: ['skei'], bru: ['bro'], 'nærmest': ['nesten'], 'drøfte': ['diskutere'], bygning: ['et bygg'], 'rett fram': ['rett frem'], 'trøtt': ['trett'], 'hånd': ['hand'], bad: ['baderom'], mor: ['mamma'], far: ['pappa'], syk: ['sjuk'], sykehus: ['sjukehus'], sykepleier: ['sjukepleier'], melk: ['mjølk'], ren: ['rein'], 'høy': ['høg'],
   'ligne': ['likne'], 'leke': ['leike'], 'lete': ['leite'], 'vei': ['veg'], 'bein': ['ben'], 'gulv': ['golv'], 'skog': ['skau'], 'ferge': ['ferje'], 'forurensning': ['forurensing'], 'fremføre': ['framføre'], 'atferd': ['adferd'], 'antakelse': ['antagelse'], 'rettskriving': ['rettskrivning'], 'overvåking': ['overvåkning'], 'utdanning': ['utdannelse'], 'avgrensning': ['avgrensing'], 'avkastning': ['avkasting'], 'omveltning': ['omvelting'], 'forskning': ['forsking'], 'drøfting': ['drøftelse'], 'anmeldelse': ['anmelding'], 'sykdom': ['sjukdom'], 'tyv': ['tjuv'], 'steke': ['steike'], 'spill': ['spell'], 'spille': ['spelle'], 'selvstendig': ['sjølstendig'], 'leietaker': ['leietager'], 'uventet': ['uventa'], 'utmattet': ['utmatta'], 'overskudd': ['overskott'], 'underskudd': ['underskott'] };
 const artOk = (w, a) => a === w.art || (w.art === 'ei' && a === 'en') || (a === 'ei' && ALSO_EI.has(w.base));
 function wordMatches(w, input) {
@@ -98,8 +98,8 @@ function wordMatches(w, input) {
   return WORDS.some(x => (x === w || (x.ru === w.ru && x.pos === w.pos)) && [x.base, ...(ALT[x.base] || [])].some(b => bare(b) === bare(input) && (!art || (/^(en|ei|et) /.test(b) ? b.startsWith(art + ' ') : artOk(x, art)))));
 }
 /* Другое слово приложения с общим переводом: «говорить» это и å snakke, и å si */
-function twinOf(w, input) {
-  const ru = x => x.ru.split(/,\s*/).map(s => s.replace(/\s*\(.*?\)/g, '').trim()), mine = ru(w);
+function twinOf(w, input, full) { // full: пояснение в скобках тоже должно совпасть, kart (географическая) не заменит kort (банковская)
+  const ru = x => x.ru.split(/,\s*(?![^(]*\))/).map(s => full ? s.trim() : s.replace(/\s*\(.*?\)/g, '').trim()), mine = ru(w);
   return WORDS.find(x => x !== w && x.pos === w.pos && ru(x).some(r => mine.includes(r)) && wordMatches(x, input));
 }
 
@@ -265,7 +265,7 @@ const GOT = [
 function checkGot() { const fresh = GOT.filter(g => !S.got.includes(g.id) && g.have() >= g.need); fresh.forEach(g => S.got.push(g.id)); return fresh; }
 
 /* Сколько новых слов в занятии дня: чтобы к тесту успеть всю тему */
-const freshCount = t => { const left = t.words.length - knownIn(t); return Math.min(left, S.week?.topic === t.id ? Math.min(7, Math.max(5, Math.ceil(left / Math.max(1, 8 - weekDay())))) : 5); };
+const freshCount = t => { const left = t.words.length - knownIn(t); return Math.min(left, WORDS.filter(due).length > 40 ? 2 : 9,  S.week?.topic === t.id ? Math.min(7, Math.max(5, Math.ceil(left / Math.max(1, 8 - weekDay())))) : 5); };
 const weekDay = () => S.week ? Math.max(1, daysBetween(S.week.start, dayKey()) + 1) : 0;
 const bestTest = id => S.tests.filter(x => x.t === id).reduce((m, x) => Math.max(m, x.s / x.n), -1);
 const PASS = 0.8;
@@ -325,7 +325,7 @@ function isRight(q, a) {
   if (q.kind === 'mean') return a === q.w.ru;
   if (q.kind === 'art') return artOk(q.w, a);
   if (q.kind === 'gap') return a === q.g.a;
-  return wordMatches(q.w, a) || (bare(a)[0] === bare(q.w.base)[0] && !!twinOf(q.w, a)); // синоним на ту же букву тоже верен
+  return wordMatches(q.w, a) || (bare(a)[0] === bare(q.w.base)[0] && !!twinOf(q.w, a, true)); // синоним на ту же букву тоже верен
 }
 
 /* ---------- озвучка (если в системе есть норвежский голос) ---------- */
@@ -340,24 +340,28 @@ function findVoice() {
   document.documentElement.classList.add('has-voice');
 }
 /* Слово, записанное человеком: имя файла в sound/ или пустая строка */
-const recOf = text => { const w = String(text).replace(/^(en|ei|et|å) /, ''); return REC.has(w) ? w.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e').replace(/[^a-z0-9]+/g, '-') : ''; };
-const canSay = text => !!voice || !!recOf(text);
+const recOf = text => { let w = String(text).trim().replace(/^(en|ei|et|å) /i, ''); if (!REC.has(w)) w = w.toLowerCase(); return REC.has(w) ? w.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e').replace(/[^a-z0-9]+/g, '-') : ''; };
+const haveSounds = new Set(), online = () => navigator.onLine !== false; // записи, которые уже лежат на устройстве
+const canSay = text => (!!voice && (!!spare || online())) || (!!recOf(text) && (online() || haveSounds.has(recOf(text))));
+const noSound = () => toast(online() ? 'Звук не загрузился. Нажми ещё раз.' : 'Без интернета это не прозвучит. Подключись и нажми ещё раз.');
 let player = null, take = 0;
 const hush = () => { take++; player?.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
 function speak(text, rate, v) {
   hush();
   const rec = v ? '' : recOf(text); if (!rec) return speakVoice(text, rate, v);
-  const mine = take, back = () => { if (mine === take) { take++; speakVoice(text, rate); } }; // файл не пришёл: читает голос устройства
-  player = player || new Audio(); player.onerror = back; player.src = `sound/${rec}.mp3`;
-  player.defaultPlaybackRate = player.playbackRate = (rate || S.opt.rate) < .8 ? .75 : 1;
+  const mine = take, back = () => { if (mine !== take) return; hush(); if (voice) speakVoice(text, rate); else noSound(); }; // файл не пришёл: читает голос устройства
+  player = player || new Audio(); player.onerror = back; player.onplaying = () => haveSounds.add(rec);
+  if (voice) setTimeout(() => { if (mine === take && player.readyState < 2) back(); }, 2500); // сеть висит
+  player.src = `sound/${rec}.mp3`;
+  player.defaultPlaybackRate = player.playbackRate = { .7: .75, .9: .9 }[rate || S.opt.rate] || 1;
   player.play()?.catch(e => { if (!['AbortError', 'NotAllowedError'].includes(e.name)) back(); });
 }
 function speakVoice(text, rate, v) {
   if (!voice) return;
-  v = v || (navigator.onLine === false && spare) || voice;
+  v = v || (!online() && spare) || voice; const mine = take;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = rate || S.opt.rate;
-  if (spare && v !== spare) u.onerror = e => { if (!['canceled', 'interrupted', 'not-allowed'].includes(e.error)) speakVoice(text, rate, spare); };
+  u.onerror = e => { if (mine !== take || ['canceled', 'interrupted', 'not-allowed'].includes(e.error)) return; if (spare && v !== spare) speakVoice(text, rate, spare); else noSound(); };
   speechSynthesis.speak(u);
 }
 /* Всё объявлено: читаем сохранённый прогресс */

@@ -71,17 +71,18 @@ function endSpeak(it, ok) {
   save(); render(); say(ok ? 'Засчитано' : 'Не совпало'); $('[data-act=xnext]')?.focus({ preventScroll: true });
 }
 /* Что прозвучит, когда задание открылось */
-const cue = it => it.k === 'ear' ? speak(it.text, RATE[it.lvl]) : it.k === 'speak' && it.mode === 'echo' ? speak(it.no, RATE[it.lvl]) : 0;
+const cue = it => !voice ? 0 : it.k === 'ear' ? speak(it.text, RATE[it.lvl]) : it.k === 'speak' && it.mode === 'echo' ? speak(it.no, RATE[it.lvl]) : 0;
 
 /* ---------- экраны ---------- */
 const ORAL_VIEW = {
   ready() {
     if (X.kind === 'ear') return { ask: 'Проверь звук', body: `<p class="lede">Голос прочитает фразу, а ты выберешь ответ. Прослушать можно трижды.</p><button class="btn quiet" data-act="osound">${ic('say')} Проверить звук</button>`, foot: '<button class="btn" data-act="oready" data-v="self">Начать</button>' };
-    return { ask: 'Сейчас придётся говорить вслух', body: `<p class="lede">${voice ? 'Прочитай предложение или повтори его за голосом.' : 'Прочитай предложение с экрана.'}${X.kind === 'speak' ? ' В конце каждого уровня ответь на вопрос своими словами.' : ''}</p>${SR ? '<p>Слушать может браузер: он отправит звук своей службе распознавания, в Chrome это Google, в Edge Microsoft, в Safari Apple. Ordhus запись не получает и не хранит. Можно обойтись без этого и просто сравнивать себя с образцом.</p>' : '<p>Этот браузер не умеет распознавать речь, поэтому сравнивай себя с образцом и оценивай сам.</p>'}`,
+    return { ask: 'Сейчас придётся говорить вслух', body: `<p class="lede">${voice ? 'Прочитай предложение или повтори его за голосом.' : 'Прочитай предложение с экрана.'}${X.kind === 'speak' ? ' В конце каждого уровня ответь на вопрос своими словами.' : ''}</p>${SR ? `<p>Слушать может браузер: он отправит звук своей службе распознавания, в Chrome это Google, в Edge Microsoft, в Safari Apple. Ordhus запись не получает и не хранит. Можно обойтись без этого и ${voice ? 'просто сравнивать себя с образцом' : 'оценивать себя самому'}.</p>` : `<p>Этот браузер не умеет распознавать речь, поэтому ${voice ? 'сравнивай себя с образцом и оценивай сам' : 'оценивай себя сам'}.</p>`}`,
       foot: SR ? '<button class="btn quiet" data-act="oready" data-v="self">Без микрофона</button><button class="btn" data-act="oready" data-v="rec">Включить микрофон</button>' : '<button class="btn" data-act="oready" data-v="self">Начать</button>' };
   },
   ear(it, opts) { return { ask: esc(it.q), body: `<div class="hear">${it.plays < 2 ? `<button class="btn quiet" data-act="oplay">${ic('say')} Прослушать ещё раз</button>` : '<p class="muted">Больше прослушать нельзя.</p>'}</div>${opts()}`, foot: '<button class="btn quiet" data-act="xskip">Не знаю</button>' }; },
   speak(it) {
+    if (!voice && it.mode === 'echo') it = { ...it, mode: 'read' }; // повторять не за кем
     const show = it.mode === 'read' || it.open || it.done, on = !!rec, self = X.mic !== 'rec';
     const body = `${show ? `<p class="sentence" lang="nb">${esc(it.no)}</p>` : '<p class="sentence blankline">Текст появится после ответа</p>'}${it.done || X.kind === 'aloud' || it.open ? `<p class="muted">${esc(it.ru)}</p>` : ''}
       ${it.done ? '' : `<div class="hear">${(it.mode === 'echo' || it.open) && voice ? `<button class="btn quiet" data-act="oplay"${on ? ' disabled' : ''}>${ic('say')} Прослушать</button>` : ''}${self ? '' : `<button class="btn mic${on ? ' on' : ''}" data-act="omic" aria-pressed="${on}">${ic('mic')} ${on ? 'Слушаю, говори' : 'Говорить'}</button>`}</div>${it.msg ? `<p class="heard" role="status">${esc(it.msg)}</p>` : ''}${self ? `<p class="muted">${!voice ? (it.open ? 'Получилось прочитать без запинок?' : 'Прочитай вслух, потом оцени себя.') : it.open ? 'Похоже получилось?' : 'Скажи вслух, потом сравни с образцом.'}</p>` : ''}`}`;
@@ -97,7 +98,7 @@ Object.assign(DRILL_ACT, {
   osound() { speak('Hei! Hører du meg?', .9); },
   oplay() { const it = X.items[X.i]; if (it.k === 'ear') { if (it.plays > 1) return; it.plays++; } cue(it.k === 'speak' ? { ...it, mode: 'echo' } : it); if (it.k === 'ear') render(); },
   omic() { const it = X.items[X.i]; if (it.done || early()) return; if (rec) { try { rec.stop(); } catch { /* уже остановлен */ } } else hear(it); },
-  oopen() { const it = X.items[X.i]; if (early()) return; stepAt = Date.now(); it.open = true; it.msg = ''; speak(it.no, RATE[it.lvl]); render(); $('[data-act=oself][data-v="1"]')?.focus({ preventScroll: true }); },
+  oopen() { const it = X.items[X.i]; if (early()) return; stepAt = Date.now(); it.open = true; it.msg = ''; if (voice) speak(it.no, RATE[it.lvl]); render(); $('[data-act=oself][data-v="1"]')?.focus({ preventScroll: true }); },
   oself(v) { if (early()) return; endSpeak(X.items[X.i], v === '1'); }
 });
 function vOralEnd() {
@@ -112,4 +113,10 @@ function vOralEnd() {
 /* Две кнопки: после основного теста и на странице уровней */
 const oralStarts = () => { const x = (k, name) => `<li><a href="#/drill/${k}"><b>${name}</b><small>${begunX(k + '/') ? `Продолжить, вопрос ${begunX(k + '/').n}` : S.oral[k] ? `Было ${stepById(S.oral[k].lvl).name}, ${dateRu(S.oral[k].d)}` : k === 'ear' && !voice ? 'Нужен норвежский голос' : DRILL[k][1]}</small></a></li>`; return `<ul class="starts">${x('ear', 'Проверить слух')}${x('speak', 'Проверить речь')}</ul>`; };
 /* Голоса загружаются не сразу: пустое упражнение собираем заново */
-if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if (voice && X && ((!X.items.length && ['ear', 'listen'].includes(X.kind)) || (!X.i && X.items[0]?.k === 'ready' && ['speak', 'aloud'].includes(X.kind)))) { X = null; render(); } });
+function soundsBack() { // звук появился: оживляем задание, которое его ждало
+  if (!X || X.done || R[0] !== 'drill') return;
+  if (X.kind === 'listen' && !X.i && (!X.items.length || (!X.items[0].done && X.count < 10))) { X = null; render(); return startX(); }
+  if ($('.question.deaf') && !isDeaf(X.items[X.i])) { render(); startX(); }
+}
+addEventListener('online', soundsBack);
+if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { soundsBack(); if (voice && X && ((!X.items.length && X.kind === 'ear') || (!X.i && X.items[0]?.k === 'ready' && ['speak', 'aloud'].includes(X.kind)))) { X = null; render(); } });

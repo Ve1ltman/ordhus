@@ -98,7 +98,7 @@ main > .wrap { padding-block: 32px 56px; }
 .w { font: 700 1.49rem/1.3 var(--head); } .forms { color: var(--ink2); font-size: .93rem; }
 .dot { width: 12px; height: 14px; border-radius: 2px; border: 2px solid var(--ink2); } .dot.on { background: var(--win-on); border-color: var(--multe); } .dot.off { background: var(--lingon-bg); border-color: var(--lingon); }
 .art { font-weight: 500; color: var(--ink2); } .g-en { color: var(--primary); } .g-ei { color: var(--lingon); } .g-et { color: var(--moss); }
-.say { display: none; } .has-voice .say, .say.rec { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tint); color: var(--primary); position: relative; z-index: 2; }
+.say { display: none; } @media (min-width: 521px) { html:not(.has-voice) .words.dict li > .say:not(.rec) { display: inline-grid; visibility: hidden; } } .has-voice .say, .say.rec { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tint); color: var(--primary); position: relative; z-index: 2; }
 .has-voice .ex .say, .ex .say.rec { width: 40px; height: 40px; vertical-align: middle; } .ex .say .ic { width: 18px; }
 @media (max-width: 520px) { .words { padding-inline: 14px; } .words li { gap: 10px; } }
 
@@ -563,3 +563,10 @@ h1 { letter-spacing: -.005em; } h2 { font-weight: 800; }
 @media (max-height: 500px) and (max-width: 767px) { .panel { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; } .ask { grid-column: 1 / -1; max-width: none; } .panel .check { min-height: 44px; padding-inline: 14px; } }
 @media (max-height: 500px) and (max-width: 520px) { .opts { display: grid; grid-template-columns: 1fr 1fr; grid-column: 1 / -1; } .opts ~ .check { grid-column: 1 / -1; } .panel .letters { gap: 6px; } .panel .letters button { min-width: 44px; padding-inline: 6px; } }
 .focus .finish .btn.quiet { background: var(--bg); }
+/* Карточки: одна высота на колоду, «Вернуть» в шапке */
+.deck > .card { min-height: var(--h, 0px); } .card.measure { position: absolute; inset: 0 0 auto; min-height: 0 !important; visibility: hidden; transition: none; transform: none; } .cards .undo { margin: 0 0 0 auto; padding: 0 2px; height: 44px; }
+@media (min-width: 768px) and (min-height: 741px) { .cards .answer { position: sticky; bottom: 0; z-index: 3; padding-bottom: 12px; background: var(--bg); } }
+/* Длинные слова в вариантах ответа не выходят за край */
+@media (max-height: 500px) { .choices:not(.three) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } .choices button { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+/* Низкий и узкий экран: карточка во всю ширину, кнопки под ней */
+@media (max-height: 500px) and (max-width: 559px) { main > .cards { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .cards > *, .cards > .deck, .cards > .finish { grid-column: 1; grid-row: auto; } .cards .answer { order: 1; position: sticky; bottom: 0; z-index: 3; margin-top: 10px; padding-bottom: 10px; background: var(--bg); } .cards .face { min-height: 200px; } }

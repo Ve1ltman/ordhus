@@ -180,7 +180,7 @@ GRAMMAR.push(
 ## Чем отличаются nok и vel
 *Nok* успокаивает: говорящий почти уверен. *Vel* просит подтвердить.
 ! С ударением эти слова значат другое: *Jeg har nok* это «мне хватает», а *Jo!* это ответ на вопрос с отрицанием.`, quiz: [
-['Ikke bekymre deg. Det går ___ bra.', 'nok', ['visst', 'jo ikke', 'vel ikke'], 'Успокаиваем: nok'],
+['Ikke bekymre deg. Det går ___ bra.', 'nok', ['aldri', 'jo ikke', 'vel ikke'], 'Успокаиваем: nok'],
 ['Du har ___ ikke glemt nøkkelen?', 'vel', ['visst nok', 'jo', 'da nok'], 'Просим подтвердить: vel'],
 ['Han er ___ syk, sier de på jobben.', 'visst', ['vel ikke', 'da', 'jo da'], 'Знаем с чужих слов: visst'],
 ['Vi kan ikke gå inn. Det er ___ stengt på søndager, det vet du.', 'jo', ['vel', 'visst', 'nok ikke'], 'Собеседник и сам это знает: jo']] },
@@ -219,7 +219,7 @@ GRAMMAR.push(
 | Får jeg se? | можно посмотреть? |
 ! *La seg* не то же самое, что *la*: *La meg være* значит «оставь меня в покое».`, quiz: [
 ['Dette lar ___ ikke forklare på to minutter.', 'seg', ['det', 'oss', 'sin'], 'La seg + инфинитив: поддаваться'],
-['Jeg fikk endelig ___ brevet.', 'skrevet', ['skrive', 'å skrive', 'skrev'], 'Få + форма как после har: довёл до конца'],
+['Jeg fikk endelig ___ brevet.', 'skrevet', ['skrivende', 'å skrive', 'skrev'], 'Få + форма как после har: довёл до конца'],
 ['Vi ble ___ og prate til midnatt.', 'sittende', ['sitte', 'sittet', 'å sitte'], 'Bli + форма на -ende'],
 ['Det er fullt i dag. Du ___ komme tilbake i morgen.', 'får', ['lar', 'blir', 'har'], 'Får с инфинитивом: придётся']] }
 );
