@@ -105,7 +105,7 @@ function twinOf(w, input, full) { // full: пояснение в скобках 
 
 /* ---------- прогресс ---------- */
 const KEY = 'norsk-progress-v1';
-const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], rules: {}, place: null, oral: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false } });
+const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], rules: {}, place: null, oral: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false, fx: 'buzz' } });
 const GOALS = [5, 10, 20], DECKS = [10, 20, 0], RATES = [.7, .9, 1.05];
 let S = blank();
 /* Слово, которое добавил человек: лишние пробелы убираем, длину ограничиваем */
@@ -138,6 +138,7 @@ function clean(d, own) {
   if (RATES.includes(o.rate)) b.opt.rate = o.rate;
   if (['m', 'l', 'xl'].includes(o.size)) b.opt.size = o.size;
   b.opt.auto = o.auto === true;
+  if (['off', 'buzz', 'sound', 'all'].includes(o.fx)) b.opt.fx = o.fx;
   return b;
 }
 function load() {

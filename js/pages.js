@@ -69,7 +69,7 @@ function findWords() {
 }
 function wordList() {
   const l = findWords(), none = W.f === 'mine' && !MINE.words.length ? 'Своих слов пока нет. Добавь первое кнопкой выше.' : W.f === 'star' && !S.star.length ? 'Избранных пока нет. Нажми звёздочку рядом со словом.' : W.f === 'hard' ? 'Трудных слов нет. Они появятся, если слово дважды не вспомнится.' : W.f === 'due' ? 'Сегодня повторять нечего.' : W.f === 'later' ? 'Отложенных слов нет. Они появятся, если нажать «Не знаю» на карточке.' : W.f === 'known' ? 'Здесь появятся слова, которые ты выучишь.' : W.q ? 'Ничего не нашлось. Проверь написание или добавь слово в свои.' : 'Все слова выучены.';
-  return `<p class="count" role="status">${l.length ? nWords(l.length) : ''}</p>${l.length ? `<ul class="words dict">${l.slice(0, W.n).map(wordRow).join('')}</ul>${l.length > W.n ? `<div class="row mid"><button class="btn quiet" data-act="wmore">Показать ещё ${Math.min(60, l.length - W.n)}</button></div>` : ''}` : `<div class="finish"><p>${none}</p></div>`}`;
+  return `<p class="count" role="status">${l.length ? nWords(l.length) : ''}</p>${l.length ? `<ul class="words dict">${l.slice(0, W.n).map(wordRow).join('')}</ul>${l.length > W.n ? `<div class="row mid"><button class="btn quiet" data-act="wmore">Показать ещё ${Math.min(60, l.length - W.n)}</button></div>` : ''}` : `<div class="finish plain">${art('ordbok', 'emptypic')}<p>${none}</p></div>`}`;
 }
 function vWords() {
   const cards = { star: S.star.length, hard: WORDS.filter(hard).length, due: WORDS.filter(due).length, later: WORDS.filter(later).length, mine: MINE.words.length }[W.f];
@@ -181,7 +181,8 @@ function vAbout() {
 
 /* Короткое сообщение внизу экрана */
 let toastTimer = 0;
-function toast(text, pic = '') { const t = $('#toast'); t.innerHTML = `${pic}<span>${esc(text)}</span>`; t.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, pic ? 6000 : 3200); say(text); }
+function toast(text, pic = '') { const t = $('#toast'); t.innerHTML = `${pic}<span>${esc(text)}</span>`; t.className = 'show'; clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, pic ? 4500 : 3200); say(text); }
+function hideToast() { clearTimeout(toastTimer); $('#toast').className = ''; }
 
 const focusWord = v => [...document.querySelectorAll('.wopen')].find(b => b.dataset.v === v)?.focus({ preventScroll: true });
 const PAGE_ACT = {

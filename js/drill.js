@@ -88,7 +88,7 @@ const again = it => { const o = { re: true }; return it.k === 'build' ? Q.build(
 
 /* Ответ принят: считаем, запоминаем, показываем разбор */
 function settle(it, ok) {
-  it.done = true; it.ok = ok;
+  it.done = true; it.ok = ok; if (it.k !== 'ready' && it.k !== 'talk' && X.kind !== 'level') react(ok);
   const w = it.w, words = ['mean', 'back', 'write', 'listen'].includes(it.k);
   if (X.kind === 'level') { if (ok && w) markKnown(w); }
   else if (words && !it.soft && (ok || !it.re)) mark(w, ok, it.re);
@@ -138,7 +138,7 @@ function stepX() {
     X.done = true;
     if (X.kind === 'rule') { const old = S.rules[X.id]; if (!old || X.right >= old.s) S.rules[X.id] = { s: X.right, n: X.count }; save(); }
   } else { const it = X.items[X.i]; if (it.k === 'listen' || (it.k === 'intro' && S.opt.auto)) setTimeout(() => { if (X?.items[X.i] === it && canSay(it.w.no)) speak(it.w.no); }, 250); else if (it.k === 'ear' || it.k === 'speak') setTimeout(() => { if (X?.items[X.i] === it) cue(it); }, 350); }
-  render(); scrollTo(0, 0);
+  render(); scrollTo(0, 0); glide($('.drill .question') || $('.drill .finish'), 22);
   const f = $('#xfield'); if (f) f.focus({ preventScroll: true }); else (X.done ? main : $('.question h1') || main).focus({ preventScroll: true });
 }
 /* Одна буква мимо: подсказываем, что ответ почти верный */
@@ -152,7 +152,7 @@ function near1(a, b) {
 const isDeaf = it => !!it && !it.done && ((it.k === 'listen' && !canSay(it.w.no)) || (it.k === 'ear' && !canSay(it.text)));
 function vDrill() {
   const head = `<div class="xhead"><a class="xclose" href="#/${X.back}" aria-label="Закончить и выйти">${ic('no')}</a>`;
-  if (!X.items.length) return `<div class="wrap narrow drill">${head}</div><div class="finish plain"><h1>${X.title}</h1><p>${EMPTY[X.kind] || 'Для этого упражнения пока мало слов.'}</p><div class="row mid"><a class="btn" href="#/${X.back}">${X.back === 'level' ? 'К уровням' : X.back ? 'К занятиям' : 'На пристань'}</a></div></div></div>`;
+  if (!X.items.length) return `<div class="wrap narrow drill">${head}</div><div class="finish plain">${art(X.kind === 'listen' ? 'boble' : 'klokke', 'emptypic')}<h1>${X.title}</h1><p>${EMPTY[X.kind] || 'Для этого упражнения пока мало слов.'}</p><div class="row mid"><a class="btn" href="#/${X.back}">${X.back === 'level' ? 'К уровням' : X.back ? 'К занятиям' : 'На пристань'}</a></div></div></div>`;
   if (X.done) return vDrillEnd();
   const it = X.items[X.i], lvl = isTest(X), at = lvl && STEPS.findIndex(s => s.id === (it.lvl || X.P.cur)), off = X.items[0].k === 'ready' ? 1 : 0;
   const opt = (o, i, lang) => { const cls = !it.done ? '' : o === it.a || (it.k === 'art' && artOk(it.w, o) && o === it.ans) ? ' class="yes"' : o === it.ans ? ' class="nope"' : ' class="rest"'; return `<button data-act="xpick" data-v="${esc(o)}"${cls}${it.done ? ' disabled' : ''}${lang ? ' lang="nb"' : ''}><kbd>${i + 1}</kbd><span>${esc(o)}</span>${it.done && cls !== ' class="rest"' ? ic(cls === ' class="yes"' ? 'ok' : 'no') : ''}</button>`; };
@@ -201,11 +201,11 @@ function vDrillEnd() {
   if (X.kind === 'level') return vPlaceEnd();
   if (isOral(X)) return vOralEnd();
   const lit = litDay(dayKey()), d = S.days[dayKey()], left = goalOf(d) - (d?.c || 0), n = streak();
-  const lamp = `<svg class="endlamp" viewBox="-60 -136 120 146" aria-hidden="true">${lantern(0, 0, lit)}<path d="M-60 4H60" stroke="var(--pier)" stroke-width="8"/></svg>`;
+  const fresh = lit && !X.was && once(X), lamp = endLamp(lit, fresh), intro = X.items.filter(q => q.k === 'intro').length;
   const seen = new Set(), rest = X.kind === 'day' || X.kind === 'rep' ? WORDS.filter(due).length : 0, more = rest ? `<button class="btn${X.kind === 'rep' ? '' : ' quiet'}" data-act="xrep">Повторить ещё ${nWords(Math.min(20, rest))}</button>` : '';
   const bad = X.bad.filter(q => { const id = q.k + (q.w?.id || q.no || q.q || q.p?.no), key = ['mean', 'back', 'write', 'listen', 'art'].includes(q.k) ? q.w.id : id; if (q.k === 'pairs' || seen.has(key)) return false; seen.add(key); return true; }), dt = topicById(X.topic) || topicNow(), next = X.kind === 'day' && dt.texts.findIndex(x => !S.texts[x.id]);
-  return `<div class="wrap narrow drill"><div class="finish">${lamp}<h1>${X.kind === 'rule' && X.right === X.count ? 'Правило усвоено' : X.kind === 'day' ? 'Занятие дня пройдено' : 'Готово'}</h1><p>${X.kind === 'day' ? `Тема «${esc(X.sub)}». ` : X.title + '. '}С первого раза: ${X.right} из ${X.count}.</p>
-    <p>${lit ? `${X.was ? 'Фонарь сегодня уже горит' : 'Фонарь на сегодня зажжён'}${n > 1 ? `, это ${plural(n, 'день', 'дня', 'дней')} подряд` : ''}.` : `До фонаря осталось ${plural(left, 'задание', 'задания', 'заданий')}.`}</p>
+  return `<div class="wrap narrow drill"><div class="finish">${fresh ? confetti() : ''}${lamp}<h1>${X.kind === 'rule' && X.right === X.count ? 'Правило усвоено' : X.kind === 'day' ? 'Занятие дня пройдено' : 'Готово'}</h1><p>${X.kind === 'day' ? `Тема «${esc(X.sub)}». ` : X.title + '. '}${lit ? `${X.was ? 'Фонарь сегодня уже горит' : 'Фонарь на сегодня зажжён'}.` : `До фонаря осталось ${plural(left, 'задание', 'задания', 'заданий')}.`}</p>
+    ${nums([[`${X.right} из ${X.count}`, 'с первого раза'], ...(intro ? [[intro, plural(intro, 'новое слово', 'новых слова', 'новых слов').replace(/^\d+ /, '')]] : []), ...(n ? [[n, plural(n, 'день', 'дня', 'дней').replace(/^\d+ /, '') + ' подряд']] : [])])}
     <div class="row mid">${X.kind === 'day' && next >= 0 ? `<a class="btn" href="#/texts/${dt.id}/${next}">Прочитать текст</a>` : X.kind === 'rule' ? `<a class="btn" href="#/grammar">К справочнику</a>` : X.kind === 'rep' ? '' : `<button class="btn" data-act="xagain">${X.kind === 'day' ? 'Ещё одно занятие' : 'Ещё раз'}</button>`}${more}<a class="btn quiet" href="#/${X.kind === 'day' ? '' : X.kind === 'phr' ? 'phrases/' + X.id : 'learn'}">${X.kind === 'day' ? 'На пристань' : X.kind === 'phr' ? 'К фразам' : 'К занятиям'}</a></div></div>
     ${bad.length ? `<h2 class="gapped">Стоит повторить</h2><ul class="errors">${bad.map(q => { const no = q.k === 'form' ? q.a : q.k === 'build' || q.k === 'speak' ? q.no : q.k === 'quiz' ? q.q.replace('___', q.a) : q.k === 'say' ? q.p.no : q.w.no, ru = q.k === 'build' || q.k === 'speak' ? q.ru : q.k === 'quiz' ? q.note : q.k === 'say' ? q.p.ru : q.k === 'form' ? `${q.w.no}: ${q.ask}` : q.w.ru; return `<li><p><b lang="nb">${esc(no)}</b></p><p class="muted">${esc(ru)}</p></li>`; }).join('')}</ul>` : ''}</div>`;
 }
