@@ -165,7 +165,8 @@ const ART = (() => {
     boble: bubble(SEA) + p('M38 40H92V74H84V90L68 74H38z', SUN) + s('M66 40H92V74H84V90L68 74H66z') + l('M20 32H60M20 44H32', PAPER, 4.500) + l('M50 52H80M50 63H70', INK, 4.500),
     snakk: bubble(RED, 'M8 14H92V68H48L28 90V68H8z') + s('M50 14H92V68H50z') + l('M24 32H76M24 48H58', PAPER, 6),
     ropert: p('M20 40L78 12V80L20 58z', RED) + s('M20 49H78V80L20 58z') + r(10, 38, 14, 22, INK, 3) + p('M26 59L42 65 46 88H34z', INK) + l('M86 32L96 26M88 46H98M86 60L96 66', SUN, 5) + e(78, 46, 7, 34, '#a82f1e'),
-    isbre: r(0, 62, 100, 32, SEA) + p('M10 62L30 22 44 34 58 10 84 44 92 62z', PAPER) + p('M58 10L84 44 92 62H62z', SKY) + p('M30 22L44 34 40 62H26z', SKY) + p('M18 62H86L70 86 52 80 36 90z', '#6db7dc') + l('M4 70H12M88 72H98', SKY, 3),
+    isbre: r(4, 8, 92, 60, SKY, 6) + p('M4 86V34L26 14 46 52 40 86zM96 86V28L78 12 56 50 62 86z', '#55677a') + s('M78 12L96 28V86H72z') + p('M44 26H60L64 50 78 88H20L38 52z', PAPER) + p('M54 26H60L64 50 78 88H60z', '#cfe6f1') + l('M44 40l12 3M40 54l18 4M33 68l28 4', '#7fb7d3', 3) + r(4, 84, 92, 10, SEA, 3),
+    himmel: r(6, 10, 88, 78, '#5fa9d6', 10) + c(66, 38, 14, SUN) + p('M20 66q-10 0-9-10 1-8 10-8 2-10 13-10 10 0 12 9 11 0 10 10 0 9-9 9z', PAPER) + p('M58 80q-7 0-6-7t8-6q2-7 9-7t9 6q8 0 8 7t-7 7z', '#dff1f8'),
     vindmølle: p('M47 40H53L57 92H43z', PAPER) + s('M50 40H53L57 92H50z') + p('M50 38L44 6Q50 -2 54 8zM50 38L80 50Q86 58 74 58zM50 38L24 56Q14 58 18 48z', PAPER) + c(50, 38, 5, RED) + r(6, 88, 88, 6, LEAF),
     søppel: r(20, 26, 60, 66, PINE, 4) + s('M56 26H80V88q0 4-4 4H56z') + r(14, 16, 72, 11, INK, 3) + r(40, 8, 20, 9, INK, 3) + l('M42 48L50 38 58 48M62 54L64 66 52 70M46 70L36 64 41 54', PAPER, 5),
     ulv: p('M50 92L22 60 14 12 36 30H64L86 12 78 60z', FOG) + p('M14 12L36 30 24 44zM86 12L64 30 76 44z', '#5f727e') + p('M50 92L34 66 50 46 66 66z', PAPER) + p('M43 78H57L50 88z', INK) + p('M30 48L43 54 32 57zM70 48L57 54 68 57z', SUN) + s('M50 30H64L86 12 78 60 50 92z'),
@@ -203,36 +204,36 @@ ART.stjerne = `<path d="M50 6L62 36 94 38 69 59 78 91 50 73 22 91 31 59 6 38 38 
 
 /* Какой рисунок у какого слова. Первые пять в строке висят на плакате темы. «слово>рисунок», если они называются по-разному */
 const PICS = Object.fromEntries(Object.entries({
-  hilsen: 'hilsen>hånd samtale>boble språk>ordbok land>flagg bokstav>tavle venn>glad adresse>brev telefonnummer>mobil nabo>hus dag>sol kurs>bok spørsmål>snakk navn>pass uke>klokke',
+  hilsen: 'hilsen>hånd samtale>boble språk>ordbok land>flagg bokstav>tavle venn>glad adresse>brev telefonnummer>mobil nabo>hus dag>sol kurs>bok spørsmål>snakk',
   familie: 'mor bestefar barn far gave familie bestemor søster>jente bror>gutt jente gutt sønn>gutt datter>jente bursdag>kake ektemann>far kone>mor barnebarn>barn kjæreste>hjerte',
   hus: 'dør stol lampe nøkkel vindu hus leilighet>byen soverom>seng bad>badekar bord seng tak hage skap teppe trapp',
   mat: 'eple fisk brød ost kopp kjøtt grønnsak frukt potet melk vann middag>tallerken regning egg smør salt sukker suppe kniv gaffel skje',
-  skole: 'tavle blyant sekk bok time>klokke skole elev>gutt fag>ordbok prøve>papir eksamen>diplom ord>ordbok side>bok papir friminutt>ball',
+  skole: 'tavle blyant sekk bok time>klokke skole elev>gutt prøve>papir eksamen>diplom ord>ordbok side>bok papir friminutt>ball',
   jobb: 'jobb>mappe verktøy>hammer kontor>pc lønn>mynter pause>kopp møte>boble søknad>brev intervju>snakk snekker>hammer sykepleier>stetoskop kontrakt>papir ferie>strand arbeidsdag>klokke vakt>klokke',
   fritid: 'hytte ball konsert>gitar ski tur>støvel film spill>terning kamp>ball bilde billett kino>film hobby>palett sang>note musikk>note fest>ballong kveld>måne museum',
-  by: 'sykkel buss kirke bru kart by>byen gate>vei bil tog stasjon>tog holdeplass flyplass>fly sentrum>byen vei bygning>hotell park>tre bibliotek>bok trikk',
+  by: 'sykkel buss kirke bru kart by>byen bil tog stasjon>tog holdeplass flyplass>fly sentrum>byen vei bygning>hotell park>tre bibliotek>bok trikk',
   butikk: 'genser lue pose kjole sko butikk pris>prislapp krone>mynter kvittering>regning jakke lommebok skjorte bukse farge>farger kort>bankkort kasse vare>kasse tilbud>prislapp',
   helse: 'øye medisin tann hånd feber>termometer hode fot lege>stetoskop sykehus apotek>medisin øre nese munn bein tannlege>tann resept>papir',
-  natur: 'fjell fugl skog blomst sol fjord hav tre dyr>elg regn snø vind himmel>sky stein innsjø>fjord strand hund katt sommer>sol vinter>snø vær>sky',
+  natur: 'fjell fugl skog blomst sol fjord hav tre dyr>elg regn snø vind himmel stein innsjø>fjord strand hund katt sommer>sol vinter>snø vær>sky',
   verden: 'verden>globus fly koffert flagg øy reise>fly kyst>strand pass nyhet>avis hovedstad>byen sted>kart kultur>maske historie>rull tradisjon>vikingskip visum>pass hotell',
-  folelser: 'følelse>hjerte glede>glad sorg>trist krangel>lyn barndom>ballong forhold>hjerte',
-  okonomi: 'konto>bankkort bolig>hus strøm>lyn forsikring>paraply møbel>stol inntekt>mynter budsjett>graf husleie>nøkkel skatt>regning beløp>mynter utgift>regning garanti>diplom',
+  folelser: 'følelse>hjerte glede>glad sorg>trist barndom>ballong forhold>hjerte',
+  okonomi: 'konto>bankkort bolig>hus strøm>lyn forsikring>paraply møbel>stol inntekt>mynter budsjett>graf skatt>regning beløp>mynter utgift>regning garanti>diplom',
   ferie: 'telt ferge utsikt>fjell bagasje>koffert mål>kompass rute>kart avgang>tog ankomst>fly severdighet>museum sti>støvel forsinkelse>klokke overnatting>seng opplevelse>bilde',
   medier: 'avis reklame>ropert melding>boble skjerm>pc passord>lås artikkel>avis nettsted>pc rykte>snakk journalist>penn program>mobil abonnement>brev',
   miljo: 'isbre energi>vindmølle rovdyr>ulv avfall>søppel miljø>tre klima>globus forurensning>fabrikk utslipp>fabrikk løsning>pære temperatur>termometer storm>vind avling>aks art>elg',
-  arbeidsliv: 'stilling>mappe samarbeid>brikker frist>klokke attest>diplom kunnskap>bok utdanning>diplom bedrift>fabrikk ferdighet>hammer overtid>måne',
-  samfunn: 'valg debatt>boble lov>paragraf likestilling>vekt vedtak>klubbe demokrati>valg velger>valg regjering>museum forslag>pære velferd>hjerte innvandrer>koffert',
+  arbeidsliv: 'stilling>mappe samarbeid>brikker frist>klokke attest>diplom kunnskap>bok utdanning>diplom bedrift>fabrikk ferdighet>hammer',
+  samfunn: 'valg debatt>boble lov>paragraf likestilling>vekt vedtak>klubbe demokrati>valg velger>valg regjering>museum forslag>pære velferd>hjerte',
   vitenskap: 'forskning>kolbe vitenskap>mikroskop oppfinnelse>pære maskin>tannhjul celle forsøk>kolbe oppdagelse>lupe resultat>graf programvare>pc bevis>papir utvikling>graf',
   kunst: 'maler>palett forestilling>maske roman>bok skulptur>byste maleri>bilde forfatter>penn utstilling>museum skuespiller>maske manus>papir anmeldelse>avis dikt>penn',
-  rett: 'dom>klubbe rettssak>vekt personvern>lås straff>gitter advokat>mappe domstol>museum fengsel>gitter dommer>klubbe bot>regning innbrudd>nøkkel klage>brev',
+  rett: 'dom>klubbe rettssak>vekt personvern>lås straff>gitter advokat>mappe domstol>museum fengsel>gitter dommer>klubbe bot>regning klage>brev',
   livsstil: 'kosthold>eple vaksine>sprøyte bevegelse>sko søvn>måne behandling>stetoskop symptom>termometer bivirkning>medisin henvisning>papir fastlege>stetoskop allergi>blomst',
   meninger: 'argument>snakk kompromiss>brikker tvil>veivalg synspunkt>øye kritikk>ropert uenighet>boble fordel>glad ulempe>trist hensikt>kompass',
-  akademisk: 'problemstilling>lupe avhandling>ordbok drøfting>boble omfang>graf tilnærming>kompass funn>lupe grunnlag>bok slutning>pære',
+  akademisk: 'problemstilling>lupe drøfting>boble omfang>graf tilnærming>kompass funn>lupe grunnlag>bok slutning>pære',
   sprak: 'ordforråd>ordbok rettskriving>penn uttrykk>snakk tonefall>note nyanse>farger budskap>brev ironi>maske dialekt>boble',
-  naringsliv: 'marked>butikk omsetning>mynter aksje>graf råvare>aks leverandør>kasse forhandling>boble eiendom>hus rente>prislapp overskudd>graf',
-  historie: 'forfader>vikingskip minnesmerke>byste arv>nøkkel århundre>klokke utvandring>ferge selvstendighet>flagg seier>krone overgang>bru opprinnelse>tre',
-  sinn: 'bevissthet>hjerne medfølelse>hjerte lengsel>måne nysgjerrighet>lupe forventning>gave lettelse>glad skam>trist utholdenhet>støvel',
-  etikk: 'makt>krone ytringsfrihet>ropert dilemma>veivalg overvåking>øye verdighet>byste rettsstat>paragraf korrupsjon>mynter åpenhet>vindu tillatelse>pass fordeling>vekt medvirkning>valg mangfold>farger'
+  naringsliv: 'marked>butikk omsetning>mynter aksje>graf råvare>aks leverandør>kasse forhandling>boble eiendom>hus overskudd>graf',
+  historie: 'forfader>vikingskip minnesmerke>byste utvandring>ferge selvstendighet>flagg seier>krone overgang>bru opprinnelse>tre',
+  sinn: 'bevissthet>hjerne medfølelse>hjerte nysgjerrighet>lupe forventning>gave lettelse>glad skam>trist utholdenhet>støvel',
+  etikk: 'makt>krone ytringsfrihet>ropert dilemma>veivalg overvåking>øye rettsstat>paragraf korrupsjon>mynter åpenhet>vindu tillatelse>pass fordeling>vekt medvirkning>valg mangfold>farger'
 }).map(([t, s]) => [t, Object.fromEntries(s.split(' ').map(x => { const [w, a] = x.split('>'); return [w, a || w]; }))]));
 
 const art = (id, cls = '') => `<svg class="art-svg${cls ? ' ' + cls : ''}" viewBox="0 0 100 100" aria-hidden="true">${ART[id]}</svg>`;
@@ -251,6 +252,12 @@ function cluster(t, cls = 'cover') {
   return `<svg class="${cls}" viewBox="0 0 300 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="150" cy="110" r="98" fill="#fff" opacity=".5"/>${b ? at(b, 14, 84, 84) : ''}${c ? at(c, 204, 84, 84) : ''}${at(a, 90, 36, 120)}</svg>`;
 }
 /* Школьный плакат: предметы с подписями по-норвежски, нажатие показывает перевод */
-const chart = t => `<div class="chart" style="${paintOf(t.i)}"><p class="chart-name" lang="nb">${esc(t.no)}</p><ul>${posterWords(t).map(w => `<li><button data-act="peek" data-v="${esc(w.id)}">${art(picOf(w))}<b lang="nb">${noHtml(w)}</b></button></li>`).join('')}</ul></div>`;
+/* Длинное слово на узком плакате уменьшаем, чтобы оно не рвалось посередине */
+function fitWords(els = document.querySelectorAll('.chart b, .pl-name b')) {
+  els = [...els]; els.forEach(e => { e.style.fontSize = ''; e.classList.remove('brk'); });
+  els.map(e => [e, e.clientWidth, e.scrollWidth, parseFloat(getComputedStyle(e).fontSize)]).forEach(([e, w, s, f]) => { if (!w || s <= w) return; const to = f * w / s * .97; e.style.fontSize = Math.max(11.5, to).toFixed(1) + 'px'; e.classList.toggle('brk', to < 11.5); });
+}
+document.fonts?.ready.then(() => fitWords()); let fitW = innerWidth; addEventListener('resize', () => { if (innerWidth !== fitW) { fitW = innerWidth; fitWords(); } });
+const chart = t => `<div class="chart" style="${paintOf(t.i)}"><p class="chart-name" lang="nb">${esc(t.no)}</p><ul>${posterWords(t).map(w => `<li><button data-act="peek" data-v="${esc(w.id)}">${art(picOf(w))}<b lang="nb">${noHtml(w)}</b><span class="sr">, показать перевод</span></button></li>`).join('')}</ul></div>`;
 /* Знак: дом, внутри которого буква å */
 const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 17L20 3l17 14v20H3z" fill="#d3402b"/><path d="M1 18L20 2l19 16" fill="none" stroke="#14263b" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="14" r="2.600" fill="none" stroke="#fffaf0" stroke-width="2.200"/><path d="M26 33V22M26 27.500a6 5.700 0 1 1-12 0 6 5.700 0 0 1 12 0z" fill="none" stroke="#fffaf0" stroke-width="3.600" stroke-linecap="round"/></svg>';
