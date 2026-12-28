@@ -88,7 +88,7 @@ const again = it => { const o = { re: true }; return it.k === 'build' ? Q.build(
 
 /* Ответ принят: считаем, запоминаем, показываем разбор */
 function settle(it, ok) {
-  it.done = true; it.ok = ok; if (it.k !== 'ready' && it.k !== 'talk' && X.kind !== 'level') react(ok);
+  it.done = true; it.ok = ok; if (it.k !== 'ready' && it.k !== 'talk' && !isTest(X)) react(ok); // в проверках уровня ответ не выдаём
   const w = it.w, words = ['mean', 'back', 'write', 'listen'].includes(it.k);
   if (X.kind === 'level') { if (ok && w) markKnown(w); }
   else if (words && !it.soft && (ok || !it.re)) mark(w, ok, it.re);

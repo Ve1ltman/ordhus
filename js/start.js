@@ -1,6 +1,8 @@
 /* Первый запуск: четыре коротких шага по адресам #/start … #/start/4, поэтому кнопка «Назад» на телефоне работает.
    До последней кнопки ничего не меняется. Здесь же общие части экранов итога: фонарь, числа, флажки */
-let Z = null;
+let Z = null; try { Z = JSON.parse(sessionStorage.getItem('ordhus-start')); } catch { /* хранилище закрыто */ }
+const keepZ = () => { try { if (Z) sessionStorage.setItem('ordhus-start', JSON.stringify(Z)); else sessionStorage.removeItem('ordhus-start'); } catch { /* хранилище закрыто */ } };
+let begunHere = false, steps = 0; // первый запуск пройден на этой странице; сколько шагов сделано вперёд
 const FROM = [
   ['zero', 'a', 'Начинаю с нуля', 'Приветствия, знакомство, первые слова', 'boble', 0],
   ['a', 'a', 'Знаю немного', 'Отдельные слова и простые фразы', 'ordbok', 5],
@@ -12,7 +14,7 @@ const PACE = [[5, 'Легко'], [10, 'В темпе'], [20, 'Усердно']];
 const tasksOf = n => plural(n, 'задание', 'задания', 'заданий');
 const startStep = () => Math.min(4, Math.max(1, +R[1] || 1));
 function vStart() {
-  Z ||= { from: '', topic: '', goal: S.opt.goal };
+  Z = { from: '', topic: '', goal: S.opt.goal, ...Z };
   const n = startStep(), lvl = FROM.find(f => f[0] === Z.from)?.[1] || 'a', list = topicsOf(lvl), t = topicById(Z.topic)?.lvl === lvl ? topicById(Z.topic) : null;
   const pick = (act, v, on, pic, i, name, sub) => `<li><button data-act="${act}" data-v="${v}" aria-pressed="${on}">${tile(pic, i)}<span><b>${name}</b><small>${sub}</small></span></button></li>`;
   const page = {
@@ -27,16 +29,23 @@ function vStart() {
         <div class="row">${!canNotify() ? '' : reminding() ? `<p class="okline" role="status">${ic('ok')}Уведомления включены</p>` : Notification.permission === 'denied' ? '<p class="muted">Уведомления для этого сайта запрещены в браузере. Календарь работает и без них.</p>' : '<button class="btn quiet" data-act="remon">Включить уведомления</button>'}<button class="btn quiet" data-act="ics">Добавить в календарь</button></div></div>
       <div class="plan"><h2>Твой план</h2><ul><li>${art('kalender')}<span>Тема недели <b>${esc((t || list[0]).ru)}</b></span></li><li>${art('lampe')}<span>Каждый день <b>${tasksOf(Z.goal)}</b></span></li><li>${art('diplom')}<span>На седьмой день <b>тест из 20 вопросов</b></span></li></ul></div>`]
   }[n]();
-  return `<div class="wrap narrow startpage"><div class="xhead"><a class="xclose" href="#/${n > 2 ? 'start/' + (n - 1) : n === 2 ? 'start' : ''}" aria-label="${n > 1 ? 'Вернуться на шаг' : 'Вернуться на главную'}">${ic(n > 1 ? 'back' : 'no')}</a><div class="bar" role="progressbar" aria-label="Шаг" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${n}"><i style="width:${n * 25}%"></i></div><span class="xnum">${n} из 4</span></div>
+  return `<div class="wrap narrow startpage"><div class="xhead">${n > 1 ? `<button class="xclose" data-act="zback" aria-label="Вернуться на шаг">${ic('back')}</button>` : `<a class="xclose" href="#/" aria-label="Вернуться на главную">${ic('no')}</a>`}<div class="bar" role="progressbar" aria-label="Шаг" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${n}"><i style="width:${n * 25}%"></i></div><span class="xnum">${n} из 4</span></div>
     <h1 tabindex="-1">${page[0]}</h1><p class="lead">${page[1]}</p>${page[2]}${n === 4 ? '<div class="startgo"><button class="btn" data-act="zgo">Начать первое занятие</button></div>' : ''}</div>`;
 }
+const stepTo = n => { keepZ(); steps++; go('start/' + n); };
+/* Тема выбрана на другом экране, например после теста уровня: остаются цель и напоминание */
+function beginWith(id) { const l = topicById(id).lvl; Z = { from: FROM.find(f => f[1] === l && f[0] !== 'zero')[0], topic: id, goal: S.opt.goal }; stepTo(3); }
+/* «Назад» из первого занятия проходит шаги насквозь и открывает экран, с которого всё началось */
+const skipSteps = () => R[0] === 'start' && S.week && begunHere && history.back();
 const START_ACT = {
-  zfrom(v) { if (hurry()) return; if (Z.from !== v) Z.topic = ''; Z.from = v; const l = FROM.find(f => f[0] === v)[1]; Z.topic ||= topicsOf(l)[0].id; go('start/2'); },
-  ztopic(v) { if (hurry()) return; Z.topic = v; go('start/3'); },
-  zgoal(v) { if (hurry()) return; Z.goal = +v; go('start/4'); },
+  zback() { if (hurry()) return; const n = startStep(); if (steps > 0) { steps--; history.back(); } else go(n > 2 ? 'start/' + (n - 1) : 'start'); },
+  zfrom(v) { if (hurry()) return; if (Z.from !== v) Z.topic = ''; Z.from = v; const l = FROM.find(f => f[0] === v)[1]; Z.topic ||= topicsOf(l)[0].id; stepTo(2); },
+  ztopic(v) { if (hurry()) return; Z.topic = v; stepTo(3); },
+  zgoal(v) { if (hurry()) return; Z.goal = +v; stepTo(4); },
   zgo() {
     if (hurry()) return; const id = topicById(Z.topic) ? Z.topic : topicsOf(FROM.find(f => f[0] === Z.from)?.[1] || 'a')[0].id;
-    ACT.goal(String(Z.goal)); Z = null; startWeek(id); dropX('day/'); sel = id; go('drill/day');
+    S.opt.goal = Z.goal; const d = S.days[dayKey()]; if (d && !litDay(dayKey())) setGoal(d);
+    Z = null; keepZ(); begunHere = true; steps = 0; startWeek(id); dropX('day/'); sel = id; go('drill/day');
   }
 };
 let pageAt = 0; // второе нажатие из двойного не должно выбрать ответ на следующем шаге

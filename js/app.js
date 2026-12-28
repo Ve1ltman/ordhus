@@ -185,7 +185,7 @@ function answerCard(ok) {
   else if (!ok && !C.flipped) return reveal();
   C.reveal = 0; cardAt = Date.now(); hush();
   C.hist.push({ q: C.q.slice(), prev: S.words[w.id], missed: new Set(C.missed), w });
-  mark(w, ok, C.missed.has(w)); logDay('c', w.topic); save(); react(ok);
+  mark(w, ok, C.missed.has(w)); logDay('c', w.topic); save(); if (ok) react(true);
   C.busy = true;
   const deck = C; // за время анимации можно успеть открыть другую колоду
   const done = () => {
@@ -416,6 +416,7 @@ function route(first) {
   if (R[0] === 'words' && R[1] === 'add') { W.add = true; W.msg = ''; }
   resetArmed = 0; notice = ''; incoming = null; dev = null; devSent = '';
   pageAt = Date.now(); render(first === 'first' ? first : true); if (first !== 'first') soonSounds();
+  skipSteps();
   if (fresh) startX();
 }
 
@@ -443,7 +444,7 @@ const ACT = {
   say(v) { if (C?.dragged) return; speak(v); if (!byKey && ['cards', 'drill'].includes(R[0]) && document.activeElement?.dataset.act === 'say') document.activeElement.blur(); }, // после щелчка пробел и Enter снова про задание
   /* Предмет на плакате: нажал, и подпись сменилась на перевод */
   peek(v) { const w = wordById(v), b = [...document.querySelectorAll('[data-act=peek]')].find(x => x.dataset.v === v), l = b.querySelector('b'), ru = l.lang === 'nb'; l.lang = ru ? 'ru' : 'nb'; l.innerHTML = ru ? esc(w.ru) : noHtml(w); fitWords([l]); b.classList.toggle('seen', ru); b.querySelector('.sr').textContent = ru ? ', показать слово' : ', показать перевод'; if (ru) { say(w.ru); speak(w.no); } },
-  week(v) { startWeek(v); dropX('day/'); sel = v; go(''); },
+  week(v) { if (!S.week) return beginWith(v); startWeek(v); dropX('day/'); sel = v; go(''); },
   flip() { if (!hasty()) flip(); }, know(v) { if (!hasty()) answerCard(v === '1'); },
   deck(v) { newCards(SETS[C.t.id] ? deckById(C.t.id) : topicNow(), v); C.manual = true; render(); focusCard(); },
   undo() { if (C.busy || hasty()) return; const h = C.hist.pop(); if (!h) return; C.reveal = 0; if (h.prev) S.words[h.w.id] = h.prev; else delete S.words[h.w.id]; if (S.days[dayKey()]) logDay('c', h.w.topic, -1); C.q = h.q; C.missed = h.missed; C.flipped = false; save(); render(); focusCard(); },
@@ -579,6 +580,15 @@ async function keepSounds() {
 let soundsAt = 0;
 const soonSounds = () => { clearTimeout(soundsAt); soundsAt = setTimeout(keepSounds, 2500); };
 soonSounds(); addEventListener('online', soonSounds);
+/* При первом входе шрифты приходят раньше, чем включается sw.js. Просим их ещё раз через него, чтобы остались и без интернета */
+async function keepFonts() {
+  const link = $('link[rel=stylesheet][href*="fonts.googleapis"]'); if (!link || !('caches' in window) || !navigator.serviceWorker?.controller || !online()) return;
+  try {
+    await document.fonts.ready; const files = performance.getEntriesByType('resource').map(r => r.name).filter(u => u.startsWith('https://fonts.gstatic.com/')), have = (await (await caches.open('ordhus-fonts')).keys()).map(r => r.url);
+    await Promise.all([link.href, ...new Set(files)].filter(u => !have.includes(u)).map(u => fetch(u)));
+  } catch { /* в другой раз */ }
+}
+setTimeout(keepFonts, 3000); navigator.serviceWorker?.addEventListener('controllerchange', () => setTimeout(keepFonts, 1500));
 if ('caches' in window) caches.open('ordhus-lyd-3').then(c => c.keys()).then(k => { k.forEach(r => haveSounds.add(r.url.split('/').pop().replace('.mp3', ''))); if (!online()) soundsBack(); }).catch(() => {});
 setInterval(() => { checkTime(); wake(); soonSounds(); }, 60000);
 

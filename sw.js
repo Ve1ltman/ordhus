@@ -1,7 +1,7 @@
 /* Офлайн-режим и уведомления.
    Каждая версия хранится целиком в своём кэше, поэтому старые и новые файлы не смешиваются.
    VERSION ставит node tools/stamp.js, его надо запускать перед публикацией */
-const VERSION = 'fa2eca5d05';
+const VERSION = '839ac167a1';
 importScripts('js/remind.js');
 const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts', SOUNDS = 'ordhus-lyd-3';
 const LOCAL = location.hostname === 'localhost'; // при разработке сначала сервер, чтобы правки были видны сразу
