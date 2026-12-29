@@ -1,11 +1,11 @@
 /* Офлайн-режим и уведомления.
    Каждая версия хранится целиком в своём кэше, поэтому старые и новые файлы не смешиваются.
    VERSION ставит node tools/stamp.js, его надо запускать перед публикацией */
-const VERSION = '839ac167a1';
+const VERSION = 'a6b10bbb9a';
 importScripts('js/remind.js');
 const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts', SOUNDS = 'ordhus-lyd-3';
 const LOCAL = location.hostname === 'localhost'; // при разработке сначала сервер, чтобы правки были видны сразу
-const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/art.js', 'js/art2.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/level.js', 'js/oral.js', 'js/device.js', 'js/start.js', 'js/more/phrases.js', 'js/more/phrases2.js', 'js/more/grammar.js', 'js/more/grammar2.js', 'js/more/variants.js', 'js/more/orders.js', 'js/more/sounds.js', 'js/more/place.js', 'js/more/ear.js', 'js/more/close.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
+const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/art.js', 'js/art2.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/level.js', 'js/oral.js', 'js/device.js', 'js/start.js', 'js/errors.js', 'js/more/phrases.js', 'js/more/phrases2.js', 'js/more/grammar.js', 'js/more/grammar2.js', 'js/more/variants.js', 'js/more/orders.js', 'js/more/sounds.js', 'js/more/place.js', 'js/more/ear.js', 'js/more/close.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
   ...['01-hilsen', '02-familie', '03-hus', '04-mat', '05-skole', '06-jobb', '07-fritid', '08-by', '09-butikk', '10-helse', '11-natur', '12-verden', '13-b1', '14-b2', '15-c1'].map(f => `js/data/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
   const r = await fetch(`${f}?v=${VERSION}`, { cache: 'reload' });

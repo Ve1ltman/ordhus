@@ -14,8 +14,8 @@ const I = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const NAV = [['', 'Главная', 'home'], ['learn', 'Занятия', 'learn'], ['topics', 'Темы', 'topics'], ['words', 'Словарь', 'words'], ['progress', 'Прогресс', 'chart']];
-const PART = { cards: 'learn', texts: 'learn', test: 'learn', drill: 'learn', phrases: 'learn', level: 'topics' }; // к какому разделу относится экран
-const NAMES = { cards: 'Карточки', texts: 'Тексты', test: 'Тест', phrases: 'Фразы', grammar: 'Справочник', settings: 'Настройки', about: 'О приложении', level: 'Уровни' };
+const PART = { cards: 'learn', texts: 'learn', test: 'learn', drill: 'learn', phrases: 'learn', errors: 'learn', level: 'topics' }; // к какому разделу относится экран
+const NAMES = { cards: 'Карточки', texts: 'Тексты', test: 'Тест', phrases: 'Фразы', grammar: 'Справочник', settings: 'Настройки', about: 'О приложении', level: 'Уровни', errors: 'Работа над ошибками' };
 const starting = () => R[0] === 'start' && !S.week; // пошаговое начало, пока не выбрана первая тема
 
 let R = []; // текущий адрес
@@ -64,13 +64,13 @@ function vHome() {
 }
 function vToday(w, t, day) {
   const left = t.words.length - knownIn(t), rep = t.words.filter(due).length, d = weekToday(), all = WORDS.filter(due).length, tx = t.texts.findIndex(x => !S.texts[x.id]), toTest = 7 - day, tried = S.tests.filter(x => x.t === t.id && x.d === dayKey()).pop(), n = streak(), p = phraseOfDay(), next = GOT.find(g => !S.got.includes(g.id)), lw = topicsOf(t.lvl).flatMap(x => x.words), lk = lw.filter(known).length, ak = WORDS.filter(known).length;
-  const row = (href, icon, name, sub, done) => `<li><a href="${href}">${tile(...icon)}<span><b>${name}</b><small>${sub}</small></span>${done ? `<span class="done">${ic('ok')}<span>сегодня сделано</span></span>` : ''}</a></li>`;
+  const wrong = misses().length, row = (href, icon, name, sub, done) => `<li><a href="${href}">${tile(...icon)}<span><b>${name}</b><small>${sub}</small></span>${done ? `<span class="done">${ic('ok')}<span>сегодня сделано</span></span>` : ''}</a></li>`;
   return `<section class="wrap home" id="today" tabindex="-1"><div><h2>На сегодня</h2><ul class="tasks">
       ${row('#/cards/' + t.id, ['ordbok', 5], 'Карточки', left ? `Осталось выучить ${nWords(left)}` : rep ? `Пора повторить ${nWords(rep)}` : 'Все слова темы выучены', !left && !rep)}
       ${row(tx < 0 ? '#/texts/' + t.id : `#/texts/${t.id}/${tx}`, ['avis', 3], 'Текст с пропусками', tx < 0 ? 'Все тексты темы пройдены, можно улучшить результат' : esc(t.texts[tx].ru), d.t)}
       ${row('#/drill/rep', ['klokke', 0], 'Повторение', all ? `Пора вспомнить ${nWords(all)} из всех тем` : 'На сегодня всё повторено', false)}
       ${row('#/test/' + t.id, ['diplom', 4], 'Недельный тест', w.passed ? 'Сдан' : tried ? `Сегодня ${tried.s} из ${tried.n}, для зачёта нужно ${Math.ceil(PASS * tried.n)}` : toTest > 0 ? `${dateRu(addDays(w.start, 6))}, можно пройти раньше` : 'Пора проверить, что запомнилось', w.passed && d.q)}
-      </ul></div><aside><h2>Всего</h2><p class="total"><b>${lk}</b> из ${lw.length} слов уровня ${stepById(t.lvl).name} ты уже знаешь</p>${ak > lk ? `<p class="muted">Вместе с другими уровнями и своими словами: ${ak}.</p>` : ''}
+      ${wrong ? row('#/errors', ['viskelær', 1], 'Работа над ошибками', `${wrong === 1 ? 'Ждёт' : 'Ждут'} исправления: ${nMiss(wrong)}`, false) : ''}</ul></div><aside><h2>Всего</h2><p class="total"><b>${lk}</b> из ${lw.length} слов уровня ${stepById(t.lvl).name} ты уже знаешь</p>${ak > lk ? `<p class="muted">Вместе с другими уровнями и своими словами: ${ak}.</p>` : ''}
       <p>${n > 1 ? `Фонарь горит ${plural(n, 'день', 'дня', 'дней')} подряд.` : n ? 'Фонарь зажжён один день. Завтра будет серия.' : 'Зажги фонарь, и начнётся серия дней.'}</p>
       ${next ? `<p class="muted">Дальше на пристани: ${next.name.toLowerCase()}. ${next.how}, пока ${Math.min(next.need, next.have())} из ${next.need}.</p>` : ''}
       <p class="rem-link"><a href="#/progress">Весь прогресс</a> <a href="#/level">Уровни</a> <a href="#/settings/remind">${reminding() ? `Напоминание включено, ${S.rem.time}` : 'Поставить напоминание'}</a></p></aside>
@@ -272,7 +272,7 @@ function vText() {
   let panel;
   if (E.checked) {
     const s = gaps.filter((_, i) => gapOk(i)).length;
-    panel = `<section class="result"><h2>Верно ${s} из ${gaps.length}</h2><ul class="notes">${gaps.map((k, i) => `<li class="${gapOk(i) ? 'yes' : 'nope'}">${ic(gapOk(i) ? 'ok' : 'no')}<div><b lang="nb">${esc(k.a)}</b> <span class="muted">${POS[k.pos]}</span><p>${esc(k.note)}</p></div></li>`).join('')}</ul>
+    panel = `<section class="result"><h2>Верно ${s} из ${gaps.length}</h2><ul class="notes">${gaps.map((k, i) => `<li class="${gapOk(i) ? 'yes' : 'nope'}">${ic(gapOk(i) ? 'ok' : 'no')}<div><b lang="nb">${esc(k.a)}</b> <span class="muted">${POS[k.pos]}</span><p>${esc(k.note)}</p></div></li>`).join('')}</ul>${missLink('t', s < gaps.length)}
       <div class="row"><button class="btn quiet" data-act="again">Ещё раз</button>${E.i < t.texts.length - 1 ? `<a class="btn" href="#/texts/${t.id}/${E.i + 1}">Следующий текст</a>` : `<a class="btn" href="#/test/${t.id}">К тесту</a>`}</div></section>`;
   } else {
     panel = `<div class="panel"><p class="ask" id="ask">${askLine()}</p>${type ? KEYS : `<div class="opts">${E.opts[E.at].map(o => `<button lang="nb" data-act="opt" data-v="${esc(o)}" aria-pressed="${E.ans[E.at] === o}">${esc(o)}</button>`).join('')}</div>`}<button class="btn check" data-act="check"${full ? '' : ' disabled'}>Проверить</button></div>`;
@@ -310,6 +310,7 @@ const balance = s => { const o = (s.match(/«/g) || []).length, c = (s.match(/»
 function finishTest() {
   T.done = true; T.score = T.q.filter((q, i) => isRight(q, T.ans[i])).length;
   T.q.forEach((q, i) => { if (!q.w) return; if (!isRight(q, T.ans[i])) mark(q.w, false); else if (q.kind === 'write' && !known(q.w)) markKnown(q.w); }); // написал сам, значит знает
+  T.q.forEach((q, i) => { const m = q.kind === 'gap' ? missGap(T.t.texts[q.key[0]], q.g) : { k: q.kind, id: q.w.id }; if (isRight(q, T.ans[i])) missFix(m); else missAdd(m, T.ans[i], 'q'); });
   S.tests.push({ t: T.t.id, d: dayKey(), s: T.score, n: T.q.length });
   if (S.week?.topic === T.t.id && T.score / T.q.length >= PASS) S.week.passed = true;
   logDay('q', T.t.id); save(); saveTest(T); go('test/result');
@@ -319,12 +320,12 @@ function vResult() {
   const right = q => q.kind === 'gap' ? q.g.a : q.kind === 'mean' ? q.w.ru : q.w.no;
   return `<div class="wrap narrow"><div class="score">${ok && once(T) ? confetti() : ''}${houseIcon(T.t)}<div><h1>${T.score} из ${T.q.length}</h1><p>${ok ? `Тема «${esc(T.t.ru)}» сдана.` : `Для зачёта нужно ${Math.ceil(PASS * T.q.length)}. ${bestTest(T.t.id) >= PASS ? 'Но тема уже сдана раньше, и это не изменится.' : 'Повтори слова и попробуй снова.'}`}</p></div></div>
     <div class="row">${ok && n ? `<button class="btn" data-act="week" data-v="${n.id}">Начать тему «${esc(n.ru)}»</button>` : ok ? `<a class="btn" href="#/topics/${T.t.lvl}">Выбрать следующую тему</a>` : `<a class="btn" href="#/cards/${T.t.id}/learn">Повторить слова</a>`}<button class="btn quiet" data-act="starttest" data-v="${T.t.id}">Пройти ещё раз</button></div>
-    ${bad.length ? `<h2>Ошибки</h2>${nw ? `<p class="muted">${nw === 1 ? 'Слово из этого списка вернулось' : 'Слова из этого списка вернулись'} в карточки как «не знаю».</p>` : ''}<ul class="errors">${bad.map(([q, a]) => `<li><p${q.kind === 'gap' ? ' lang="nb"' : ''}>${q.kind === 'gap' ? esc(balance(plain(q.s))) : q.kind === 'mean' ? `<span lang="nb">${esc(q.w.no)}</span>` : esc(q.w.ru)}</p><p>${a?.trim() ? `<s>${esc(a)}</s>` : '<span class="muted">нет ответа:</span>'} <b>${esc(right(q))}</b></p>${q.kind === 'gap' ? `<p class="muted">${esc(q.g.note)}</p>` : ''}</li>`).join('')}</ul>` : '<p class="lead">Ни одной ошибки.</p>'}</div>`;
+    ${bad.length ? `<h2>Ошибки</h2>${nw ? `<p class="muted">${nw === 1 ? 'Слово из этого списка вернулось' : 'Слова из этого списка вернулись'} в карточки как «не знаю».</p>` : ''}<ul class="errors">${bad.map(([q, a]) => `<li><p${q.kind === 'gap' ? ' lang="nb"' : ''}>${q.kind === 'gap' ? esc(balance(plain(q.s))) : q.kind === 'mean' ? `<span lang="nb">${esc(q.w.no)}</span>` : esc(q.w.ru)}</p><p>${a?.trim() ? `<s>${esc(a)}</s>` : '<span class="muted">нет ответа:</span>'} <b>${esc(right(q))}</b></p>${q.kind === 'gap' ? `<p class="muted">${esc(q.g.note)}</p>` : ''}</li>`).join('')}</ul>${missLink('q')}` : '<p class="lead">Ни одной ошибки.</p>'}</div>`;
 }
 
 /* ---------- настройки ---------- */
 /* Есть ли в прогрессе хоть что-то, что жалко потерять */
-const hasWork = s => s.tests.length || s.mine.length || s.star.length || s.week || s.place || ['words', 'texts', 'days', 'rules', 'oral'].some(k => Object.keys(s[k]).length);
+const hasWork = s => s.tests.length || s.mine.length || s.star.length || s.miss.length || s.fixed || s.week || s.place || ['words', 'texts', 'days', 'rules', 'oral'].some(k => Object.keys(s[k]).length);
 const inside = s => `выучено слов: ${knownCount(s)}, своих слов: ${s.mine.length}, дней с занятиями: ${Object.keys(s.days).length}, тестов: ${s.tests.length}`;
 const knownCount = s => Object.values(s.words).filter(w => w.b > 0).length;
 function useProgress(d) { S = { ...d, rem: S.rem, opt: S.opt }; syncMine(S.mine); // напоминание и оформление у каждого устройства свои
@@ -360,6 +361,7 @@ function view() {
   if (a === 'grammar') return vGrammar(GRAMMAR.find(g => g.id === b));
   if (a === 'phrases') { if (topicById(b)) sel = b; return vPhrases(topicNow()); }
   if (a === 'about') return vAbout();
+  if (a === 'errors') return vErrors(b);
   if (a === 'drill' && DRILL[b]) { const key = b + '/' + (c || ''); if (!X || X.key !== key) X = takeX(key) || makeDrill(b, c); return vDrill(); }
   if (a === 'cards') { if (topicById(b)) sel = b; const t = SETS[b] ? (C?.t.id === b ? C.t : deckById(b)) : topicNow(); if (!C || C.t.id !== t.id || (c && C.mode !== c && !C.manual)) newCards(t, ['learn', 'later', 'rep', 'all'].includes(c) ? c : undefined); return vCards(); }
   if (a === 'texts') { if (topicById(b)) sel = b; const t = topicNow(); if (b === t.id && /^\d+$/.test(c) && t.texts[c]) { if (!E || E.t !== t || E.i !== +c) newText(t, +c); return vText(); } return vTexts(t); }
@@ -375,10 +377,10 @@ function applyTheme() {
   paintPage();
 }
 /* Каждый раздел и каждая тема окрашивают страницу в свой цвет */
-const FIELD = { learn: 0, topics: 8, words: 5, progress: 4, grammar: 3, phrases: 6, settings: 8, about: 2, level: 11, start: 8 };
+const FIELD = { learn: 0, topics: 8, words: 5, progress: 4, grammar: 3, phrases: 6, settings: 8, about: 2, level: 11, start: 8, errors: 1 };
 function paintPage() {
   const a = R[0] || '', t = a === 'cards' ? C?.t : a === 'test' && (R[1] === 'run' || R[1] === 'result') ? T?.t : a === 'drill' ? topicById(R[2]) || topicById(X?.topic) || (R[1] === 'day' || !R[2] ? topicById(S.week?.topic) : null) : ['topics', 'texts', 'test', 'phrases', 'learn'].includes(a) ? topicById(R[1]) || (a === 'texts' || a === 'test' ? topicNow() : null) : null;
-  const i = $('.sky', main) ? -1 : a === 'drill' && ['level', 'ear', 'speak'].includes(R[1]) ? 11 : a === 'learn' ? 0 : t && t.i >= 0 ? t.i % 12 : a === 'cards' ? 5 : R[1] === 'rule' ? 3 : R[1] === 'level' || R[1] === 'ear' || R[1] === 'speak' ? 11 : FIELD[a] ?? -1, d = document.documentElement;
+  const i = $('.sky', main) ? -1 : a === 'drill' && ['level', 'ear', 'speak'].includes(R[1]) ? 11 : a === 'learn' ? 0 : R[1] === 'err' ? 1 : t && t.i >= 0 ? t.i % 12 : a === 'cards' ? 5 : R[1] === 'rule' ? 3 : R[1] === 'level' || R[1] === 'ear' || R[1] === 'speak' ? 11 : FIELD[a] ?? -1, d = document.documentElement;
   d.style.cssText = `--kb:${d.style.getPropertyValue('--kb') || '0px'};` + (i < 0 ? '' : paintOf(i));
   d.classList.toggle('at-home', i < 0);
   const dark = d.dataset.theme === 'dark'; $('meta[name=theme-color]').content = dark ? '#142330' : i < 0 ? '#a9dcea' : PAINT[i];
@@ -457,6 +459,7 @@ const ACT = {
     if (gap >= 0) return document.querySelector(`[data-gap="${gap}"]`)?.focus();
     E.checked = true; saveDraft(E); const s = E.gaps.filter((_, i) => gapOk(i)).length, old = S.texts[E.x.id];
     if (!old || s > old.s) S.texts[E.x.id] = { s, n: E.gaps.length };
+    E.gaps.forEach((g, i) => { const m = missGap(E.x, g); if (gapOk(i)) missFix(m); else missAdd(m, E.ans[i], 't'); });
     logDay('t', E.t.id); save(); render(); say(`Верно ${s} из ${E.gaps.length}`);
     main.focus({ preventScroll: true }); $('.text').scrollIntoView({ block: innerHeight < 600 ? 'start' : 'center' });
   },
@@ -474,7 +477,7 @@ const ACT = {
   auto(v) { S.opt.auto = v === '1'; save(); render(); },
   demoflip() { D.flip = !D.flip; render(); }, demopick(v) { D.ans = v; render(); },
   async install() { const p = installer; installer = null; await p?.prompt(); render(); },
-  ...DRILL_ACT, ...PAGE_ACT, ...DEV_ACT, ...START_ACT,
+  ...DRILL_ACT, ...PAGE_ACT, ...MISS_ACT, ...DEV_ACT, ...START_ACT,
   export: () => download(new Blob([JSON.stringify(S)], { type: 'application/json' }), `ordhus-${dayKey()}.json`),
   ics() { download(new Blob([icsFile()], { type: 'text/calendar' }), 'ordhus.ics'); say('Файл календаря сохранён. Открой его, чтобы добавить событие.'); },
   async remon() { await enableReminders(); render(); },

@@ -105,9 +105,12 @@ function twinOf(w, input, full) { // full: пояснение в скобках 
 
 /* ---------- прогресс ---------- */
 const KEY = 'norsk-progress-v1';
-const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], rules: {}, place: null, oral: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false, fx: 'buzz' } });
+const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], miss: [], fixed: 0, rules: {}, place: null, oral: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false, fx: 'buzz' } });
 const GOALS = [5, 10, 20], DECKS = [10, 20, 0], RATES = [.7, .9, 1.05];
 let S = blank();
+/* Ошибки (js/errors.js): одно слово лежит в списке один раз, спрашивали перевод или написание */
+const MISS_MAX = 300, MISS_KINDS = ['mean', 'back', 'write', 'listen', 'art', 'form', 'build', 'say', 'quiz', 'gap'];
+const missKey = m => (['mean', 'back', 'write', 'listen'].includes(m.k) ? 'w' : m.k) + ':' + m.id;
 /* Слово, которое добавил человек: лишние пробелы убираем, длину ограничиваем */
 const tidy = (s, n) => typeof s === 'string' ? s.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, n) : '';
 /* own: прогресс с этого же устройства. Если часы временно ушли назад, даты из будущего остаются на месте, в расчётах они не участвуют */
@@ -121,6 +124,11 @@ function clean(d, own) {
   ids.forEach(id => { const s = obj(d.words)[id]; if (s) b.words[id] = { b: Math.min(6, num(s.b)), d: isDay(s.d) && (own || s.d <= far) ? s.d : today, ...(num(s.m) ? { m: num(s.m) } : {}) }; });
   if (Array.isArray(d.star)) b.star = [...new Set(d.star)].filter(id => ids.includes(id));
   if (Array.isArray(d.got)) b.got = [...new Set(d.got)].filter(id => GOT.some(g => g.id === id));
+  if (Array.isArray(d.miss)) { const seen = new Set(); d.miss.slice(-MISS_MAX).forEach(x => {
+    x = obj(x); if (!MISS_KINDS.includes(x.k) || typeof x.id !== 'string' || x.id.length > 200 || seen.has(missKey(x)) || (['mean', 'back', 'write', 'listen', 'art'].includes(x.k) && !ids.includes(x.id))) return;
+    seen.add(missKey(x)); b.miss.push({ k: x.k, id: x.id, a: tidy(x.a, 160), d: isDay(x.d) && x.d <= last ? x.d : today, f: ['c', 't', 'q'].includes(x.f) ? x.f : 'c', n: num(x.n) || 1 });
+  }); }
+  b.fixed = num(d.fixed);
   GRAMMAR.forEach(g => { const s = obj(d.rules)[g.id]; if (s) { const n = num(s.n) || g.quiz.length; b.rules[g.id] = { s: Math.min(n, num(s.s)), n }; } });
   TOPICS.forEach(t => t.texts.forEach(x => { const s = obj(d.texts)[x.id]; if (s) b.texts[x.id] = { s: Math.min(num(s.s), num(s.n)), n: num(s.n) }; }));
   if (Array.isArray(d.tests)) b.tests = d.tests.filter(x => x && topicById(x.t) && isDay(x.d)).map(x => { const n = num(x.n) || 20; return { t: x.t, d: x.d, s: Math.min(n, num(x.s)), n }; });
