@@ -1,17 +1,28 @@
 /* Офлайн-режим и уведомления.
    Каждая версия хранится целиком в своём кэше, поэтому старые и новые файлы не смешиваются.
-   VERSION ставит node tools/stamp.js, его надо запускать перед публикацией */
-const VERSION = 'a6b10bbb9a';
+   VERSION и SUM ставит node tools/stamp.js, его надо запускать перед публикацией */
+const VERSION = '33285f54c8';
+const SUM = '59abfedc0a0f0303c1f009602b22a04e798f5141'; // сумма содержимого FILES
 importScripts('js/remind.js');
 const CACHE = 'ordhus-' + VERSION, FONTS = 'ordhus-fonts', SOUNDS = 'ordhus-lyd-3';
 const LOCAL = location.hostname === 'localhost'; // при разработке сначала сервер, чтобы правки были видны сразу
-const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/art.js', 'js/art2.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/level.js', 'js/oral.js', 'js/device.js', 'js/start.js', 'js/errors.js', 'js/more/phrases.js', 'js/more/phrases2.js', 'js/more/grammar.js', 'js/more/grammar2.js', 'js/more/variants.js', 'js/more/orders.js', 'js/more/sounds.js', 'js/more/place.js', 'js/more/ear.js', 'js/more/close.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
+const FILES = ['index.html', 'css/style.css', 'js/config.js', 'js/remind.js', 'js/core.js', 'js/art.js', 'js/art2.js', 'js/art3.js', 'js/scene.js', 'js/drill.js', 'js/pages.js', 'js/app.js', 'js/level.js', 'js/oral.js', 'js/extra.js', 'js/device.js', 'js/start.js', 'js/errors.js', 'js/more/phrases.js', 'js/more/phrases2.js', 'js/more/grammar.js', 'js/more/grammar2.js', 'js/more/variants.js', 'js/more/orders.js', 'js/more/sounds.js', 'js/more/claims.js', 'js/more/talks.js', 'js/more/place.js', 'js/more/ear.js', 'js/more/close.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/badge.png',
   ...['01-hilsen', '02-familie', '03-hus', '04-mat', '05-skole', '06-jobb', '07-fritid', '08-by', '09-butikk', '10-helse', '11-natur', '12-verden', '13-b1', '14-b2', '15-c1'].map(f => `js/data/${f}.js`)];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
-  const r = await fetch(`${f}?v=${VERSION}`, { cache: 'reload' });
-  if (!r.ok) throw new Error(f + ' ' + r.status); // не скачалось всё: остаётся прежняя версия
-  await c.put(f, r);
-})))));
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const got = await Promise.all(FILES.map(async f => {
+    const r = await fetch(`${f}?v=${VERSION}`, { cache: 'reload' });
+    if (!r.ok) throw new Error(f + ' ' + r.status); // не скачалось всё: остаётся прежняя версия
+    return [f, r, new Uint8Array(await r.clone().arrayBuffer())];
+  }));
+  if (!LOCAL && await sumOf(got) !== SUM) throw new Error('файлы от разных версий'); // сайт обновился во время скачивания: попробуем при следующем входе
+  const c = await caches.open(CACHE); await Promise.all(got.map(([f, r]) => c.put(f, r)));
+})()));
+/* Как в tools/stamp.js: имя и содержимое каждого файла подряд, без \r */
+async function sumOf(got) {
+  const parts = got.flatMap(([f, , b]) => [new TextEncoder().encode(f), b.filter(x => x !== 13)]), all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0; for (const p of parts) { all.set(p, at); at += p.length; }
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(x => x.toString(16).padStart(2, '0')).join('');
+}
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ordhus-') && x !== CACHE && x !== FONTS && x !== SOUNDS).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);

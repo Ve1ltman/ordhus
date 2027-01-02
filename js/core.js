@@ -105,7 +105,7 @@ function twinOf(w, input, full) { // full: пояснение в скобках 
 
 /* ---------- прогресс ---------- */
 const KEY = 'norsk-progress-v1';
-const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], miss: [], fixed: 0, rules: {}, place: null, oral: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false, fx: 'buzz' } });
+const blank = () => ({ v: 1, words: {}, texts: {}, tests: [], week: null, days: {}, star: [], mine: [], got: [], miss: [], fixed: 0, rules: {}, talks: {}, best: 0, place: null, oral: {}, rem: { on: false, time: '19:00' }, opt: { theme: 'auto', dir: 'no', input: 'pick', goal: 5, deck: 10, rate: .9, size: 'm', auto: false, fx: 'buzz' } });
 const GOALS = [5, 10, 20], DECKS = [10, 20, 0], RATES = [.7, .9, 1.05];
 let S = blank();
 /* Ошибки (js/errors.js): одно слово лежит в списке один раз, спрашивали перевод или написание */
@@ -130,6 +130,7 @@ function clean(d, own) {
   }); }
   b.fixed = num(d.fixed);
   GRAMMAR.forEach(g => { const s = obj(d.rules)[g.id]; if (s) { const n = num(s.n) || g.quiz.length; b.rules[g.id] = { s: Math.min(n, num(s.s)), n }; } });
+  TOPICS.forEach(t => { const s = obj(d.talks)[t.id]; if (s && num(s.n)) b.talks[t.id] = { s: Math.min(num(s.n), num(s.s)), n: num(s.n) }; }); b.best = Math.min(999, num(d.best));
   TOPICS.forEach(t => t.texts.forEach(x => { const s = obj(d.texts)[x.id]; if (s) b.texts[x.id] = { s: Math.min(num(s.s), num(s.n)), n: num(s.n) }; }));
   if (Array.isArray(d.tests)) b.tests = d.tests.filter(x => x && topicById(x.t) && isDay(x.d)).map(x => { const n = num(x.n) || 20; return { t: x.t, d: x.d, s: Math.min(n, num(x.s)), n }; });
   if (d.week && topicById(d.week.topic) && isDay(d.week.start)) b.week = { topic: d.week.topic, start: d.week.start > (own ? far : today) ? today : d.week.start, n: num(d.week.n) || 1, passed: !!d.week.passed, today: { d: isDay(obj(d.week.today).d) ? d.week.today.d : '', c: num(obj(d.week.today).c), t: num(obj(d.week.today).t), q: num(obj(d.week.today).q) } };

@@ -63,9 +63,19 @@ for (const l in SIZE) {
   p.gap.forEach(q => { place++; if (q.length !== 5 || !q[0].includes('___') || q[2].length !== 3 || new Set([q[1], ...q[2]]).size !== 4 || !q[3] || !GR.some(g => g.id === q[4])) err('вопрос уровня', l, q[0]); });
   p.read.forEach(q => { place++; if (q.length !== 4 || q[3].length !== 3 || new Set([q[2], ...q[3]]).size !== 4 || /[а-яё]/i.test(q[0]) || !/[а-яё]/i.test(q[1])) err('чтение', l, q[1]); });
 }
+/* Утверждения к текстам и разговоры */
+const CM = (0, eval)(more('claims.js') + ';CLAIMS'), TK = (0, eval)(more('talks.js') + ';TALKS');
+let claims = 0, talks = 0;
+for (const t of TOPICS) {
+  const c = CM[t.id] || []; if (c.length !== t.texts.length) err('утверждения', t.id, c.length);
+  t.texts.forEach((x, i) => { const ss = x.text.replace(/\{([^|/]+)[^}]*\}/g, '$1').split(/(?<=[.!?]»?)\s+(?=[«A-ZÆØÅ])/); (c[i] || []).forEach(s => { claims++; const [no, key] = s.slice(1).split('|'); if (!'+-'.includes(s[0]) || /[а-яё]/i.test(s) || !key || ss.filter(y => y.includes(key)).length !== 1) err('утверждение', t.id, x.no, no); }); });
+  const d = TK[t.id]; if (!d) { err('нет разговора', t.id); continue; } talks++;
+  if (d.lines[d.lines.length - 1].me || d.lines.filter(l => l.me).length < 3) err('разговор', t.id);
+  d.lines.forEach(l => { if (!l.no || /[а-яё]/i.test(l.no) || !/[а-яё]/i.test(l.ru) || (l.me && (l.wrong.length < 2 || new Set([l.no, ...l.wrong]).size !== l.wrong.length + 1 || !l.note))) err('реплика', t.id, l.no); });
+}
 const RC = (0, eval)(more('sounds.js') + ';REC');
 for (const w of RC) { const f = w.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/é/g, 'e').replace(/[^a-z0-9]+/g, '-'); if (!fs.existsSync(path.join(__dirname, '../sound', f + '.mp3'))) err('нет записи', w); }
 const lyd = f => (fs.readFileSync(path.join(__dirname, '..', f), 'utf8').match(/ordhus-lyd-\d+/) || [])[0];
 if (lyd('sw.js') !== lyd('js/app.js')) err('разные номера ordhus-lyd в sw.js и js/app.js');
-console.log({ sounds: RC.size, phrases, place, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
+console.log({ sounds: RC.size, phrases, claims, talks, place, rules: GR.length, quiz, topics: TOPICS.length, words, texts, gaps, bad });
 process.exit(bad ? 1 : 0);

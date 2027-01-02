@@ -115,7 +115,7 @@ const oralStarts = () => { const x = (k, name) => `<li><a href="#/drill/${k}"><b
 /* Голоса загружаются не сразу: пустое упражнение собираем заново */
 function soundsBack() { // звук появился: оживляем задание, которое его ждало
   if (!X || X.done || R[0] !== 'drill') return;
-  if (X.kind === 'listen' && !X.i && (!X.items.length || (!X.items[0].done && X.count < 10))) { X = null; render(); return startX(); }
+  if (['listen', 'dikt'].includes(X.kind) && !X.i && (!X.items.length || (!X.items[0].done && X.count < 10))) { X = null; render(); return startX(); }
   if ($('.question.deaf') && !isDeaf(X.items[X.i])) { render(); startX(); }
 }
 addEventListener('online', soundsBack);

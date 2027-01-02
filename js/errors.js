@@ -11,6 +11,7 @@ const missWord = k => ['mean', 'back', 'write', 'listen'].includes(k);
 function missRef(it) {
   if (it.m) return it.m;
   if (missWord(it.k) || it.k === 'art') return { k: it.k, id: it.w.id };
+  if (it.k === 'dikt') return it.w ? { k: 'listen', id: it.w.id } : null;
   if (it.k === 'form') return { k: 'form', id: `${it.w.id}#${it.r.i}` };
   if (it.k === 'build') return { k: 'build', id: it.w ? it.w.id : `~${it.topic}~${it.no}` };
   if (it.k === 'say') return { k: 'say', id: `~${it.p.topic}~${it.p.no}` };

@@ -14,8 +14,8 @@ const I = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const NAV = [['', 'Главная', 'home'], ['learn', 'Занятия', 'learn'], ['topics', 'Темы', 'topics'], ['words', 'Словарь', 'words'], ['progress', 'Прогресс', 'chart']];
-const PART = { cards: 'learn', texts: 'learn', test: 'learn', drill: 'learn', phrases: 'learn', errors: 'learn', level: 'topics' }; // к какому разделу относится экран
-const NAMES = { cards: 'Карточки', texts: 'Тексты', test: 'Тест', phrases: 'Фразы', grammar: 'Справочник', settings: 'Настройки', about: 'О приложении', level: 'Уровни', errors: 'Работа над ошибками' };
+const PART = { cards: 'learn', texts: 'learn', test: 'learn', drill: 'learn', phrases: 'learn', errors: 'learn', quick: 'learn', level: 'topics' }; // к какому разделу относится экран
+const NAMES = { cards: 'Карточки', texts: 'Тексты', test: 'Тест', phrases: 'Фразы', grammar: 'Справочник', settings: 'Настройки', about: 'О приложении', level: 'Уровни', errors: 'Работа над ошибками', quick: 'Минута на скорость' };
 const starting = () => R[0] === 'start' && !S.week; // пошаговое начало, пока не выбрана первая тема
 
 let R = []; // текущий адрес
@@ -68,6 +68,7 @@ function vToday(w, t, day) {
   return `<section class="wrap home" id="today" tabindex="-1"><div><h2>На сегодня</h2><ul class="tasks">
       ${row('#/cards/' + t.id, ['ordbok', 5], 'Карточки', left ? `Осталось выучить ${nWords(left)}` : rep ? `Пора повторить ${nWords(rep)}` : 'Все слова темы выучены', !left && !rep)}
       ${row(tx < 0 ? '#/texts/' + t.id : `#/texts/${t.id}/${tx}`, ['avis', 3], 'Текст с пропусками', tx < 0 ? 'Все тексты темы пройдены, можно улучшить результат' : esc(t.texts[tx].ru), d.t)}
+      ${talkDone(t.id) ? '' : row('#/drill/dia/' + t.id, ['samtale', 6], 'Разговор', esc(TALKS[t.id].ru), false)}
       ${row('#/drill/rep', ['klokke', 0], 'Повторение', all ? `Пора вспомнить ${nWords(all)} из всех тем` : 'На сегодня всё повторено', false)}
       ${row('#/test/' + t.id, ['diplom', 4], 'Недельный тест', w.passed ? 'Сдан' : tried ? `Сегодня ${tried.s} из ${tried.n}, для зачёта нужно ${Math.ceil(PASS * tried.n)}` : toTest > 0 ? `${dateRu(addDays(w.start, 6))}, можно пройти раньше` : 'Пора проверить, что запомнилось', w.passed && d.q)}
       ${wrong ? row('#/errors', ['viskelær', 1], 'Работа над ошибками', `${wrong === 1 ? 'Ждёт' : 'Ждут'} исправления: ${nMiss(wrong)}`, false) : ''}</ul></div><aside><h2>Всего</h2><p class="total"><b>${lk}</b> из ${lw.length} слов уровня ${stepById(t.lvl).name} ты уже знаешь</p>${ak > lk ? `<p class="muted">Вместе с другими уровнями и своими словами: ${ak}.</p>` : ''}
@@ -89,6 +90,8 @@ function vWelcome() {
       ${item('words', 5, 'ordbok', nWords(BASE.length), `${TOPICS.length} тем, у каждого слова формы и пример`)}
       ${item('texts', 3, 'avis', plural(n('texts'), 'текст', 'текста', 'текстов'), 'От знакомства до научной статьи, с переводом')}
       ${item('phrases', 6, 'boble', plural(Object.values(PHRASES).flat().length, 'фраза', 'фразы', 'фраз'), 'Для магазина, врача, работы и дороги')}
+      ${item('drill/dia/hilsen', 1, 'samtale', plural(Object.keys(TALKS).length, 'разговор', 'разговора', 'разговоров'), 'В кафе, у врача, на собеседовании. Отвечаешь ты')}
+      ${item('drill/clock', 0, 'ur', 'Числа, часы и даты', 'Цены, расписание и знаменитое halv tre')}
       ${item('grammar', 10, 'tavle', plural(GRAMMAR.length, 'правило', 'правила', 'правил'), 'Коротко, с примерами и проверкой')}</ul>
     <p class="facts">Регистрация не нужна, рекламы нет. После первого открытия работает без интернета.</p>
     <div class="row"><a class="btn" href="#/start">Начать учиться</a>${installer ? '<button class="btn quiet" data-act="install">Установить приложение</button>' : ''}<a class="btn quiet" href="#/about">Подробнее</a></div></section>`;
@@ -122,7 +125,7 @@ function vTopic(t) {
     <div class="row"><a class="btn" href="#/cards/${t.id}">${left ? 'Учить карточки' : 'Повторить карточки'}</a><a class="btn quiet" href="#/test/${t.id}">Тест</a><a class="btn quiet" href="#/learn/${t.id}">Упражнения</a>
     ${now ? '<span class="tag">Тема этой недели</span>' : `<button class="btn quiet" data-act="week" data-v="${t.id}">Сделать темой недели</button>`}</div>${!now && S.week && !S.week.passed && weekDay() <= 7 ? `<p class="muted gapped">Сейчас идёт неделя «${esc(topicById(S.week.topic).ru)}». Новая тема начнёт семь дней заново, выученные слова останутся.</p>` : ''}</div>${chart(t)}</div></header>
     <div class="wrap"><div class="topic-cols"><section><h2>Слова</h2><ul class="words dict">${t.words.map(wordRow).join('')}</ul></section>
-    <aside><h2>Тексты</h2>${textList(t)}<h2>Фразы</h2><ul class="words phrases">${PHRASES[t.id].slice(0, 4).map(phraseRow).join('')}</ul><p class="row"><a class="btn quiet" href="#/phrases/${t.id}">Все фразы темы</a></p></aside></div>
+    <aside><h2>Тексты</h2>${textList(t)}<h2>Фразы</h2><ul class="words phrases">${PHRASES[t.id].slice(0, 4).map(phraseRow).join('')}</ul><p class="row"><a class="btn quiet" href="#/phrases/${t.id}">Все фразы темы</a></p><h2>Разговор</h2><ul class="textlist"><li><a href="#/drill/dia/${t.id}"><span><b>${esc(TALKS[t.id].ru)}</b><small>${esc(TALKS[t.id].about)}</small></span>${S.talks[t.id] ? `<span class="meta"><strong>${S.talks[t.id].s} из ${S.talks[t.id].n}</strong></span>` : ''}</a></li></ul></aside></div>
     <nav class="pager" aria-label="Соседние темы">${prev ? `<a href="#/topics/${prev.id}"><small>Раньше</small>${esc(prev.ru)}</a>` : '<span></span>'}${next ? `<a href="#/topics/${next.id}"><small>Дальше</small>${esc(next.ru)}</a>` : ''}</nav></div></div>`;
 }
 
@@ -272,7 +275,7 @@ function vText() {
   let panel;
   if (E.checked) {
     const s = gaps.filter((_, i) => gapOk(i)).length;
-    panel = `<section class="result"><h2>Верно ${s} из ${gaps.length}</h2><ul class="notes">${gaps.map((k, i) => `<li class="${gapOk(i) ? 'yes' : 'nope'}">${ic(gapOk(i) ? 'ok' : 'no')}<div><b lang="nb">${esc(k.a)}</b> <span class="muted">${POS[k.pos]}</span><p>${esc(k.note)}</p></div></li>`).join('')}</ul>${missLink('t', s < gaps.length)}
+    panel = `<section class="result"><h2>Верно ${s} из ${gaps.length}</h2><ul class="notes">${gaps.map((k, i) => `<li class="${gapOk(i) ? 'yes' : 'nope'}">${ic(gapOk(i) ? 'ok' : 'no')}<div><b lang="nb">${esc(k.a)}</b> <span class="muted">${POS[k.pos]}</span><p>${esc(k.note)}</p></div></li>`).join('')}</ul>${missLink('t', s < gaps.length)}${vClaims()}
       <div class="row"><button class="btn quiet" data-act="again">Ещё раз</button>${E.i < t.texts.length - 1 ? `<a class="btn" href="#/texts/${t.id}/${E.i + 1}">Следующий текст</a>` : `<a class="btn" href="#/test/${t.id}">К тесту</a>`}</div></section>`;
   } else {
     panel = `<div class="panel"><p class="ask" id="ask">${askLine()}</p>${type ? KEYS : `<div class="opts">${E.opts[E.at].map(o => `<button lang="nb" data-act="opt" data-v="${esc(o)}" aria-pressed="${E.ans[E.at] === o}">${esc(o)}</button>`).join('')}</div>`}<button class="btn check" data-act="check"${full ? '' : ' disabled'}>Проверить</button></div>`;
@@ -362,6 +365,7 @@ function view() {
   if (a === 'phrases') { if (topicById(b)) sel = b; return vPhrases(topicNow()); }
   if (a === 'about') return vAbout();
   if (a === 'errors') return vErrors(b);
+  if (a === 'quick') return vQuick();
   if (a === 'drill' && DRILL[b]) { const key = b + '/' + (c || ''); if (!X || X.key !== key) X = takeX(key) || makeDrill(b, c); return vDrill(); }
   if (a === 'cards') { if (topicById(b)) sel = b; const t = SETS[b] ? (C?.t.id === b ? C.t : deckById(b)) : topicNow(); if (!C || C.t.id !== t.id || (c && C.mode !== c && !C.manual)) newCards(t, ['learn', 'later', 'rep', 'all'].includes(c) ? c : undefined); return vCards(); }
   if (a === 'texts') { if (topicById(b)) sel = b; const t = topicNow(); if (b === t.id && /^\d+$/.test(c) && t.texts[c]) { if (!E || E.t !== t || E.i !== +c) newText(t, +c); return vText(); } return vTexts(t); }
@@ -377,7 +381,7 @@ function applyTheme() {
   paintPage();
 }
 /* Каждый раздел и каждая тема окрашивают страницу в свой цвет */
-const FIELD = { learn: 0, topics: 8, words: 5, progress: 4, grammar: 3, phrases: 6, settings: 8, about: 2, level: 11, start: 8, errors: 1 };
+const FIELD = { learn: 0, topics: 8, words: 5, progress: 4, grammar: 3, phrases: 6, settings: 8, about: 2, level: 11, start: 8, errors: 1, quick: 4 };
 function paintPage() {
   const a = R[0] || '', t = a === 'cards' ? C?.t : a === 'test' && (R[1] === 'run' || R[1] === 'result') ? T?.t : a === 'drill' ? topicById(R[2]) || topicById(X?.topic) || (R[1] === 'day' || !R[2] ? topicById(S.week?.topic) : null) : ['topics', 'texts', 'test', 'phrases', 'learn'].includes(a) ? topicById(R[1]) || (a === 'texts' || a === 'test' ? topicNow() : null) : null;
   const i = $('.sky', main) ? -1 : a === 'drill' && ['level', 'ear', 'speak'].includes(R[1]) ? 11 : a === 'learn' ? 0 : R[1] === 'err' ? 1 : t && t.i >= 0 ? t.i % 12 : a === 'cards' ? 5 : R[1] === 'rule' ? 3 : R[1] === 'level' || R[1] === 'ear' || R[1] === 'speak' ? 11 : FIELD[a] ?? -1, d = document.documentElement;
@@ -390,7 +394,7 @@ function render(moved) {
   const shore = $('.shore'), sx = shore?.scrollLeft;
   main.innerHTML = view(); paintPage(); drawnDay = dayKey(); if (R[0] === 'drill' && X) saveX();
   const a = NAMES[R[0]] || NAV.some(n => n[0] === R[0]) || (R[0] === 'drill' && X) ? R[0] : '', cur = a === 'drill' && isTest(X) ? 'topics' : PART[a] || a, // незнакомый адрес открывает главную
-     focus = a === 'drill' || (a === 'cards') || (a === 'test' && R[1] === 'run') || (a === 'texts' && R[2]) || starting();
+     focus = a === 'drill' || (a === 'cards') || (a === 'test' && R[1] === 'run') || (a === 'texts' && R[2]) || a === 'quick' || starting();
   const link = on => ([h, name, icon]) => `<a href="#/${h}"${h === on ? ' aria-current="page"' : ''}>${ic(icon)}<span>${name}</span></a>`;
   $('#top').innerHTML = `<div class="wrap"><a class="brand" href="#/">${LOGO}${esc(APP_NAME)}</a><nav aria-label="Разделы">${[...NAV, ['grammar', 'Справочник', 'book']].map(link(cur)).join('')}</nav><a class="gear" href="#/settings" aria-label="Настройки"${cur === 'settings' ? ' aria-current="page"' : ''}>${ic('gear')}</a></div>`;
   $('#tabs').innerHTML = NAV.map(link(cur === 'grammar' ? 'learn' : cur)).join('');
@@ -412,7 +416,7 @@ function route(first) {
   R = location.hash.replace(/^#\/?/, '').split('/').filter(x => x && !(x in {})); // «constructor» и подобное не адрес
   if (R[0] === 'texts' && old !== R.join('/')) E = null;
   if (R[0] === 'cards' && !old.startsWith('cards')) C = null;
-  const fresh = R[0] === 'drill' && old !== R.join('/'); if (R[0] !== 'drill' || fresh) { X = null; stopRec(); } if (old !== R.join('/')) hush();
+  const fresh = R[0] === 'drill' && old !== R.join('/'); if (R[0] !== 'drill' || fresh) { X = null; stopRec(); } if (old !== R.join('/')) hush(); if (R[0] !== 'quick') { quickStop(); K = null; }
   if (R[0] === 'topics' && old !== R.join('/')) W.open = null;
   if (R[0] === 'words' && !old.startsWith('words')) W = { ...W, open: null, add: false, n: 60, form: {} };
   if (R[0] === 'words' && R[1] === 'add') { W.add = true; W.msg = ''; }
@@ -477,7 +481,7 @@ const ACT = {
   auto(v) { S.opt.auto = v === '1'; save(); render(); },
   demoflip() { D.flip = !D.flip; render(); }, demopick(v) { D.ans = v; render(); },
   async install() { const p = installer; installer = null; await p?.prompt(); render(); },
-  ...DRILL_ACT, ...PAGE_ACT, ...MISS_ACT, ...DEV_ACT, ...START_ACT,
+  ...DRILL_ACT, ...PAGE_ACT, ...MISS_ACT, ...DEV_ACT, ...START_ACT, ...EXTRA_ACT,
   export: () => download(new Blob([JSON.stringify(S)], { type: 'application/json' }), `ordhus-${dayKey()}.json`),
   ics() { download(new Blob([icsFile()], { type: 'text/calendar' }), 'ordhus.ics'); say('Файл календаря сохранён. Открой его, чтобы добавить событие.'); },
   async remon() { await enableReminders(); render(); },
@@ -535,6 +539,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !typing) { e.preventDefault(); if (R[0] !== 'words') go('words'); setTimeout(() => $('#wq')?.focus(), 60); return; }
   if (R[0] === 'texts' && E && !E.checked && E.input === 'pick' && !e.repeat && !typing && E.opts[E.at][+e.key - 1]) { e.preventDefault(); return ACT.opt(E.opts[E.at][+e.key - 1]); }
   if (R[0] === 'drill') drillKeys(e, el, onBtn, typing);
+  if (R[0] === 'quick' && K && !K.over && !e.repeat && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); return quickAnswer(e.key === 'ArrowRight'); }
   if (R[0] === 'cards' && C?.q.length && !el.closest?.('select') && !e.repeat) {
     if (e.key === ' ' && (!onBtn || onBtn.classList.contains('flip'))) { e.preventDefault(); flip(); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); answerCard(false); }

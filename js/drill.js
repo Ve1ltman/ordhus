@@ -81,17 +81,18 @@ function makeDrill(kind, id) {
   if (kind === 'rule') { const g = GRAMMAR.find(x => x.id === id); if (g) { d.items = g.quiz.map(q => Q.quiz(q)); d.sub = g.title; d.back = 'grammar/' + id; } }
   if (kind === 'err') { d.items = shuffle(misses(MISS_FROM[id] ? id : '').slice(0, MISS_DECK).map(missAsk)); d.back = 'errors' + (MISS_FROM[id] ? '/' + id : ''); }
   if (['ear', 'speak', 'aloud'].includes(kind)) Object.assign(d, startOral(kind, id, t || topicNow()));
+  if (EXTRA[kind]) Object.assign(d, EXTRA[kind](t || topicNow()));
   if (kind === 'level') { Object.assign(d, startPlace(id)); d.sub = ''; d.back = 'level'; }
   return { ...d, key: kind + '/' + (id || ''), i: 0, right: 0, bad: [], count: d.items.filter(x => x.k !== 'intro' && x.k !== 'ready').length, was: litDay(dayKey()), done: false };
 }
 
 const EMPTY = { rep: 'Сегодня повторять нечего. Слова вернутся, когда придёт их срок.', hard: 'Трудных слов пока нет. Сюда попадают слова, которые не вспомнились дважды.', listen: 'Сейчас эти слова не прозвучат. Подключись к интернету или добавь норвежский голос в настройках речи системы.', rule: 'Такого правила в справочнике нет.', err: 'Исправлять пока нечего. Неверные ответы из занятий, текстов и тестов появятся здесь сами.' };
-const again = it => { const o = { re: true }; return it.k === 'build' ? Q.build({ no: it.no, ru: it.ru, w: it.w, topic: it.topic }, o) : it.k === 'quiz' ? Q.quiz([it.q, it.a, it.opts.filter(x => x !== it.a), it.note], { ...o, prev: it.prev, next: it.next, topic: it.topic }) : it.k === 'say' ? Q.say(it.p, o) : it.k === 'form' ? Q.form(it.w, { ...o, r: it.r }) : it.k === 'speak' ? Q.speak(it, it.mode, it.lvl, o) : Q[it.k](it.w, { ...o, soft: it.soft }); };
+const again = it => { const o = { re: true }; return EXTRA_VIEW[it.k] ? { ...it, re: true, done: false, ok: false, ans: null, opts: it.opts && shuffle(it.opts) } : it.k === 'build' ? Q.build({ no: it.no, ru: it.ru, w: it.w, topic: it.topic }, o) : it.k === 'quiz' ? Q.quiz([it.q, it.a, it.opts.filter(x => x !== it.a), it.note], { ...o, prev: it.prev, next: it.next, topic: it.topic }) : it.k === 'say' ? Q.say(it.p, o) : it.k === 'form' ? Q.form(it.w, { ...o, r: it.r }) : it.k === 'speak' ? Q.speak(it, it.mode, it.lvl, o) : Q[it.k](it.w, { ...o, soft: it.soft }); };
 
 /* Ответ принят: считаем, запоминаем, показываем разбор */
 function settle(it, ok) {
   it.done = true; it.ok = ok; if (it.k !== 'ready' && it.k !== 'talk' && !isTest(X)) react(ok); // в проверках уровня ответ не выдаём
-  const w = it.w, words = ['mean', 'back', 'write', 'listen'].includes(it.k);
+  const w = it.w, words = ['mean', 'back', 'write', 'listen'].includes(it.k) || (it.k === 'dikt' && !!w);
   if (X.kind === 'level') { if (ok && w) markKnown(w); }
   else if (words && !it.soft && (ok || !it.re)) mark(w, ok, it.re);
   if (!it.re && !isTest(X)) missNote(it, ok);
@@ -121,14 +122,14 @@ function answerX(v) {
   const it = X.items[X.i]; if (!it || it.done) return;
   if (v && it.k === 'write' && !wordMatches(it.w, v) && twinOf(it.w, v)) { it.ans = v; const x = twinOf(it.w, v, true) || twinOf(it.w, v); it.twin = x.no; it.twinRu = twinOf(it.w, v, true) ? '' : x.ru; render(); say($('.twin').textContent); const f = $('#xfield'); f.focus({ preventScroll: true }); f.select(); return; }
   it.ans = v;
-  const ok = v != null && (it.k === 'write' ? wordMatches(it.w, v) : it.k === 'form' ? it.r.ok.some(a => norm(a) === (it.r.i === 2 ? norm(v).replace(/^har /, '') : norm(v))) : it.k === 'art' ? artOk(it.w, v) : it.k === 'talk' ? v !== TALK[2] : v === it.a || (it.k === 'build' && !!ORDERS[it.no]?.includes(v)));
+  const ok = v != null && (EXTRA_VIEW[it.k] ? extraOk(it, v) : it.k === 'write' ? wordMatches(it.w, v) : it.k === 'form' ? it.r.ok.some(a => norm(a) === (it.r.i === 2 ? norm(v).replace(/^har /, '') : norm(v))) : it.k === 'art' ? artOk(it.w, v) : it.k === 'talk' ? v !== TALK[2] : v === it.a || (it.k === 'build' && !!ORDERS[it.no]?.includes(v)));
   if (it.k === 'talk') it.a = v || '';
   stopRec(); settle(it, ok);
   if (X.kind === 'level') { placeNext(); save(); return stepX(); }
   if (isOral(X)) { oralNext(); save(); if (X.kind === 'ear') return stepX(); }
   if (S.opt.auto && noOf(it) && it.k !== 'talk' && canSay(noOf(it))) speak(noOf(it));
   stepAt = Date.now() + (ok ? 0 : 150); // второй быстрый Enter не должен закрыть разбор
-  render(); say(ORAL_VIEW[it.k] ? oralNote(it).head : ok ? 'Верно' : (v == null ? 'Правильно: ' : 'Неверно. Правильно: ') + it.a); $('[data-act=xnext]')?.focus({ preventScroll: true });
+  render(); say(ORAL_VIEW[it.k] ? oralNote(it).head : ok ? 'Верно' : (v == null ? 'Правильно: ' : 'Неверно. Правильно: ') + it.a); $('[data-act=xnext]')?.focus({ preventScroll: true }); if (X.kind === 'dia') seeChat();
 }
 let stepAt = 0; // второй щелчок двойного нажатия не должен отвечать на следующий вопрос
 const early = () => Date.now() - stepAt < 350;
@@ -140,10 +141,12 @@ function stepX() {
   if (X.i >= X.items.length) {
     X.done = true;
     if (X.kind === 'rule') { const old = S.rules[X.id]; if (!old || X.right >= old.s) S.rules[X.id] = { s: X.right, n: X.count }; save(); }
-  } else { const it = X.items[X.i]; if (it.k === 'listen' || (it.k === 'intro' && S.opt.auto)) setTimeout(() => { if (X?.items[X.i] === it && canSay(it.w.no)) speak(it.w.no); }, 250); else if (it.k === 'ear' || it.k === 'speak') setTimeout(() => { if (X?.items[X.i] === it) cue(it); }, 350); }
-  render(); scrollTo(0, 0); glide($('.drill .question') || $('.drill .finish'), 22);
+    if (X.kind === 'dia') { const old = S.talks[X.topic]; if (!old || X.right >= old.s) S.talks[X.topic] = { s: X.right, n: X.count }; save(); }
+  } else { const it = X.items[X.i]; if (it.k === 'listen' || (it.k === 'intro' && S.opt.auto)) setTimeout(() => { if (X?.items[X.i] === it && canSay(it.w.no)) speak(it.w.no); }, 250); else if (it.k === 'ear' || it.k === 'speak') setTimeout(() => { if (X?.items[X.i] === it) cue(it); }, 350); else soundX(it); }
+  render(); scrollTo(0, 0); glide($('.drill .question') || $('.drill .finish'), 22); if (X.kind === 'dia') seeChat();
   const f = $('#xfield'); if (f) f.focus({ preventScroll: true }); else (X.done ? main : $('.question h1') || main).focus({ preventScroll: true });
 }
+const soundX = it => { const s = heardOf(it); if (s) setTimeout(() => { if (X?.items[X.i] === it && canSay(s)) speak(s); }, 300); };
 /* Одна буква мимо: подсказываем, что ответ почти верный */
 function near1(a, b) {
   a = norm(a); b = norm(b); if (a === b || Math.abs(a.length - b.length) > 1 || b.length < 4) return false;
@@ -152,10 +155,10 @@ function near1(a, b) {
 }
 
 /* Задание на слух, которое сейчас нечем прочитать: голос пропал или нет сети */
-const isDeaf = it => !!it && !it.done && ((it.k === 'listen' && !canSay(it.w.no)) || (it.k === 'ear' && !canSay(it.text)));
+const isDeaf = it => !!it && !it.done && ((it.k === 'listen' && !canSay(it.w.no)) || (it.k === 'ear' && !canSay(it.text)) || ((it.k === 'dikt' || !!it.hear) && !canSay(it.hear || it.no)));
 function vDrill() {
   const head = `<div class="xhead"><a class="xclose" href="#/${X.back}" aria-label="Закончить и выйти">${ic('no')}</a>`;
-  if (!X.items.length) return `<div class="wrap narrow drill">${head}</div><div class="finish plain">${art(X.kind === 'listen' ? 'boble' : X.kind === 'err' ? 'viskelær' : 'klokke', 'emptypic')}<h1>${X.title}</h1><p>${EMPTY[X.kind] || 'Для этого упражнения пока мало слов.'}</p><div class="row mid"><a class="btn" href="#/${X.back}">${X.back === 'level' ? 'К уровням' : X.kind === 'err' ? 'К списку' : X.back ? 'К занятиям' : 'На пристань'}</a></div></div></div>`;
+  if (!X.items.length) return `<div class="wrap narrow drill">${head}</div><div class="finish plain">${art(X.kind === 'listen' || X.kind === 'dikt' ? 'boble' : X.kind === 'err' ? 'viskelær' : 'klokke', 'emptypic')}<h1>${X.title}</h1><p>${EMPTY[X.kind] || 'Для этого упражнения пока мало слов.'}</p><div class="row mid"><a class="btn" href="#/${X.back}">${X.back === 'level' ? 'К уровням' : X.kind === 'err' ? 'К списку' : X.back ? 'К занятиям' : 'На пристань'}</a></div></div></div>`;
   if (X.done) return vDrillEnd();
   const it = X.items[X.i], lvl = isTest(X), at = lvl && STEPS.findIndex(s => s.id === (it.lvl || X.P.cur)), off = X.items[0].k === 'ready' ? 1 : 0;
   const opt = (o, i, lang) => { const cls = !it.done ? '' : o === it.a || (it.k === 'art' && artOk(it.w, o) && o === it.ans) ? ' class="yes"' : o === it.ans ? ' class="nope"' : ' class="rest"'; return `<button data-act="xpick" data-v="${esc(o)}"${cls}${it.done ? ' disabled' : ''}${lang ? ' lang="nb"' : ''}><kbd>${i + 1}</kbd><span>${esc(o)}</span>${it.done && cls !== ' class="rest"' ? ic(cls === ' class="yes"' ? 'ok' : 'no') : ''}</button>`; };
@@ -182,23 +185,23 @@ function vDrill() {
     ask = 'Найди пары'; const col = (side, list, f, lang) => `<div class="col"${lang ? ' lang="nb"' : ''}>${list.map((x, i) => { const g = it.got.includes(x); return `<button data-act="xpair" data-v="${side}${i}" aria-pressed="${it.cur?.side === side && it.cur.x === x}"${g ? ' disabled class="got"' : ''}>${f(x)}</button>`; }).join('')}</div>`;
     body = `<div class="pairs">${col('l', it.left, x => esc(x.no), 1)}${col('r', it.right, x => esc(x.ru))}</div>${it.done ? '' : `<p class="muted" id="pairmsg" role="status">${it.msg || 'Сначала слово, потом его перевод.'}</p>`}`;
   }
-  const oral = ORAL_VIEW[it.k]?.(it, opts); if (oral) ({ ask, body } = oral);
-  let note = '';
+  const oral = ORAL_VIEW[it.k]?.(it, opts); if (oral) ({ ask, body } = oral); const extra = EXTRA_VIEW[it.k]?.(it, opts, input); if (extra) ({ ask, body } = extra);
+  let note = ''; const typed = ['write', 'form', 'dikt'].includes(it.k) || (it.k === 'num' && !it.opts);
   if (it.done && oral && it.k !== 'ready') { const o = oralNote(it); note = `<div class="verdict ${it.ok ? 'yes' : 'nope'}" role="status">${ic(it.ok ? 'ok' : 'no')}<div><p><b>${o.head}</b></p>${o.more ? `<p class="why">${o.more}</p>` : ''}</div>${it.k === 'speak' ? sayBtn(it.no) : ''}</div>`; }
   else if (it.done && it.k !== 'intro') {
     const right = it.k === 'build' ? it.no : it.k === 'form' ? it.a : it.k === 'art' ? w.no : it.a;
-    const almost = !it.ok && ['write', 'form'].includes(it.k) && it.ans && near1(bare(it.ans), bare(it.a));
-    const other = it.ok && it.k === 'write' && bare(it.ans) !== bare(it.a) ? `Можно и так. Основной вариант: <b lang="nb">${esc(it.a)}</b>` : it.ok && it.k === 'form' && !it.a.split(' / ').some(a => norm(a) === norm(it.ans).replace(/^har /, '')) ? `Можно и так. Чаще: <b lang="nb">${esc(it.a)}</b>` : it.ok && it.k === 'build' && it.ans !== it.a ? `Можно и так. В примере: <b lang="nb">${esc(it.no)}</b>` : it.ok && it.k === 'art' && it.ans !== it.a ? `Можно и так. В словаре приложения: <b lang="nb">${esc(w.no)}</b>` : '';
-    const more = it.k === 'quiz' ? esc(it.note) : it.k === 'say' || it.k === 'build' ? esc(it.k === 'say' ? it.p.note : '') : it.k === 'form' ? `<span lang="nb">${esc(w.forms)}</span>${it.ok ? '' : `. <a href="#/grammar/${w.pos === 'n' ? (it.r.i ? 'flertall' : 'bestemt') : w.pos === 'v' ? (it.r.i ? 'fortid' : 'presens') : 'adjektiv'}">Правило</a>`}` : it.k === 'pairs' ? (it.miss.length ? 'Перепутались: ' + it.miss.map(x => `<span lang="nb">${esc(x.no)}</span> (${esc(x.ru)})`).join(', ') : '') : w.ex ? `<span lang="nb">${esc(w.ex)}</span> ${esc(w.exRu)}` : '';
+    const almost = !it.ok && typed && it.ans && near1(bare(it.ans), bare(it.a));
+    const other = it.ok && it.k === 'num' && typed && norm(it.ans) !== norm(it.a) ? `Можно и так. Чаще: <b lang="nb">${esc(it.a)}</b>` : it.ok && it.k === 'write' && bare(it.ans) !== bare(it.a) ? `Можно и так. Основной вариант: <b lang="nb">${esc(it.a)}</b>` : it.ok && it.k === 'form' && !it.a.split(' / ').some(a => norm(a) === norm(it.ans).replace(/^har /, '')) ? `Можно и так. Чаще: <b lang="nb">${esc(it.a)}</b>` : it.ok && it.k === 'build' && it.ans !== it.a ? `Можно и так. В примере: <b lang="nb">${esc(it.no)}</b>` : it.ok && it.k === 'art' && it.ans !== it.a ? `Можно и так. В словаре приложения: <b lang="nb">${esc(w.no)}</b>` : '';
+    const more = extra ? extraNote(it) : it.k === 'quiz' ? esc(it.note) : it.k === 'say' || it.k === 'build' ? esc(it.k === 'say' ? it.p.note : '') : it.k === 'form' ? `<span lang="nb">${esc(w.forms)}</span>${it.ok ? '' : `. <a href="#/grammar/${w.pos === 'n' ? (it.r.i ? 'flertall' : 'bestemt') : w.pos === 'v' ? (it.r.i ? 'fortid' : 'presens') : 'adjektiv'}">Правило</a>`}` : it.k === 'pairs' ? (it.miss.length ? 'Перепутались: ' + it.miss.map(x => `<span lang="nb">${esc(x.no)}</span> (${esc(x.ru)})`).join(', ') : '') : w.ex ? `<span lang="nb">${esc(w.ex)}</span> ${esc(w.exRu)}` : '';
     note = `<div class="verdict ${it.ok ? 'yes' : it.k === 'pairs' ? 'part' : 'nope'}" role="status">${ic(it.ok || it.k === 'pairs' ? 'ok' : 'no')}<div><p><b>${it.ok ? 'Верно' : almost ? 'Почти, ошибка в одной букве' : it.k === 'pairs' ? 'Все пары найдены, но не сразу' : it.ans == null ? 'Запомни' : 'Неверно'}</b>${it.ok || it.k === 'pairs' ? (other ? '. ' + other : '') : `<span class="was">Правильно: <b${it.k === 'mean' || it.k === 'say' ? '' : ' lang="nb"'}>${esc(right)}</b></span>`}</p>${more ? `<p class="why">${more}</p>` : ''}</div>${noOf(it) ? sayBtn(noOf(it)) : ''}</div>`;
   }
   const deaf = isDeaf(it);
-  if (deaf) { ask = 'Звука пока нет'; body = `<p class="lede">${it.k === 'ear' ? voice ? 'Без интернета голос не прочитает фразу. Ответы сохранены, проверку можно продолжить позже.' : 'На этом устройстве не нашёлся норвежский голос, а без него слух не проверить. Ответы сохранены, проверку можно продолжить позже.' : online() ? 'Норвежский голос на этом устройстве пропал, а записи этого слова нет.' : 'Без интернета это слово не прозвучит.'}</p>`; }
-  const typed = it.k === 'write' || it.k === 'form', full = it.k === 'build' && it.put.length === it.bank.length;
-  const foot = deaf ? (it.k === 'ear' ? '<a class="btn" href="#/level">К уровням</a>' : '<button class="btn" data-act="xdrop">Пропустить слово</button>') : it.k === 'intro' ? '<button class="btn quiet" data-act="xknow">Уже знаю</button><button class="btn" data-act="xnext">Понятно</button>' : it.done ? `<button class="btn" data-act="xnext">${X.i === X.items.length - 1 ? 'Закончить' : 'Дальше'}</button>`
+  if (deaf) { ask = 'Звука пока нет'; body = `<p class="lede">${it.k === 'ear' ? voice ? 'Без интернета голос не прочитает фразу. Ответы сохранены, проверку можно продолжить позже.' : 'На этом устройстве не нашёлся норвежский голос, а без него слух не проверить. Ответы сохранены, проверку можно продолжить позже.' : online() ? it.k === 'num' ? 'Норвежский голос на этом устройстве пропал.' : 'Норвежский голос на этом устройстве пропал, а записи этого слова нет.' : 'Без интернета это не прозвучит.'}</p>`; }
+  const full = it.k === 'build' && it.put.length === it.bank.length;
+  const foot = deaf ? (it.k === 'ear' ? '<a class="btn" href="#/level">К уровням</a>' : '<button class="btn" data-act="xdrop">Пропустить</button>') : it.k === 'intro' ? '<button class="btn quiet" data-act="xknow">Уже знаю</button><button class="btn" data-act="xnext">Понятно</button>' : it.done ? `<button class="btn" data-act="xnext">${X.i === X.items.length - 1 ? 'Закончить' : 'Дальше'}</button>`
     : oral ? oral.foot : it.k === 'pairs' ? '' : `<button class="btn quiet" data-act="xskip">Не знаю</button>${typed || it.k === 'build' ? `<button class="btn" data-act="xcheck"${typed ? (it.ans?.trim() ? '' : ' disabled') : full ? '' : ' disabled'}>Проверить</button>` : ''}`;
   return `<div class="wrap narrow drill">${head}${lvl ? `<ol class="climb" aria-label="Сейчас вопросы уровня ${STEPS[at].name}">${STEPS.map((s, i) => `<li class="${i === at ? 'now' : X.P.res[s.id]?.ok ? 'ok' : ''}">${s.name}</li>`).join('')}</ol><span class="xnum">${it.k === 'ready' ? '' : `Вопрос ${X.i + 1 - off}`}</span>` : `<div class="bar" role="progressbar" aria-label="Пройдено" aria-valuemin="0" aria-valuemax="${X.items.length - off}" aria-valuenow="${Math.max(0, X.i - off)}"><i style="width:${Math.max(0, X.i - off + (it.done ? 1 : 0)) / (X.items.length - off) * 100}%"></i></div><span class="xnum">${it.k === 'ready' ? '' : `${X.i + 1 - off} из ${X.items.length - off}`}</span>`}</div>${X.kind === 'day' ? `<p class="xsub">Тема «${esc(X.sub)}»</p>` : ''}
-    <section class="question k-${it.k}${deaf ? ' deaf' : ''}">${picOf(w) ? art(picOf(w), it.done || !['mean', 'back', 'listen'].includes(it.k) ? 'qpic' : 'qpic wait') : ''}<h1 tabindex="-1">${ask}${it.re ? ' <span class="re">ещё раз</span>' : ''}</h1>${body}</section><div class="xdock${note ? ' has' : ''}">${note}<div class="xfoot row${/xskip|xknow|oself|btn quiet" data-act="oready/.test(foot) ? ' ends' : ''}">${foot}</div></div>${X.kind === 'level' || it.k === 'ear' ? '<p class="muted">Не угадывай: если не знаешь, так и отвечай, и уровень получится точнее.</p>' : ''}</div>`;
+    <section class="question k-${it.k}${deaf ? ' deaf' : ''}">${picOf(w) && (it.k !== 'dikt' || it.done) ? art(picOf(w), it.done || !['mean', 'back', 'listen'].includes(it.k) ? 'qpic' : 'qpic wait') : ''}<h1 tabindex="-1">${ask}${it.re ? ' <span class="re">ещё раз</span>' : ''}</h1>${body}</section><div class="xdock${note ? ' has' : ''}">${note}<div class="xfoot row${/xskip|xknow|oself|btn quiet" data-act="oready/.test(foot) ? ' ends' : ''}">${foot}</div></div>${X.kind === 'level' || it.k === 'ear' ? '<p class="muted">Не угадывай: если не знаешь, так и отвечай, и уровень получится точнее.</p>' : ''}</div>`;
 }
 function vDrillEnd() {
   if (X.kind === 'level') return vPlaceEnd();
@@ -208,10 +211,10 @@ function vDrillEnd() {
   const seen = new Set(), rest = X.kind === 'day' || X.kind === 'rep' ? WORDS.filter(due).length : 0, more = rest ? `<button class="btn${X.kind === 'rep' ? '' : ' quiet'}" data-act="xrep">Повторить ещё ${nWords(Math.min(20, rest))}</button>` : '';
   const bad = X.bad.filter(q => { const id = q.k + (q.w?.id || q.no || q.q || q.p?.no), key = ['mean', 'back', 'write', 'listen', 'art'].includes(q.k) ? q.w.id : id; if (q.k === 'pairs' || seen.has(key)) return false; seen.add(key); return true; }), dt = topicById(X.topic) || topicNow(), next = X.kind === 'day' && dt.texts.findIndex(x => !S.texts[x.id]);
   const rem = X.kind === 'err' ? misses(MISS_FROM[X.id] ? X.id : '').length : 0;
-  return `<div class="wrap narrow drill"><div class="finish">${fresh ? confetti() : ''}${lamp}<h1>${X.kind === 'err' && !misses().length ? 'Все ошибки исправлены' : X.kind === 'rule' && X.right === X.count ? 'Правило усвоено' : X.kind === 'day' ? 'Занятие дня пройдено' : 'Готово'}</h1><p>${X.kind === 'day' ? `Тема «${esc(X.sub)}». ` : X.title + '. '}${lit ? `${X.was ? 'Фонарь сегодня уже горит' : 'Фонарь на сегодня зажжён'}.` : `До фонаря осталось ${plural(left, 'задание', 'задания', 'заданий')}.`}</p>
+  return `<div class="wrap narrow drill"><div class="finish">${fresh ? confetti() : ''}${lamp}<h1>${X.kind === 'err' && !misses().length ? 'Все ошибки исправлены' : X.kind === 'rule' && X.right === X.count ? 'Правило усвоено' : X.kind === 'dia' && X.right === X.count ? 'Разговор удался' : X.kind === 'day' ? 'Занятие дня пройдено' : 'Готово'}</h1><p>${X.kind === 'day' ? `Тема «${esc(X.sub)}». ` : X.title + '. '}${lit ? `${X.was ? 'Фонарь сегодня уже горит' : 'Фонарь на сегодня зажжён'}.` : `До фонаря осталось ${plural(left, 'задание', 'задания', 'заданий')}.`}</p>
     ${nums([[`${X.right} из ${X.count}`, X.kind === 'err' ? 'исправлено' : 'с первого раза'], ...(X.kind === 'err' && rem ? [[rem, plural(rem, 'осталась', 'осталось', 'осталось').replace(/^\d+ /, '')]] : []), ...(intro ? [[intro, plural(intro, 'новое слово', 'новых слова', 'новых слов').replace(/^\d+ /, '')]] : []), ...(n ? [[n, plural(n, 'день', 'дня', 'дней').replace(/^\d+ /, '') + ' подряд']] : [])])}
     <div class="row mid">${X.kind === 'day' && next >= 0 ? `<a class="btn" href="#/texts/${dt.id}/${next}">Прочитать текст</a>` : X.kind === 'rule' ? `<a class="btn" href="#/grammar">К справочнику</a>` : X.kind === 'rep' ? '' : X.kind === 'err' ? (rem ? `<button class="btn" data-act="xagain">Исправить ещё ${plural(Math.min(MISS_DECK, rem), 'ошибку', 'ошибки', 'ошибок')}</button><a class="btn quiet" href="#/${X.back}">К списку</a>` : misses().length ? '<a class="btn" href="#/errors">Остальные ошибки</a>' : '') : `<button class="btn" data-act="xagain">${X.kind === 'day' ? 'Ещё одно занятие' : 'Ещё раз'}</button>`}${more}<a class="btn quiet" href="#/${X.kind === 'day' ? '' : X.kind === 'phr' ? 'phrases/' + X.id : 'learn'}">${X.kind === 'day' ? 'На пристань' : X.kind === 'phr' ? 'К фразам' : 'К занятиям'}</a></div></div>
-    ${bad.length ? `<h2 class="gapped">${X.kind === 'err' ? 'Ещё раз про эти' : 'Стоит повторить'}</h2><ul class="errors">${bad.map(q => { const no = q.k === 'form' ? q.a : q.k === 'build' || q.k === 'speak' ? q.no : q.k === 'quiz' ? q.q.replace('___', q.a) : q.k === 'say' ? q.p.no : q.w.no, ru = q.k === 'build' || q.k === 'speak' ? q.ru : q.k === 'quiz' ? q.note : q.k === 'say' ? q.p.ru : q.k === 'form' ? `${q.w.no}: ${q.ask}` : q.w.ru; return `<li><p><b lang="nb">${esc(no)}</b></p><p class="muted">${esc(ru)}</p></li>`; }).join('')}</ul>` : ''}${X.kind === 'err' ? '' : missLink('c', X.bad.some(q => q.k !== 'speak' && q.k !== 'talk'))}</div>`;
+    ${bad.length ? `<h2 class="gapped">${X.kind === 'err' ? 'Ещё раз про эти' : 'Стоит повторить'}</h2><ul class="errors">${bad.map(q => { const no = EXTRA_VIEW[q.k] ? q.no : q.k === 'form' ? q.a : q.k === 'build' || q.k === 'speak' ? q.no : q.k === 'quiz' ? q.q.replace('___', q.a) : q.k === 'say' ? q.p.no : q.w.no, ru = EXTRA_VIEW[q.k] || q.k === 'build' || q.k === 'speak' ? q.ru : q.k === 'quiz' ? q.note : q.k === 'say' ? q.p.ru : q.k === 'form' ? `${q.w.no}: ${q.ask}` : q.w.ru; return `<li><p><b lang="nb">${esc(no)}</b></p><p class="muted">${esc(ru)}</p></li>`; }).join('')}</ul>` : ''}${X.kind === 'err' ? '' : missLink('c', X.bad.some(q => q.k === 'pairs' || missRef(q)))}${talkAll(X)}</div>`;
 }
 
 let pairTimer = 0;
@@ -243,11 +246,11 @@ const DRILL_ACT = {
   xagain() { X = makeDrill(X.kind, X.id); render(true); startX(); }
 };
 /* Первое задание тоже может звучать */
-function startX() { const it = X?.items[X.i]; stepAt = Date.now(); if (it && !it.done && !X.done && ['ear', 'speak'].includes(it.k)) setTimeout(() => { if (X?.items[X.i] === it) cue(it); }, 350); if (it && !it.done && !X.done && (it.k === 'listen' || (it.k === 'intro' && S.opt.auto))) setTimeout(() => { if (X?.items[X.i] === it && canSay(it.w.no)) speak(it.w.no); }, 300); if (it && !X.done) ($('#xfield') || $('.question h1'))?.focus({ preventScroll: true }); }
+function startX() { const it = X?.items[X.i]; stepAt = Date.now(); if (it && !it.done && !X.done && ['ear', 'speak'].includes(it.k)) setTimeout(() => { if (X?.items[X.i] === it) cue(it); }, 350); if (it && !it.done && !X.done && (it.k === 'listen' || (it.k === 'intro' && S.opt.auto))) setTimeout(() => { if (X?.items[X.i] === it && canSay(it.w.no)) speak(it.w.no); }, 300); if (it && !it.done && !X.done) soundX(it); if (it && !X.done) ($('#xfield') || $('.question h1'))?.focus({ preventScroll: true }); }
 function drillKeys(e, el, onBtn, typing) {
   if (!X || X.done || !X.items.length) return;
   const it = X.items[X.i];
-  if (isDeaf(it)) { if (e.key === 'Enter' && !onBtn && !e.repeat && it.k === 'listen') DRILL_ACT.xdrop(); return; }
+  if (isDeaf(it)) { if (e.key === 'Enter' && !onBtn && !e.repeat && it.k !== 'ear') DRILL_ACT.xdrop(); return; }
   if (!typing && it.opts && !it.done && +e.key >= 1 && +e.key <= it.opts.length) { e.preventDefault(); if (e.repeat || early()) return; return answerX(it.opts[e.key - 1]); }
   if (e.key === 'Enter' && !e.repeat) {
     if (typing && !it.done) { e.preventDefault(); DRILL_ACT.xcheck(); }
